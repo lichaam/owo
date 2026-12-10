@@ -471,10 +471,9 @@ body.sf-reading.sf-bot-open #send_textarea { background: transparent !important;
 #wr-backdrop { position: absolute; inset: 0; background: transparent; }
 #wr-top { position: absolute; top: 0; left: 0; right: 0; min-height: calc(48px + var(--sf-sat, 0px)); padding: calc(6px + var(--sf-sat, 0px)) 12px 8px; background: color-mix(in srgb, var(--sf-ui-bg) 94%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 0.5px solid var(--sf-ui-line); color: var(--sf-ui-fg); display: flex; align-items: center; justify-content: space-between; }
 .wr-top-left { display: flex; align-items: center; gap: 2px; flex-shrink: 0; z-index: 2; }
-.wr-top-btn { border: 0; background: transparent; color: color-mix(in srgb, var(--sf-ui-fg) 36%, transparent); width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.15s; }
-.wr-top-btn:active { opacity: 0.4; transform: scale(0.92); }
-.wr-top-btn svg { width: 19px; height: 19px; display: block; color: inherit; pointer-events: none; }
-.wr-top-btn svg:not([fill="currentColor"]) { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wr-top-btn { border: 0; background: transparent; color: var(--sf-ui-muted); width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.15s; }
+.wr-top-btn:active { opacity: 0.45; transform: scale(0.92); }
+.wr-top-btn svg { width: 19px; height: 19px; display: block; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .wr-top-title { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); max-width: calc(100% - 210px); text-align: center; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--sf-ui-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .wr-top-right { display: flex; align-items: center; gap: 2px; position: relative; flex-shrink: 0; z-index: 2; }
 #wr-more-pop { position: absolute; top: calc(100% + 10px); right: 2px; width: 156px; padding: 5px; border-radius: 14px; background: var(--sf-ui-bg); border: 1px solid var(--sf-ui-line); box-shadow: 0 12px 32px rgba(0,0,0,0.10); display: none; flex-direction: column; gap: 1px; z-index: 20; }
@@ -656,12 +655,13 @@ dialog.sf-sheet * { box-sizing: border-box; }
 .pod-search-box { width: 175px; height: 32px; padding: 0 12px; border-radius: 999px; background: #f4f4f5; border: 0; display: flex; align-items: center; }
 .pod-search-box input { width: 100%; border: 0 !important; background: transparent !important; outline: none !important; font-size: 12.5px; color: #111; }
 .pod-ep-list { display: flex; flex-direction: column; }
-.pod-ep-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 2px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.pod-ep-row { display: flex; flex-direction: column; gap: 8px; padding: 14px 2px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.pod-ep-main { display: flex; align-items: flex-start; gap: 14px; width: 100%; }
 .pod-ep-left { flex: 1; min-width: 0; }
 .pod-ep-eyebrow { font-size: 11.5px; color: #8e8e93; margin-bottom: 2px; }
 .pod-ep-title { font-size: 15px; font-weight: 700; color: #111; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pod-ep-desc { font-size: 12.5px; line-height: 1.45; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
-.pod-ep-foot { display: flex; align-items: center; justify-content: space-between; }
+.pod-ep-foot { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 0; }
 .pod-ep-pill { border: 0; border-radius: 999px; background: #f4f4f5; color: #111; padding: 5px 13px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .pod-ep-more { border: 0; background: transparent; color: #a1a1aa; padding: 4px 6px; margin-left: auto; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
 .pod-ep-more:active { opacity: 0.5; }
@@ -840,14 +840,14 @@ body.sf-reading #chat .welcomePanel .recentChat .menu_button {
             back: sv('<polyline points="15 18 9 12 15 6"/>', 18),
             chevRight: sv('<polyline points="9 18 15 12 9 6"/>', 17),
             chevDown: sv('<polyline points="6 9 12 15 18 9"/>', 20),
-            sidebar: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill="currentColor" stroke="none" d="M12 21.066v-8.067h9v7.158c-.047 1.086-.87 1.818-1.954 1.738Zm-2-.235-6.233-.734C2.721 19.93 2.044 19.169 2 18.111v-5.112h8Zm0-9.832H2V5.89c.044-1.058.721-1.819 1.767-1.986L10 3.169Zm11 0h-9V2.934l7.046-.828c1.084-.08 1.907.652 1.954 1.738Z"/></svg>',
-            shelf: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill="currentColor" stroke="none" d="M11.98 13.594c-.388.465-.776.887-1.271 1.244-2.836 2.05-6.715 1.321-8.625-1.6a7.6 7.6 0 0 1-.86-1.826c-.042-.13-.223-.669-.224-.938-.001-.302.14-.595.376-.783.547-.437.986-.109 1.541.08l.475.129c.456.093.924.096 1.383.023.769-.124 1.488-.461 2.145-.868.539-.334 1.008-.763 1.541-1.102 1.23-.781 2.438-.692 3.519.258 1.082-.95 2.29-1.039 3.52-.258.533.339 1.002.768 1.541 1.102.657.407 1.376.744 2.145.868.459.073.927.07 1.383-.023.732-.15 1.552-.837 2.177-.048.139.176.216.398.215.622-.001.269-.181.808-.223.938a7.6 7.6 0 0 1-.861 1.826c-1.91 2.921-5.789 3.65-8.625 1.6-.495-.357-.882-.779-1.272-1.244"/></svg>',
+            sidebar: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><line x1="9.2" y1="4.5" x2="9.2" y2="19.5"/></svg>',
+            shelf: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="4.2" height="14" rx="1"/><rect x="10" y="5" width="4.2" height="14" rx="1"/><path d="M16.2 5.4l3.6 13.2"/></svg>',
             more: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
             dir: '<svg viewBox="0 0 24 24"><line x1="4.5" y1="7" x2="19.5" y2="7"/><line x1="4.5" y1="12" x2="19.5" y2="12"/><line x1="4.5" y1="17" x2="13.5" y2="17"/></svg>',
             flip: '<svg viewBox="0 0 24 24"><path d="M3.5 6.5c2.5-1.2 5.5-1.2 8.5 0 3-1.2 6-1.2 8.5 0v11.5c-2.5-1.2-5.5-1.2-8.5 0-3-1.2-6-1.2-8.5 0z"/><line x1="12" y1="6.5" x2="12" y2="18"/></svg>',
             sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M5.99 5.99l1.42 1.42M16.59 16.59l1.42 1.42M3.5 12h2M18.5 12h2M5.99 18.01l1.42-1.42M16.59 7.41l1.42-1.42"/></svg>',
-            book: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill="currentColor" stroke="none" d="M18.324 2.026C19.308 2.186 19.961 3.031 20 4v12.99c-.039.662-.589 1.151-.737 1.782-.235.996 1.295 1.884.517 2.853-.197.246-.473.357-.78.375H7c-.538-.018-1.046-.136-1.514-.41C4.551 21.043 4.036 20.066 4 19V5c.057-1.708 1.292-2.943 3-3h11ZM17.407 20c-.206-.742-.206-1.258 0-2H7c-.544.031-1 .431-1 1s.456.969 1 1ZM12 7.167c-.446-.3-.652-.569-1.223-.684-1.608-.323-2.828 1.321-2.776 2.793.055 1.549 1.343 2.689 2.534 3.494.163.11 1.142.787 1.465.787s1.302-.677 1.465-.787c1.191-.805 2.479-1.945 2.534-3.494.052-1.472-1.168-3.116-2.776-2.793-.571.115-.777.384-1.223.684"/></svg>',
-            edit: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill="currentColor" stroke="none" d="M18.41 9.954a3 3 0 0 1 1.438.565c1.276.972 1.592 2.686.737 4.045-.279.443-.753.848-1.104 1.199l-4.946 4.947a1.1 1.1 0 0 1-.708.293h-2.828c-.198-.013-.326-.033-.5-.134-.322-.186-.477-.506-.5-.866v-2.828c.019-.286.104-.493.293-.708l5.657-5.656c.661-.62 1.547-.975 2.461-.857m-6.411 7.635v1.414h1.414l3.95-3.949-1.415-1.415Zm5.366-5.361 1.409 1.409c.85-1.018-.391-2.259-1.409-1.409m-.371-8.222H5.006v14.988l.051.006H8c.543.036 1 .428 1 1s-.457.964-1 1H5c-.878-.032-1.662-.575-1.915-1.434A2.3 2.3 0 0 1 3 19V4c.018-.494.18-.961.513-1.333C3.897 2.239 4.431 2.021 5 2h12c.343.013.675.089.976.258.639.358.997 1.021 1.024 1.742v4c-.036.543-.428 1-1 1s-.964-.457-1-1V4.057Zm-9.253 4.96C6.899 8.74 6.745 7.57 7.5 7.134c.175-.101.302-.121.5-.134h4c.451.03.844.288.966.741.176.656-.327 1.217-.966 1.259H8Z"/></svg>',
+            book: '<svg viewBox="0 0 24 24"><path d="M3.5 6.2c2.5-1.1 5.5-1.1 8.5 0 3-1.1 6-1.1 8.5 0v11.6c-2.5-1.1-5.5-1.1-8.5 0-3-1.1-6-1.1-8.5 0z"/><line x1="12" y1="6.2" x2="12" y2="17.8"/></svg>',
+            edit: '<svg viewBox="0 0 24 24"><path d="M11 4.5H6a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h11.5a2 2 0 0 0 2-2V13"/><path d="M18.2 3.8a2 2 0 0 1 2.8 2.8l-8.4 8.4-3.6.9.9-3.6 8.3-8.5z"/></svg>',
             bookmark: sv('<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5z"/>', 13, 0),
             bookmarkF: sv('<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5z"/>', 13, 1),
             close: '<svg class="sf-svg" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -869,7 +869,7 @@ body.sf-reading #chat .welcomePanel .recentChat .menu_button {
             loop: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
             one: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M12 9v6"/></svg>',
             shuffle: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
-            note: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill="currentColor" stroke="none" d="M12.746 2.027a10 10 0 0 1 4.699 1.584c5.563 3.618 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.699-1.584C.992 16.771.431 8.81 5.439 4.453a10 10 0 0 1 2.998-1.8 10.1 10.1 0 0 1 4.309-.626m-1.07 7.999a2 2 0 0 0-1.09.56c-1.364 1.364-.162 3.696 1.738 3.388a2 2 0 0 0 1.09-.56c1.364-1.364.162-3.696-1.738-3.388m-1.512-4.129c-.585.185-1.156.502-1.657.85a7 7 0 0 0-1.74 1.73c-.383.545-.749 1.19-.152 1.75a1.01 1.01 0 0 0 1.413-.043c.269-.287.442-.68.728-1.002a5 5 0 0 1 1.603-1.204c.367-.174.761-.244.988-.611.505-.814-.296-1.749-1.183-1.47"/></svg>'
+            note: '<svg viewBox="0 0 24 24"><path d="M9 17.5V6.5l10-2v11"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/></svg>'
         };
 
         const STORAGE_KEY = 'st_folio_reader_v1';

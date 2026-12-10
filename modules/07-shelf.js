@@ -23,11 +23,6 @@
                         <button type="button" class="active" data-shelf-filter="all">全部</button>
                         <button type="button" data-shelf-filter="fav">收藏</button>
                     </div>
-                    <button type="button" class="sf-circle-btn" data-shelf-more title="更多">${ICONS.more}</button>
-                    <div class="pod-more-pop" data-shelf-pop>
-                        <button type="button" data-pop-act="read">进入最新单集</button>
-                        <button type="button" data-pop-act="refresh">刷新存档列表</button>
-                    </div>
                 </div>
             </div>
             <div id="sf-pod-body"></div>
@@ -150,12 +145,14 @@
                 pill.addEventListener('click', e => { e.stopPropagation(); readWork(card); });
                 const more = d.createElement('button'); more.type = 'button'; more.className = 'pod-ep-more'; more.innerHTML = ICONS.more;
                 more.addEventListener('click', e => { e.stopPropagation(); shelfSelectedAvatar = card.avatar; renderShelfBody(); shelfDlg.querySelector('#sf-pod-body')?.scrollTo({ top: 0, behavior: 'smooth' }); });
-                foot.append(pill, more); left.append(eye, ttl, dsc, foot);
+                foot.append(pill, more); left.append(eye, ttl, dsc);
 
                 const cov = d.createElement('div'); cov.className = 'pod-ep-cov';
                 const im = d.createElement('img'); im.loading = 'lazy'; im.alt = card.name; im.src = 'characters/' + encodeURIComponent(card.avatar);
                 im.onerror = () => im.remove(); cov.appendChild(im);
-                row.append(left, cov);
+                const mainRow = d.createElement('div'); mainRow.className = 'pod-ep-main';
+                mainRow.append(left, cov);
+                row.append(mainRow, foot);
                 row.addEventListener('click', () => { shelfSelectedAvatar = card.avatar; renderShelfBody(); shelfDlg.querySelector('#sf-pod-body')?.scrollTo({ top: 0, behavior: 'smooth' }); });
                 listBox.appendChild(row);
             });
@@ -186,7 +183,7 @@
             const hMeta = d.createElement('div'); hMeta.className = 'pod-hero-meta';
             const mParts = [heroCard.fav ? '已收藏' : '角色卡'];
             if (heroRec?.count) mParts.push(`${heroRec.count} 章`); if (heroAgo) mParts.push(heroAgo); if (heroCard.tags.length) mParts.push(heroCard.tags.slice(0, 2).join(' · '));
-            hMeta.innerHTML = heroCard.fav ? (ICONS.bookmarkF || ICONS.bookmark) : (ICONS.bookmark || ''); const hMetaTxt = d.createElement('span'); hMetaTxt.textContent = mParts.join(' · '); hMeta.appendChild(hMetaTxt);
+            hMeta.innerHTML = ICONS.star; const hMetaTxt = d.createElement('span'); hMetaTxt.textContent = mParts.join(' · '); hMeta.appendChild(hMetaTxt);
             hero.append(hCov, hTitle, hAuthor, playBtn, hDesc, hMeta);
 
             const archRows = archiveCache.get(heroCard.avatar);

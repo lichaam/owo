@@ -296,12 +296,13 @@
             }
             #top-settings-holder .sf-ins-ava-wrap {
                 position: relative !important;
-                width: 52px !important;
-                height: 52px !important;
-                flex: 0 0 52px !important;
+                width: 50px !important;
+                height: 50px !important;
+                flex: 0 0 50px !important;
                 border-radius: 50% !important;
                 background: #f4f4f6 !important;
                 border: none !important;
+                box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.18) !important;
                 cursor: pointer !important;
             }
             #top-settings-holder .sf-ins-ava {
@@ -4807,8 +4808,18 @@
                         : msg.mes;
                 }
             }
+            try {
+                const evSrc = ctx.eventSource || w.eventSource;
+                const evTypes = ctx.event_types || ctx.eventTypes || w.event_types || {};
+                if (typeof evSrc?.emit === 'function') {
+                    if (evTypes.MESSAGE_SWIPED) await evSrc.emit(evTypes.MESSAGE_SWIPED, mesId);
+                    if (evTypes.CHARACTER_MESSAGE_RENDERED) await evSrc.emit(evTypes.CHARACTER_MESSAGE_RENDERED, mesId);
+                    if (evTypes.MESSAGE_UPDATED) await evSrc.emit(evTypes.MESSAGE_UPDATED, mesId);
+                }
+            } catch {}
             try { await ctx.saveChat?.(); } catch {}
             S.reader?.schedule?.();
+            setTimeout(() => S.reader?.schedule?.(), 180);
             showToast(`已切换至版本 #${targetIdx + 1}`);
         }
 
