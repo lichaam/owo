@@ -814,6 +814,35 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 const selBg = S.backgrounds.find(b => b.id === settings.backgroundId);
                 return (selBg && settings.backgroundEnabled && selBg.palette) ? selBg.palette : { top: settings.paper, bot: settings.paper, mid: settings.paper, topInk: settings.ink, botInk: settings.ink };
             },
+            _ttBackdropMod: null,
+            _nativeBarOverride: null,
+            triggerTtWindowBackdrop() {
+                const run = () => {
+                    try {
+                        if (this._ttBackdropMod === null) {
+                            this._ttBackdropMod = import('/scripts/window-backdrop.js').catch(() => false);
+                        }
+                        Promise.resolve(this._ttBackdropMod).then(mod => {
+                            if (!mod) return;
+                            try {
+                                if (typeof mod.applyWindowBackdrop === 'function') mod.applyWindowBackdrop();
+                                else if (typeof mod.syncWindowBackdrop === 'function') mod.syncWindowBackdrop();
+                                else if (typeof mod.refreshWindowBackdrop === 'function') mod.refreshWindowBackdrop();
+                            } catch {}
+                        });
+                    } catch {}
+                };
+                requestAnimationFrame(() => requestAnimationFrame(run));
+            },
+            setNativeBarColor(color) {
+                const next = color ? String(color).trim() : null;
+                if (this._nativeBarOverride === next && next !== null) {
+                    this.triggerTtWindowBackdrop();
+                    return;
+                }
+                this._nativeBarOverride = next;
+                this.syncStatusBarColor(!!(S.reader?.isEnabled?.() || next));
+            },
             syncStatusBarColor(onMode) {
                 const vp = d.querySelector('meta[name="viewport"]');
                 if (onMode) {
@@ -821,18 +850,24 @@ dialog.sf-sheet * { box-sizing: border-box; }
                         if (origViewport === null) origViewport = vp.getAttribute('content') || '';
                         if (!/viewport-fit\s*=\s*cover/i.test(origViewport)) vp.setAttribute('content', origViewport ? `${origViewport}, viewport-fit=cover` : 'width=device-width, initial-scale=1.0, viewport-fit=cover');
                     }
-                    const pal = S.getActivePalette(), metas = [...d.querySelectorAll('meta[name="theme-color"]')];
+                    const pal = S.getActivePalette();
+                    const topCol = this._nativeBarOverride || pal.top;
+                    const botCol = this._nativeBarOverride || pal.bot;
+                    const metas = [...d.querySelectorAll('meta[name="theme-color"]')];
                     if (origThemeMetas === null) origThemeMetas = metas.map(m => ({ el: m, content: m.getAttribute('content'), media: m.getAttribute('media') }));
-                    if (!metas.length) { const m = d.createElement('meta'); m.name = 'theme-color'; m.dataset.sfAdded = '1'; m.setAttribute('content', pal.top); d.head.appendChild(m); }
-                    else metas.forEach(m => { if (m.hasAttribute('media')) m.removeAttribute('media'); m.setAttribute('content', pal.top); });
-                    d.documentElement.style.setProperty('background', pal.top, 'important'); d.documentElement.style.setProperty('background-color', pal.top, 'important'); d.documentElement.style.setProperty('background-image', 'none', 'important');
-                    d.body.style.setProperty('background', pal.bot, 'important'); d.body.style.setProperty('background-color', pal.bot, 'important'); d.body.style.setProperty('background-image', 'none', 'important');
-                    ['bg1', 'bg_custom'].forEach(id => { const el = d.getElementById(id); if (el) { el.style.setProperty('background', pal.top, 'important'); el.style.setProperty('background-color', pal.top, 'important'); el.style.setProperty('background-image', 'none', 'important'); } });
+                    if (!metas.length) { const m = d.createElement('meta'); m.name = 'theme-color'; m.dataset.sfAdded = '1'; m.setAttribute('content', topCol); d.head.appendChild(m); }
+                    else metas.forEach(m => { if (m.hasAttribute('media')) m.removeAttribute('media'); m.setAttribute('content', topCol); });
+                    d.documentElement.style.setProperty('background', topCol, 'important'); d.documentElement.style.setProperty('background-color', topCol, 'important'); d.documentElement.style.setProperty('background-image', 'none', 'important');
+                    d.body.style.setProperty('background', botCol, 'important'); d.body.style.setProperty('background-color', botCol, 'important'); d.body.style.setProperty('background-image', 'none', 'important');
+                    ['bg1', 'bg_custom'].forEach(id => { const el = d.getElementById(id); if (el) { el.style.setProperty('background', topCol, 'important'); el.style.setProperty('background-color', topCol, 'important'); el.style.setProperty('background-image', 'none', 'important'); } });
+                    this.triggerTtWindowBackdrop();
                 } else {
+                    this._nativeBarOverride = null;
                     if (vp && origViewport !== null) { vp.setAttribute('content', origViewport); origViewport = null; }
                     d.querySelectorAll('meta[name="theme-color"][data-sf-added="1"]').forEach(m => m.remove());
                     if (origThemeMetas !== null) { origThemeMetas.forEach(it => { if (!it.el.isConnected) return; if (it.content === null) it.el.removeAttribute('content'); else it.el.setAttribute('content', it.content); if (it.media === null) it.el.removeAttribute('media'); else it.el.setAttribute('media', it.media); }); origThemeMetas = null; }
                     ['background', 'background-color', 'background-image'].forEach(p => { d.documentElement.style.removeProperty(p); d.body.style.removeProperty(p); ['bg1', 'bg_custom'].forEach(id => d.getElementById(id)?.style.removeProperty(p)); });
+                    this.triggerTtWindowBackdrop();
                 }
             },
             applyAppearance() {
