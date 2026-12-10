@@ -712,7 +712,7 @@
             const target = panelEl || curPanel;
             const det = target?.querySelector('#sf-mu-detail');
             if (muDetailOpen && muGlassTheme === 'immersive') {
-                const tr = getCurrentTrack();
+                const _pl = getActivePlaylist(); const tr = _pl.tracks[playlistsState.idx] || _pl.tracks[0] || null;
                 const cov = tr ? (tr.cover || tr.pic || '') : '';
                 const initTone = (cov && immToneCache.get(cov)) || '#16161a';
                 if (det) det.style.setProperty('--sf-imm-tone', initTone);
@@ -720,7 +720,7 @@
                 if (cov && !immToneCache.has(cov)) {
                     sampleCoverTone(cov).then(hex => {
                         if (!muDetailOpen || muGlassTheme !== 'immersive') return;
-                        const nowTr = getCurrentTrack();
+                        const _pl2 = getActivePlaylist(); const nowTr = _pl2.tracks[playlistsState.idx] || _pl2.tracks[0] || null;
                         if ((nowTr?.cover || nowTr?.pic || '') !== cov) return;
                         const d2 = (panelEl || curPanel)?.querySelector('#sf-mu-detail');
                         if (d2) d2.style.setProperty('--sf-imm-tone', hex);

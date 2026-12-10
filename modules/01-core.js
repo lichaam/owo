@@ -961,7 +961,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 if (selBg && settings.backgroundEnabled) s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
                 else s.removeProperty('--sf-bg-img');
 
-                if (S.reader?.isEnabled?.()) { S.syncStatusBarColor(true); S.reader.layout(); S.txt?.layout?.(); }
+                if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading') || d.getElementById('wr-txt-reader')?.classList.contains('open')) { S.syncStatusBarColor(true); S.reader?.layout?.(); S.txt?.layout?.(); }
             },
             on(evt, fn) { if (!listeners.has(evt)) listeners.set(evt, new Set()); listeners.get(evt).add(fn); return () => listeners.get(evt)?.delete(fn); },
             emit(evt, data) { listeners.get(evt)?.forEach(fn => { try { fn(data); } catch {} }); },
@@ -1177,6 +1177,8 @@ dialog.sf-sheet * { box-sizing: border-box; }
 
         w.__SF = S;
         S.applyAppearance();
+        setTimeout(() => { if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading')) S.syncStatusBarColor(true); }, 650);
+        setTimeout(() => { if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading')) S.syncStatusBarColor(true); }, 1800);
     };
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', bootCore, { once: true });
