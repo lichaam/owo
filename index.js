@@ -115,14 +115,11 @@ const MODULE_FILES = [
           <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div class="inline-drawer-content" style="padding: 10px 4px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
             <span style="font-size:13px;opacity:.75;">当前版本：v${FOLIO_VERSION}</span>
-            <div style="display:flex;gap:6px;">
-              <button id="folio-ext-ttbar-btn" type="button" class="menu_button" style="width:auto;padding:6px 10px;margin:0;white-space:nowrap;font-size:12px;">测试TT上下栏</button>
-              <button id="folio-ext-update-btn" type="button" class="menu_button" style="width:auto;padding:6px 14px;margin:0;white-space:nowrap;">一键更新插件</button>
-            </div>
+            <button id="folio-ext-update-btn" type="button" class="menu_button" style="width:auto;padding:6px 14px;margin:0;white-space:nowrap;">一键更新插件</button>
           </div>
-          <div id="folio-ext-update-status" style="font-size:12px;opacity:.75;line-height:1.5;white-space:pre-wrap;word-break:break-all;">覆盖上传单个模块到 GitHub 后，点此按钮即可自动拉取并刷新。</div>
+          <div id="folio-ext-update-status" style="font-size:12px;opacity:.65;line-height:1.5;">覆盖上传单个模块到 GitHub 后，点此按钮即可自动拉取并刷新。</div>
         </div>
       </div>
     `;
@@ -131,15 +128,7 @@ const MODULE_FILES = [
     const btn = document.getElementById("folio-ext-update-btn");
     const statusEl = document.getElementById("folio-ext-update-status");
     if (btn) btn.addEventListener("click", () => runOneClickUpdate(btn, statusEl));
-    const ttBtn = document.getElementById("folio-ext-ttbar-btn");
-    if (ttBtn) ttBtn.addEventListener("click", async () => {
-      const S = window.__SF;
-      if (!S) { if (statusEl) statusEl.textContent = "未就绪"; return; }
-      S.setNativeBarColor?.("#111114");
-      const info = await (S.debugTtBackdrop?.() || Promise.resolve("无诊断函数"));
-      if (statusEl) statusEl.textContent = "已尝试染黑上下栏(3秒后恢复)：\n" + info;
-      setTimeout(() => S.setNativeBarColor?.(null), 3000);
-    });
+
     return true;
   }
 
