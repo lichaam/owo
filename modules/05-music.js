@@ -690,8 +690,12 @@
                     }
                     if (!n) { immToneCache.set(url, '#16161a'); return resolve('#16161a'); }
                     r /= n; g /= n; b /= n;
+                    const avg = (r + g + b) / 3;
+                    r = avg + (r - avg) * 1.28; g = avg + (g - avg) * 1.28; b = avg + (b - avg) * 1.28;
+                    r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
                     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-                    const scale = lum > 0.24 ? (0.24 / lum) : Math.max(0.55, Math.min(1, 0.14 / Math.max(lum, 0.04)));
+                    const maxLum = 0.165;
+                    const scale = lum > maxLum ? (maxLum / lum) : 1;
                     const toHex = v => Math.max(10, Math.min(255, Math.round(v * scale))).toString(16).padStart(2, '0');
                     const hex = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
                     immToneCache.set(url, hex);
@@ -723,6 +727,8 @@
                         S.setNativeBarColor?.(hex);
                     });
                 }
+            } else if (d.getElementById('wr-hud')?.classList.contains('sf-mu-full')) {
+                S.setNativeBarColor?.('#ffffff');
             } else {
                 S.setNativeBarColor?.(null);
             }
