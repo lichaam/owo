@@ -54,6 +54,37 @@
         const USER_DESC_OVR_KEY = 'sf_user_desc_overrides_v1';
         const EXT_TILE_IMGS_KEY = 'sf_ext_tile_imgs_v1';
         const EXT_TILE_NAMES_KEY = 'sf_ext_tile_names_v1';
+        const DESK_CFG_KEY = 'sf_desk_cfg_v1';
+        const DEFAULT_DESK_CFG = () => ({
+            version: 1,
+            border: { enabled: false, color: '#e4e4e7' },
+            sections: { trio: true, charCard: true, quoteCard: true, extBanner: true, musicBar: true },
+            order: [],
+            sizes: {},
+            hidden: [],
+            folders: [],
+            widgets: []
+        });
+        function readDeskCfg() {
+            const def = DEFAULT_DESK_CFG();
+            try {
+                const raw = JSON.parse(w.localStorage.getItem(DESK_CFG_KEY) || 'null');
+                if (!raw || typeof raw !== 'object') return def;
+                return {
+                    version: 1,
+                    border: { enabled: !!raw.border?.enabled, color: raw.border?.color || '#e4e4e7' },
+                    sections: Object.assign({}, def.sections, raw.sections || {}),
+                    order: Array.isArray(raw.order) ? raw.order.filter(Boolean) : [],
+                    sizes: raw.sizes && typeof raw.sizes === 'object' ? raw.sizes : {},
+                    hidden: Array.isArray(raw.hidden) ? raw.hidden.filter(Boolean) : [],
+                    folders: Array.isArray(raw.folders) ? raw.folders.filter(x => x && x.id) : [],
+                    widgets: Array.isArray(raw.widgets) ? raw.widgets.filter(x => x && x.id) : []
+                };
+            } catch { return def; }
+        }
+        function writeDeskCfg(cfg) {
+            try { w.localStorage.setItem(DESK_CFG_KEY, JSON.stringify(cfg)); } catch {}
+        }
 
         /* 清除上一版本误覆盖日文台词的存储 */
         try { w.localStorage.removeItem('sf_ext_custom_quote_v1'); } catch {}
@@ -85,7 +116,7 @@
             if (target.kind === 'trio') return `trio_${target.index}`;
             if (target.kind === 'ext') return 'ext';
             if (target.kind === 'userAva') return `userAva_${target.file || '__default__'}`;
-            if (target.kind === 'extTile' || target.kind === 'extDeco') return `extTile_${target.slotKey || 'deco'}`;
+            if (target.kind === 'extTile' || target.kind === 'extDeco' || target.kind === 'extWidget') return `extTile_${target.slotKey || 'deco'}`;
             return '';
         }
         function isGrayOn(key, fallback = false) {
@@ -933,20 +964,36 @@
             body.sf-reading.sf-side-open #top-settings-holder:not(.sf-tab-ext) .sf-ext-grid {
                 display: none !important;
             }
-            /* 精确固定 4x4 苹果桌面位置 */
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-0 { grid-column: 1 / 3 !important; grid-row: 1 / 3 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-1 { grid-column: 3 / 4 !important; grid-row: 1 / 2 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-2 { grid-column: 4 / 5 !important; grid-row: 1 / 2 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-3 { grid-column: 3 / 4 !important; grid-row: 2 / 3 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-4 { grid-column: 4 / 5 !important; grid-row: 2 / 3 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-5 { grid-column: 1 / 2 !important; grid-row: 3 / 4 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-6 { grid-column: 2 / 3 !important; grid-row: 3 / 4 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-7 { grid-column: 1 / 2 !important; grid-row: 4 / 5 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-slot-8 { grid-column: 2 / 3 !important; grid-row: 4 / 5 !important; }
-            #top-settings-holder .sf-ext-grid > .sf-ext-deco   { grid-column: 3 / 5 !important; grid-row: 3 / 5 !important; }
+            /* 动态 4 列苹果桌面（支持自由拖动、1x1/2x2、文件夹、自定义小组件） */
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid {
+                grid-auto-flow: dense !important;
+            }
+            #top-settings-holder .sf-ext-grid > [data-desk-size="2x2"] {
+                grid-column: span 2 !important;
+                grid-row: span 2 !important;
+            }
+            #top-settings-holder .sf-ext-grid > [data-desk-size="1x1"] {
+                grid-column: span 1 !important;
+                grid-row: span 1 !important;
+            }
+            /* 隐藏/收纳到文件夹的原生抽屉容器（保持 DOM 存活以正常弹开原生抽屉） */
+            #top-settings-holder .sf-ext-vault {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 0 !important;
+                height: 0 !important;
+                overflow: visible !important;
+                pointer-events: none !important;
+            }
+            #top-settings-holder .sf-ext-vault > .drawer > .drawer-toggle {
+                display: none !important;
+            }
 
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco {
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco,
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-folder,
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-widget {
                 width: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -955,9 +1002,25 @@
                 border-radius: 0 !important;
                 box-shadow: none !important;
                 overflow: visible !important;
+                touch-action: manipulation !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing > [data-desk-key] {
+                touch-action: none !important;
+                user-select: none !important;
+                -webkit-user-select: none !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > [data-desk-key].sf-drag-src {
+                opacity: 0.25 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > [data-desk-key].sf-drag-over .sf-ext-tile-box {
+                transform: scale(0.92) !important;
+                outline: 2px solid #111111 !important;
+                outline-offset: 2px !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn {
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn,
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-folder > .sf-ext-tile-btn,
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-widget > .sf-ext-tile-btn {
                 display: flex !important;
                 flex-direction: column !important;
                 align-items: center !important;
@@ -971,34 +1034,320 @@
                 box-sizing: border-box !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle:active,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn:active {
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn:active,
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-folder > .sf-ext-tile-btn:active,
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-widget > .sf-ext-tile-btn:active {
                 opacity: 0.72 !important;
                 transform: scale(0.96) !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle > :not(.sf-ext-tile-box):not(.sf-ext-short-lb) {
                 display: none !important;
             }
-            /* 方形图标/小组件本体：无描边、小图标缩小至 78% 与 2x2 大组件严格齐平 */
+            /* 方形图标/小组件本体：默认无描边，支持在工作台开启自定义描边颜色 */
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box {
                 position: relative !important;
                 width: 78% !important;
                 aspect-ratio: 1 / 1 !important;
                 border-radius: 12px !important;
                 background: #f4f4f6 !important;
-                border: none !important;
+                border: var(--sf-tile-border-w, 0px) solid var(--sf-tile-border-c, #e4e4e7) !important;
                 box-shadow: none !important;
                 overflow: hidden !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 box-sizing: border-box !important;
+                transition: transform 0.14s ease !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-slot-0 .sf-ext-tile-box,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-deco .sf-ext-tile-box {
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .sf-ext-tile-box {
                 width: 100% !important;
                 border-radius: 18px !important;
+            }
+            /* 文件夹九宫格微缩预览 */
+            #top-settings-holder .sf-fld-mini {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                grid-template-rows: repeat(2, 1fr) !important;
+                gap: 3px !important;
+                width: 100% !important;
+                height: 100% !important;
+                padding: 5px !important;
+                box-sizing: border-box !important;
+                background: rgba(244, 244, 246, 0.92) !important;
+            }
+            #top-settings-holder .sf-fld-mini-cell {
+                border-radius: 4px !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                font-size: 8px !important;
+                color: #71717a !important;
+            }
+            #top-settings-holder .sf-fld-mini-cell img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+                display: block !important;
+            }
+            /* 自定义小组件文字样式 */
+            #top-settings-holder .sf-wid-text {
+                position: relative !important;
+                z-index: 2 !important;
+                padding: 10px !important;
+                font-size: 11.5px !important;
+                line-height: 1.45 !important;
+                color: #27272a !important;
+                text-align: center !important;
+                word-break: break-word !important;
+                overflow: hidden !important;
+                pointer-events: none !important;
+            }
+            #top-settings-holder .sf-ext-tile-box.has-img .sf-wid-text {
+                position: absolute !important;
+                inset: auto 0 0 0 !important;
+                padding: 6px 8px !important;
+                background: linear-gradient(transparent, rgba(0,0,0,0.45)) !important;
+                color: #ffffff !important;
+                font-size: 10.5px !important;
+            }
+            /* 侧边栏模块开关隐藏 */
+            #top-settings-holder .sf-sec-hidden {
+                display: none !important;
+            }
+            /* 拖拽浮影 */
+            #sf-drag-ghost {
+                position: fixed !important;
+                z-index: 10060 !important;
+                pointer-events: none !important;
+                opacity: 0.85 !important;
+                transform: translate(-50%, -50%) scale(1.06) !important;
+                border-radius: 16px !important;
+                overflow: hidden !important;
+                box-shadow: 0 12px 28px rgba(0,0,0,0.18) !important;
+            }
+            /* 苹果文件夹弹窗 & 桌面工作台弹窗 */
+            #sf-folder-mask, #sf-studio-mask {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 10040 !important;
+                background: rgba(0, 0, 0, 0.28) !important;
+                backdrop-filter: blur(8px) !important;
+                -webkit-backdrop-filter: blur(8px) !important;
+                display: none !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 20px !important;
+                box-sizing: border-box !important;
+            }
+            #sf-folder-mask.open, #sf-studio-mask.open {
+                display: flex !important;
+            }
+            #sf-studio-mask {
+                align-items: flex-end !important;
+                padding: 0 !important;
+            }
+            #sf-folder-box {
+                width: min(300px, 86vw) !important;
+                background: rgba(255, 255, 255, 0.94) !important;
+                border-radius: 26px !important;
+                padding: 18px 16px 20px !important;
+                box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16) !important;
+                box-sizing: border-box !important;
+            }
+            .sf-fld-head {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                margin-bottom: 14px !important;
+                padding: 0 4px !important;
+            }
+            .sf-fld-title {
+                font-size: 16px !important;
+                font-weight: 700 !important;
+                color: #111111 !important;
+            }
+            .sf-fld-grid {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 14px 12px !important;
+            }
+            .sf-fld-item {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                gap: 5px !important;
                 border: none !important;
-                box-shadow: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                cursor: pointer !important;
+            }
+            .sf-fld-item-box {
+                width: 56px !important;
+                height: 56px !important;
+                border-radius: 14px !important;
+                background: #f4f4f6 !important;
+                overflow: hidden !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                color: #71717a !important;
+                font-size: 18px !important;
+            }
+            .sf-fld-item-box img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+                display: block !important;
+            }
+            .sf-fld-item-lb {
+                font-size: 11px !important;
+                color: #3f3f46 !important;
+                max-width: 68px !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
+            }
+            /* 桌面工作台 Bottom Sheet */
+            #sf-studio-sheet {
+                width: min(520px, 100vw) !important;
+                max-height: 78dvh !important;
+                background: #ffffff !important;
+                border-radius: 22px 22px 0 0 !important;
+                padding: 12px 16px calc(18px + var(--sf-sab, 0px)) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 12px !important;
+                box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.14) !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+            }
+            .sf-st-head {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+            }
+            .sf-st-title {
+                font-size: 16px !important;
+                font-weight: 700 !important;
+                color: #111111 !important;
+            }
+            .sf-st-close {
+                border: none !important;
+                background: #f4f4f6 !important;
+                color: #52525b !important;
+                width: 28px !important;
+                height: 28px !important;
+                border-radius: 50% !important;
+                font-size: 15px !important;
+                cursor: pointer !important;
+                display: grid !important;
+                place-items: center !important;
+            }
+            .sf-st-tabs {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 6px !important;
+                background: #f4f4f6 !important;
+                padding: 3px !important;
+                border-radius: 12px !important;
+            }
+            .sf-st-tab {
+                border: none !important;
+                background: transparent !important;
+                color: #71717a !important;
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                padding: 7px 4px !important;
+                border-radius: 9px !important;
+                cursor: pointer !important;
+            }
+            .sf-st-tab.active {
+                background: #ffffff !important;
+                color: #111111 !important;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+            }
+            .sf-st-body {
+                overflow-y: auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+                padding-bottom: 4px !important;
+            }
+            .sf-st-card {
+                background: #f8f8fa !important;
+                border-radius: 14px !important;
+                padding: 12px 14px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+            .sf-st-row {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 10px !important;
+                font-size: 13px !important;
+                color: #18181b !important;
+            }
+            .sf-st-sub {
+                font-size: 11px !important;
+                color: #71717a !important;
+                line-height: 1.4 !important;
+            }
+            .sf-st-btn {
+                border: none !important;
+                background: #111111 !important;
+                color: #ffffff !important;
+                font-size: 13px !important;
+                font-weight: 600 !important;
+                padding: 10px 14px !important;
+                border-radius: 12px !important;
+                cursor: pointer !important;
+                width: 100% !important;
+                text-align: center !important;
+            }
+            .sf-st-btn.ghost {
+                background: #ffffff !important;
+                color: #18181b !important;
+                border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            }
+            .sf-st-btn.sm {
+                width: auto !important;
+                padding: 5px 10px !important;
+                font-size: 11.5px !important;
+                border-radius: 8px !important;
+            }
+            .sf-st-inp {
+                width: 100% !important;
+                box-sizing: border-box !important;
+                border: 1px solid rgba(0,0,0,0.1) !important;
+                background: #ffffff !important;
+                color: #18181b !important;
+                border-radius: 10px !important;
+                padding: 8px 10px !important;
+                font-size: 12.5px !important;
+                outline: none !important;
+            }
+            .sf-st-chips {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .sf-st-chip {
+                border: 1px solid rgba(0,0,0,0.1) !important;
+                background: #ffffff !important;
+                color: #3f3f46 !important;
+                font-size: 11.5px !important;
+                padding: 5px 10px !important;
+                border-radius: 999px !important;
+                cursor: pointer !important;
+            }
+            .sf-st-chip.on {
+                background: #111111 !important;
+                color: #ffffff !important;
+                border-color: #111111 !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing .sf-ext-tile-box {
                 outline: 1.5px dashed rgba(17, 17, 17, 0.28) !important;
@@ -1054,7 +1403,7 @@
                 color: #71717a !important;
                 line-height: 1 !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-slot-0 .drawer-icon::before {
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .drawer-icon::before {
                 font-size: 30px !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .drawer-icon::after {
@@ -1066,7 +1415,7 @@
                 height: 20px !important;
                 color: #71717a !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-slot-0 .drawer-icon svg {
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .drawer-icon svg {
                 width: 30px !important;
                 height: 30px !important;
             }
@@ -1277,7 +1626,13 @@
                     <button type="button" class="sf-ip-btn" data-ip="file">上传本地图片</button>
                     <button type="button" class="sf-ip-btn" data-ip="url">输入图片 URL</button>
                     <button type="button" class="sf-ip-btn" data-ip="rename" style="display:none;">修改名称（留空纯图）</button>
+                    <button type="button" class="sf-ip-btn" data-ip="widtext" style="display:none;">修改组件文字</button>
+                    <button type="button" class="sf-ip-btn" data-ip="size" style="display:none;">切换大小（1×1 / 2×2）</button>
+                    <button type="button" class="sf-ip-btn" data-ip="folder" style="display:none;">移入文件夹</button>
+                    <button type="button" class="sf-ip-btn" data-ip="moveprev" style="display:none;">← 前移一位</button>
+                    <button type="button" class="sf-ip-btn" data-ip="movenext" style="display:none;">后移一位 →</button>
                     <button type="button" class="sf-ip-btn" data-ip="gray">黑白滤镜：关</button>
+                    <button type="button" class="sf-ip-btn" data-ip="hide" style="display:none;color:#dc2626 !important;">隐藏 / 删除</button>
                     <button type="button" class="sf-ip-btn" data-ip="reset">恢复默认</button>
                 </div>
                 <button type="button" class="sf-ip-cancel" data-ip="cancel">取消</button>
@@ -1292,8 +1647,24 @@
             const on = isGrayOn(gKey, fallback);
             const btn = imgPickMask.querySelector('[data-ip="gray"]');
             if (btn) btn.textContent = `黑白滤镜：${on ? '开' : '关'}`;
-            const rnBtn = imgPickMask.querySelector('[data-ip="rename"]');
-            if (rnBtn) rnBtn.style.display = (target.kind === 'extTile') ? '' : 'none';
+            const isDesk = target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extFolder' || target.kind === 'extDeco';
+            const show = (sel, cond) => { const el = imgPickMask.querySelector(sel); if (el) el.style.display = cond ? '' : 'none'; };
+            show('[data-ip="file"]', target.kind !== 'extFolder');
+            show('[data-ip="url"]', target.kind !== 'extFolder');
+            show('[data-ip="gray"]', target.kind !== 'extFolder');
+            show('[data-ip="rename"]', target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extFolder');
+            show('[data-ip="widtext"]', target.kind === 'extWidget');
+            show('[data-ip="size"]', target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extDeco');
+            show('[data-ip="folder"]', target.kind === 'extTile');
+            show('[data-ip="moveprev"]', isDesk);
+            show('[data-ip="movenext"]', isDesk);
+            show('[data-ip="hide"]', target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extFolder');
+            if (isDesk) {
+                const cfg = readDeskCfg();
+                const curSz = getTileSize(cfg, target.deskKey || 'deco');
+                const sb = imgPickMask.querySelector('[data-ip="size"]');
+                if (sb) sb.textContent = curSz === '2x2' ? '切换为 1×1 小图标' : '切换为 2×2 大组件';
+            }
             imgPickMask.classList.add('open');
         }
 
@@ -1388,6 +1759,10 @@
                 else delete map[k];
                 writeJsonMap(EXT_TILE_IMGS_KEY, map);
                 syncSidebarLabels();
+            } else if (imgPickTarget.kind === 'extWidget') {
+                const cfg = readDeskCfg();
+                const wid = cfg.widgets.find(x => x.id === imgPickTarget.slotKey);
+                if (wid) { wid.img = val || ''; writeDeskCfg(cfg); syncSidebarLabels(); }
             }
         }
 
@@ -1406,7 +1781,7 @@
                         if (imgPickTarget.kind === 'trio') renderTrioGrid(sh);
                         else if (imgPickTarget.kind === 'ext') renderExtPromoCard(sh);
                         else if (imgPickTarget.kind === 'userAva') renderSideShell();
-                        else if (imgPickTarget.kind === 'extTile' || imgPickTarget.kind === 'extDeco') syncSidebarLabels();
+                        else if (imgPickTarget.kind === 'extTile' || imgPickTarget.kind === 'extDeco' || imgPickTarget.kind === 'extWidget') syncSidebarLabels();
                     }
                 }
                 imgPickMask.classList.remove('open');
@@ -1417,16 +1792,127 @@
                 const target = imgPickTarget;
                 imgPickMask.classList.remove('open');
                 imgPickTarget = null;
-                if (target && (target.kind === 'extTile' || target.kind === 'extDeco')) {
-                    const k = target.slotKey || 'deco';
+                if (!target) return;
+                if (target.kind === 'extTile') {
+                    const k = target.slotKey || '';
                     const names = readJsonMap(EXT_TILE_NAMES_KEY);
                     const cur = (k in names) ? names[k] : (target.defaultName || '');
                     const next = w.prompt('输入显示名称（留空则仅显示图片）：', cur);
-                    if (next !== null) {
-                        names[k] = next.trim();
-                        writeJsonMap(EXT_TILE_NAMES_KEY, names);
-                        syncSidebarLabels();
+                    if (next !== null) { names[k] = next.trim(); writeJsonMap(EXT_TILE_NAMES_KEY, names); syncSidebarLabels(); }
+                } else if (target.kind === 'extWidget') {
+                    const cfg = readDeskCfg();
+                    const wid = cfg.widgets.find(x => x.id === target.slotKey);
+                    if (wid) {
+                        const next = w.prompt('输入组件底部名称（留空则不显示）：', wid.name || '');
+                        if (next !== null) { wid.name = next.trim(); writeDeskCfg(cfg); syncSidebarLabels(); }
                     }
+                } else if (target.kind === 'extFolder') {
+                    const cfg = readDeskCfg();
+                    const fld = cfg.folders.find(x => x.id === target.slotKey);
+                    if (fld) {
+                        const next = w.prompt('输入文件夹名称：', fld.name || '收纳');
+                        if (next !== null && next.trim()) { fld.name = next.trim(); writeDeskCfg(cfg); syncSidebarLabels(); }
+                    }
+                }
+                return;
+            }
+            if (act === 'widtext') {
+                const target = imgPickTarget;
+                imgPickMask.classList.remove('open');
+                imgPickTarget = null;
+                if (target?.kind === 'extWidget') {
+                    const cfg = readDeskCfg();
+                    const wid = cfg.widgets.find(x => x.id === target.slotKey);
+                    if (wid) {
+                        const next = w.prompt('输入小组件内显示的文字（留空则纯图）：', wid.text || '');
+                        if (next !== null) { wid.text = next.trim(); writeDeskCfg(cfg); syncSidebarLabels(); }
+                    }
+                }
+                return;
+            }
+            if (act === 'size') {
+                const target = imgPickTarget;
+                imgPickMask.classList.remove('open');
+                imgPickTarget = null;
+                if (target?.deskKey) {
+                    const cfg = readDeskCfg();
+                    const cur = getTileSize(cfg, target.deskKey);
+                    cfg.sizes[target.deskKey] = cur === '2x2' ? '1x1' : '2x2';
+                    if (target.kind === 'extWidget') {
+                        const wid = cfg.widgets.find(x => x.id === target.slotKey);
+                        if (wid) wid.size = cfg.sizes[target.deskKey];
+                    }
+                    writeDeskCfg(cfg);
+                    syncSidebarLabels();
+                }
+                return;
+            }
+            if (act === 'folder') {
+                const target = imgPickTarget;
+                imgPickMask.classList.remove('open');
+                imgPickTarget = null;
+                if (target?.kind === 'extTile' && target.slotKey) {
+                    const cfg = readDeskCfg();
+                    if (!cfg.folders.length) {
+                        const fname = w.prompt('新建文件夹名称：', '收纳');
+                        if (!fname || !fname.trim()) return;
+                        const fid = 'f_' + Date.now().toString(36);
+                        cfg.folders.push({ id: fid, name: fname.trim(), items: [target.slotKey] });
+                        cfg.order.push('fld:' + fid);
+                        writeDeskCfg(cfg);
+                        syncSidebarLabels();
+                        showToast('已收进文件夹');
+                    } else {
+                        const listStr = cfg.folders.map((f, i) => `${i + 1}. ${f.name}`).join('\n');
+                        const ans = w.prompt(`输入编号移入已有文件夹，或直接输入新文件夹名：\n${listStr}`, '1');
+                        if (!ans || !ans.trim()) return;
+                        const idx = parseInt(ans.trim(), 10) - 1;
+                        if (idx >= 0 && idx < cfg.folders.length && String(idx + 1) === ans.trim()) {
+                            if (!cfg.folders[idx].items.includes(target.slotKey)) cfg.folders[idx].items.push(target.slotKey);
+                        } else {
+                            const fid = 'f_' + Date.now().toString(36);
+                            cfg.folders.push({ id: fid, name: ans.trim(), items: [target.slotKey] });
+                            cfg.order.push('fld:' + fid);
+                        }
+                        writeDeskCfg(cfg);
+                        syncSidebarLabels();
+                        showToast('已收进文件夹');
+                    }
+                }
+                return;
+            }
+            if (act === 'moveprev' || act === 'movenext') {
+                const target = imgPickTarget;
+                imgPickMask.classList.remove('open');
+                imgPickTarget = null;
+                if (target?.deskKey) {
+                    moveDeskItem(target.deskKey, act === 'moveprev' ? -1 : 1);
+                }
+                return;
+            }
+            if (act === 'hide') {
+                const target = imgPickTarget;
+                imgPickMask.classList.remove('open');
+                imgPickTarget = null;
+                if (!target) return;
+                const cfg = readDeskCfg();
+                if (target.kind === 'extTile' && target.slotKey) {
+                    if (!cfg.hidden.includes(target.slotKey)) cfg.hidden.push(target.slotKey);
+                    writeDeskCfg(cfg);
+                    syncSidebarLabels();
+                    showToast('已隐藏，可在工作台找回');
+                } else if (target.kind === 'extWidget') {
+                    cfg.widgets = cfg.widgets.filter(x => x.id !== target.slotKey);
+                    cfg.order = cfg.order.filter(x => x !== 'wid:' + target.slotKey);
+                    writeDeskCfg(cfg);
+                    syncSidebarLabels();
+                    showToast('已删除小组件');
+                } else if (target.kind === 'extFolder') {
+                    cfg.folders = cfg.folders.filter(x => x.id !== target.slotKey);
+                    cfg.order = cfg.order.filter(x => x !== 'fld:' + target.slotKey);
+                    writeDeskCfg(cfg);
+                    syncSidebarLabels();
+                    showToast('已解散文件夹，图标已回到桌面');
                 }
                 return;
             }
@@ -1811,52 +2297,699 @@
             }
         }
 
+        let deskStudioTab = 'layout';
+        let openFolderId = null;
+
+        function getTileSize(cfg, deskKey) {
+            if (cfg.sizes && cfg.sizes[deskKey]) return cfg.sizes[deskKey];
+            if (deskKey === 'deco') return '2x2';
+            if (deskKey.startsWith('wid:')) {
+                const wid = cfg.widgets.find(x => 'wid:' + x.id === deskKey);
+                return wid?.size || '2x2';
+            }
+            if (deskKey.startsWith('fld:')) return '1x1';
+            if (deskKey === 'dr:ai-config-button') return '2x2';
+            return '1x1';
+        }
+
+        function getAllDrawers(holder) {
+            return [...holder.querySelectorAll(':scope > .drawer, .sf-ext-grid > .drawer, .sf-ext-vault > .drawer')];
+        }
+
+        function ensureVault(holder) {
+            let v = holder.querySelector(':scope > .sf-ext-vault');
+            if (!v) {
+                v = d.createElement('div');
+                v.className = 'sf-ext-vault';
+                holder.appendChild(v);
+            }
+            return v;
+        }
+
+        function applySectionVisibility() {
+            const holder = d.getElementById('top-settings-holder');
+            if (!holder) return;
+            const cfg = readDeskCfg();
+            const sec = cfg.sections || {};
+            holder.querySelector('#sf-trio-grid')?.classList.toggle('sf-sec-hidden', sec.trio === false);
+            holder.querySelector('#sf-active-chat-card')?.classList.toggle('sf-sec-hidden', sec.charCard === false);
+            holder.querySelector('#sf-quote-card')?.classList.toggle('sf-sec-hidden', sec.quoteCard === false);
+            holder.querySelector('#sf-ext-promo')?.classList.toggle('sf-sec-hidden', sec.extBanner === false);
+            holder.querySelector('.sf-side-float-music')?.classList.toggle('sf-sec-hidden', sec.musicBar === false);
+            holder.style.setProperty('--sf-tile-border-w', cfg.border?.enabled ? '1px' : '0px');
+            holder.style.setProperty('--sf-tile-border-c', cfg.border?.color || '#e4e4e7');
+        }
+
+        function moveDeskItem(deskKey, delta) {
+            const holder = d.getElementById('top-settings-holder');
+            if (!holder) return;
+            const extGrid = holder.querySelector('.sf-ext-grid');
+            if (!extGrid) return;
+            const curKeys = [...extGrid.children].map(el => el.dataset.deskKey).filter(Boolean);
+            const idx = curKeys.indexOf(deskKey);
+            if (idx < 0) return;
+            const nextIdx = Math.max(0, Math.min(curKeys.length - 1, idx + delta));
+            if (nextIdx === idx) return;
+            curKeys.splice(idx, 1);
+            curKeys.splice(nextIdx, 0, deskKey);
+            const cfg = readDeskCfg();
+            cfg.order = curKeys;
+            writeDeskCfg(cfg);
+            syncSidebarLabels();
+        }
+
+        function swapDeskItems(fromKey, toKey) {
+            if (!fromKey || !toKey || fromKey === toKey) return;
+            const holder = d.getElementById('top-settings-holder');
+            const extGrid = holder?.querySelector('.sf-ext-grid');
+            if (!extGrid) return;
+            const curKeys = [...extGrid.children].map(el => el.dataset.deskKey).filter(Boolean);
+            const i1 = curKeys.indexOf(fromKey), i2 = curKeys.indexOf(toKey);
+            if (i1 < 0 || i2 < 0) return;
+            curKeys.splice(i1, 1);
+            curKeys.splice(i2, 0, fromKey);
+            const cfg = readDeskCfg();
+            cfg.order = curKeys;
+            writeDeskCfg(cfg);
+            syncSidebarLabels();
+        }
+
+        /* 文件夹弹窗 */
+        const folderMask = d.createElement('div');
+        folderMask.id = 'sf-folder-mask';
+        folderMask.innerHTML = `<div id="sf-folder-box"><div class="sf-fld-head"><span class="sf-fld-title"></span><button type="button" class="sf-st-close" data-fld-close>×</button></div><div class="sf-fld-grid"></div></div>`;
+        d.body.appendChild(folderMask);
+        folderMask.addEventListener('click', e => {
+            if (e.target === folderMask || e.target.closest('[data-fld-close]')) {
+                folderMask.classList.remove('open');
+                openFolderId = null;
+            }
+        });
+
+        function openFolderPopup(fid) {
+            const holder = d.getElementById('top-settings-holder');
+            if (!holder) return;
+            const cfg = readDeskCfg();
+            const fld = cfg.folders.find(x => x.id === fid);
+            if (!fld) return;
+            openFolderId = fid;
+            folderMask.querySelector('.sf-fld-title').textContent = fld.name || '收纳';
+            const grid = folderMask.querySelector('.sf-fld-grid');
+            grid.replaceChildren();
+            const customImgs = readJsonMap(EXT_TILE_IMGS_KEY);
+            const customNames = readJsonMap(EXT_TILE_NAMES_KEY);
+            const drawers = getAllDrawers(holder);
+            const byId = new Map(drawers.map(dr => [dr.dataset.sfSlotKey || dr.id, dr]));
+
+            fld.items.forEach(did => {
+                const dr = byId.get(did);
+                if (!dr) return;
+                const btn = d.createElement('button');
+                btn.type = 'button';
+                btn.className = 'sf-fld-item';
+                const box = d.createElement('span');
+                box.className = 'sf-fld-item-box';
+                const imgUrl = customImgs[did] || '';
+                if (imgUrl) {
+                    const im = d.createElement('img');
+                    im.src = imgUrl;
+                    im.classList.toggle('sf-is-gray', isGrayOn(`extTile_${did}`, false));
+                    box.appendChild(im);
+                } else {
+                    const ic = dr.querySelector('.drawer-icon');
+                    if (ic) box.appendChild(ic.cloneNode(true));
+                    else box.textContent = (EXT_LABEL_MAP[did] || '设').slice(0, 1);
+                }
+                const lb = d.createElement('span');
+                lb.className = 'sf-fld-item-lb';
+                lb.textContent = (did in customNames) ? customNames[did] : (dr.dataset.sfDefName || EXT_LABEL_MAP[did] || did);
+                btn.append(box, lb);
+                btn.addEventListener('click', () => {
+                    folderMask.classList.remove('open');
+                    openFolderId = null;
+                    if (extEditMode) {
+                        const c2 = readDeskCfg();
+                        const f2 = c2.folders.find(x => x.id === fid);
+                        if (f2) {
+                            f2.items = f2.items.filter(x => x !== did);
+                            if (!f2.items.length) {
+                                c2.folders = c2.folders.filter(x => x.id !== fid);
+                                c2.order = c2.order.filter(x => x !== 'fld:' + fid);
+                            }
+                            writeDeskCfg(c2);
+                            syncSidebarLabels();
+                            showToast('已移出文件夹');
+                        }
+                    } else {
+                        dr.querySelector(':scope > .drawer-toggle')?.click?.();
+                    }
+                });
+                grid.appendChild(btn);
+            });
+            folderMask.classList.add('open');
+        }
+
+        /* 桌面工作台（编辑图标小组件弹窗） */
+        const studioMask = d.createElement('div');
+        studioMask.id = 'sf-studio-mask';
+        studioMask.innerHTML = `
+            <div id="sf-studio-sheet">
+                <div class="sf-st-head">
+                    <span class="sf-st-title">桌面工作台</span>
+                    <button type="button" class="sf-st-close" data-st-close>×</button>
+                </div>
+                <div class="sf-st-tabs">
+                    <button type="button" class="sf-st-tab active" data-st-tab="layout">排版</button>
+                    <button type="button" class="sf-st-tab" data-st-tab="folder">收纳</button>
+                    <button type="button" class="sf-st-tab" data-st-tab="widget">组件</button>
+                    <button type="button" class="sf-st-tab" data-st-tab="io">导入导出</button>
+                </div>
+                <div class="sf-st-body" data-st-body></div>
+            </div>
+        `;
+        d.body.appendChild(studioMask);
+
+        const jsonFileInput = d.createElement('input');
+        jsonFileInput.type = 'file';
+        jsonFileInput.accept = '.json,application/json';
+        jsonFileInput.hidden = true;
+        d.body.appendChild(jsonFileInput);
+
+        const widImgInput = d.createElement('input');
+        widImgInput.type = 'file';
+        widImgInput.accept = 'image/*';
+        widImgInput.hidden = true;
+        d.body.appendChild(widImgInput);
+        let pendingWidImg = '';
+
+        widImgInput.addEventListener('change', async e => {
+            const f = e.target.files?.[0]; e.target.value = '';
+            if (!f) return;
+            try {
+                pendingWidImg = await compressImageFile(f);
+                showToast('组件图片已就绪');
+                renderStudioBody();
+            } catch { showToast('图片处理失败'); }
+        });
+
+        function importDesktopJsonText(rawText) {
+            try {
+                const data = JSON.parse(rawText);
+                if (!data || typeof data !== 'object') throw new Error('bad');
+                const cfg = readDeskCfg();
+                if (data.type === 'folio-desktop-v1' || data.cfg) {
+                    const nextCfg = Object.assign(DEFAULT_DESK_CFG(), data.cfg || {});
+                    writeDeskCfg(nextCfg);
+                    if (data.tileImgs && typeof data.tileImgs === 'object') writeJsonMap(EXT_TILE_IMGS_KEY, data.tileImgs);
+                    if (data.tileNames && typeof data.tileNames === 'object') writeJsonMap(EXT_TILE_NAMES_KEY, data.tileNames);
+                    if (data.grayMap && typeof data.grayMap === 'object') writeJsonMap(IMG_GRAY_KEY, data.grayMap);
+                    syncSidebarLabels();
+                    applySectionVisibility();
+                    showToast('已导入整套桌面配置');
+                    renderStudioBody();
+                    return;
+                }
+                const wList = Array.isArray(data.widgets) ? data.widgets : (data.img || data.text || data.name ? [data] : []);
+                if (wList.length) {
+                    wList.forEach(item => {
+                        const nid = 'w_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+                        const sz = item.size === '1x1' ? '1x1' : '2x2';
+                        cfg.widgets.push({ id: nid, name: String(item.name || ''), size: sz, img: String(item.img || ''), text: String(item.text || '') });
+                        cfg.sizes['wid:' + nid] = sz;
+                        cfg.order.push('wid:' + nid);
+                    });
+                    writeDeskCfg(cfg);
+                    syncSidebarLabels();
+                    showToast(`已导入 ${wList.length} 个小组件`);
+                    renderStudioBody();
+                    return;
+                }
+                showToast('未识别的 JSON 格式');
+            } catch {
+                showToast('JSON 解析失败');
+            }
+        }
+
+        jsonFileInput.addEventListener('change', e => {
+            const f = e.target.files?.[0]; e.target.value = '';
+            if (!f) return;
+            const rd = new w.FileReader();
+            rd.onload = () => importDesktopJsonText(String(rd.result || ''));
+            rd.readAsText(f);
+        });
+
+        function buildExportPayload(onlyWidgets = false) {
+            const cfg = readDeskCfg();
+            if (onlyWidgets) {
+                return JSON.stringify({ type: 'folio-widgets-v1', widgets: cfg.widgets }, null, 2);
+            }
+            return JSON.stringify({
+                type: 'folio-desktop-v1',
+                cfg,
+                tileImgs: readJsonMap(EXT_TILE_IMGS_KEY),
+                tileNames: readJsonMap(EXT_TILE_NAMES_KEY),
+                grayMap: readJsonMap(IMG_GRAY_KEY)
+            }, null, 2);
+        }
+
+        function downloadJsonFile(filename, text) {
+            try {
+                const blob = new w.Blob([text], { type: 'application/json' });
+                const url = w.URL.createObjectURL(blob);
+                const a = d.createElement('a');
+                a.href = url; a.download = filename;
+                d.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => w.URL.revokeObjectURL(url), 1000);
+                showToast('已导出 ' + filename);
+            } catch { showToast('导出失败，可点复制'); }
+        }
+
+        function openStudio(tab = 'layout') {
+            deskStudioTab = tab;
+            studioMask.querySelectorAll('.sf-st-tab').forEach(b => b.classList.toggle('active', b.dataset.stTab === deskStudioTab));
+            renderStudioBody();
+            studioMask.classList.add('open');
+        }
+
+        function renderStudioBody() {
+            const body = studioMask.querySelector('[data-st-body]');
+            if (!body) return;
+            const holder = d.getElementById('top-settings-holder');
+            const cfg = readDeskCfg();
+            const drawers = holder ? getAllDrawers(holder) : [];
+            const customNames = readJsonMap(EXT_TILE_NAMES_KEY);
+            const labelOf = did => {
+                if (did in customNames && customNames[did]) return customNames[did];
+                const dr = drawers.find(x => (x.dataset.sfSlotKey || x.id) === did);
+                return dr?.dataset.sfDefName || EXT_LABEL_MAP[did] || did;
+            };
+
+            if (deskStudioTab === 'layout') {
+                body.innerHTML = `
+                    <div class="sf-st-card">
+                        <div class="sf-st-sub">进入编辑模式后：长按拖动任意图标/组件可自由换位；点击任意项可换图、改名、切换 1×1/2×2、收进文件夹或隐藏删除。</div>
+                        <button type="button" class="sf-st-btn" data-st-act="enter-edit">进入桌面自由排版模式</button>
+                        <button type="button" class="sf-st-btn ghost" data-st-act="swap-deco">更换本工作台小组件封面图</button>
+                    </div>
+                    <div class="sf-st-card">
+                        <div class="sf-st-row">
+                            <span>显示图标描边</span>
+                            <input type="checkbox" data-st-border-on ${cfg.border.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#111;">
+                        </div>
+                        <div class="sf-st-row">
+                            <span>描边颜色</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="color" data-st-border-col value="${cfg.border.color || '#e4e4e7'}" style="width:30px;height:26px;border:none;background:none;padding:0;cursor:pointer;">
+                                <span style="font-size:11.5px;color:#71717a;font-family:monospace;">${cfg.border.color || '#e4e4e7'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (deskStudioTab === 'folder') {
+                const inFolders = new Set(cfg.folders.flatMap(f => f.items));
+                const avail = drawers.map(dr => dr.dataset.sfSlotKey || dr.id).filter(id => id && !cfg.hidden.includes(id) && !inFolders.has(id));
+                const fldHtml = cfg.folders.length
+                    ? cfg.folders.map(f => `
+                        <div class="sf-st-row" style="border-top:1px solid rgba(0,0,0,0.05);padding-top:8px;">
+                            <span><b>${f.name}</b> <small style="color:#71717a;">(${f.items.length}项)</small></span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="sf-st-btn ghost sm" data-st-fld-open="${f.id}">打开</button>
+                                <button type="button" class="sf-st-btn ghost sm" data-st-fld-del="${f.id}">解散</button>
+                            </div>
+                        </div>`).join('')
+                    : `<div class="sf-st-sub">暂无文件夹。点击下方可将不常用的图标收进一个苹果小文件夹。</div>`;
+                const hidHtml = cfg.hidden.length
+                    ? cfg.hidden.map(did => `
+                        <div class="sf-st-row">
+                            <span>${labelOf(did)}</span>
+                            <button type="button" class="sf-st-btn ghost sm" data-st-restore="${did}">恢复显示</button>
+                        </div>`).join('')
+                    : `<div class="sf-st-sub">没有已删除/隐藏的图标。</div>`;
+                body.innerHTML = `
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>新建文件夹</b></div>
+                        <input type="text" class="sf-st-inp" data-st-fld-name placeholder="文件夹名称（如：工具）" value="收纳">
+                        <div class="sf-st-chips" data-st-fld-pick>
+                            ${avail.map(id => `<button type="button" class="sf-st-chip" data-pick-id="${id}">${labelOf(id)}</button>`).join('')}
+                        </div>
+                        <button type="button" class="sf-st-btn" data-st-act="create-folder">创建并收纳选中图标</button>
+                    </div>
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>已有文件夹</b></div>
+                        ${fldHtml}
+                    </div>
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>已删除 / 隐藏找回</b></div>
+                        ${hidHtml}
+                    </div>
+                `;
+            } else if (deskStudioTab === 'widget') {
+                const sec = cfg.sections || {};
+                const secRow = (k, label) => `
+                    <div class="sf-st-row">
+                        <span>${label}</span>
+                        <input type="checkbox" data-st-sec="${k}" ${sec[k] !== false ? 'checked' : ''} style="width:18px;height:18px;accent-color:#111;">
+                    </div>`;
+                const widList = cfg.widgets.length
+                    ? cfg.widgets.map(wd => `
+                        <div class="sf-st-row" style="border-top:1px solid rgba(0,0,0,0.05);padding-top:8px;">
+                            <span>${wd.name || wd.text || '纯图小组件'} <small style="color:#71717a;">(${wd.size})</small></span>
+                            <button type="button" class="sf-st-btn ghost sm" data-st-wid-del="${wd.id}">删除</button>
+                        </div>`).join('')
+                    : `<div class="sf-st-sub">暂无自定义小组件。</div>`;
+                body.innerHTML = `
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>新建自定义小组件</b></div>
+                        <div class="sf-st-row">
+                            <span style="font-size:12px;">尺寸</span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="sf-st-chip on" data-wid-sz="2x2">2×2 大组件</button>
+                                <button type="button" class="sf-st-chip" data-wid-sz="1x1">1×1 小方格</button>
+                            </div>
+                        </div>
+                        <input type="text" class="sf-st-inp" data-wid-name placeholder="底部名称（留空则纯图）">
+                        <input type="text" class="sf-st-inp" data-wid-text placeholder="组件内文案（留空则纯图）">
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" class="sf-st-btn ghost" data-st-act="wid-pick-img">${pendingWidImg ? '已选图片（重选）' : '选择组件图片'}</button>
+                            <button type="button" class="sf-st-btn" data-st-act="create-widget">添加到桌面</button>
+                        </div>
+                        ${widList}
+                    </div>
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>侧边栏模块显示（不需要的可关掉）</b></div>
+                        ${secRow('trio', 'HOME · 顶部三图墙')}
+                        ${secRow('charCard', 'HOME · 当前角色卡')}
+                        ${secRow('quoteCard', 'HOME · 书摘卡片')}
+                        ${secRow('extBanner', 'INDEX · 顶部图签随手记')}
+                        ${secRow('musicBar', '底部悬浮音乐条')}
+                    </div>
+                `;
+            } else if (deskStudioTab === 'io') {
+                body.innerHTML = `
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>导出配置（发给别人用）</b></div>
+                        <div class="sf-st-sub">包含当前图标图片、命名、排版顺序、文件夹、描边、自定义小组件与侧边栏模块开关。</div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" class="sf-st-btn" data-st-act="exp-full">导出整套 .json</button>
+                            <button type="button" class="sf-st-btn ghost" data-st-act="copy-full">复制 JSON</button>
+                        </div>
+                        <button type="button" class="sf-st-btn ghost" data-st-act="exp-wid">仅导出自定义小组件 .json</button>
+                    </div>
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>导入桌面 / 小组件</b></div>
+                        <div class="sf-st-sub">支持导入别人的整套桌面 JSON，或单独的小组件 JSON。</div>
+                        <button type="button" class="sf-st-btn" data-st-act="imp-file">选择 .json 文件导入</button>
+                        <textarea class="sf-st-inp" data-st-imp-txt rows="3" placeholder="或直接粘贴 JSON 内容到这里..."></textarea>
+                        <button type="button" class="sf-st-btn ghost" data-st-act="imp-paste">解析粘贴的 JSON</button>
+                    </div>
+                `;
+            }
+        }
+
+        studioMask.addEventListener('click', e => {
+            if (e.target === studioMask || e.target.closest('[data-st-close]')) {
+                studioMask.classList.remove('open');
+                return;
+            }
+            const tabBtn = e.target.closest('[data-st-tab]');
+            if (tabBtn) {
+                deskStudioTab = tabBtn.dataset.stTab;
+                studioMask.querySelectorAll('.sf-st-tab').forEach(b => b.classList.toggle('active', b.dataset.stTab === deskStudioTab));
+                renderStudioBody();
+                return;
+            }
+            const pickChip = e.target.closest('[data-pick-id]');
+            if (pickChip) { pickChip.classList.toggle('on'); return; }
+            const szChip = e.target.closest('[data-wid-sz]');
+            if (szChip) {
+                studioMask.querySelectorAll('[data-wid-sz]').forEach(b => b.classList.toggle('on', b === szChip));
+                return;
+            }
+            const fldOpen = e.target.closest('[data-st-fld-open]')?.dataset.stFldOpen;
+            if (fldOpen) { studioMask.classList.remove('open'); openFolderPopup(fldOpen); return; }
+            const fldDel = e.target.closest('[data-st-fld-del]')?.dataset.stFldDel;
+            if (fldDel) {
+                const cfg = readDeskCfg();
+                cfg.folders = cfg.folders.filter(f => f.id !== fldDel);
+                cfg.order = cfg.order.filter(k => k !== 'fld:' + fldDel);
+                writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
+                showToast('已解散文件夹');
+                return;
+            }
+            const resId = e.target.closest('[data-st-restore]')?.dataset.stRestore;
+            if (resId) {
+                const cfg = readDeskCfg();
+                cfg.hidden = cfg.hidden.filter(x => x !== resId);
+                writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
+                showToast('已恢复到桌面');
+                return;
+            }
+            const widDel = e.target.closest('[data-st-wid-del]')?.dataset.stWidDel;
+            if (widDel) {
+                const cfg = readDeskCfg();
+                cfg.widgets = cfg.widgets.filter(x => x.id !== widDel);
+                cfg.order = cfg.order.filter(k => k !== 'wid:' + widDel);
+                writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
+                showToast('已删除小组件');
+                return;
+            }
+            const act = e.target.closest('[data-st-act]')?.dataset.stAct;
+            if (!act) return;
+            if (act === 'enter-edit') {
+                studioMask.classList.remove('open');
+                extEditMode = true;
+                const hint = d.querySelector('#top-settings-holder .sf-ext-bar-hint');
+                if (hint) hint.textContent = 'Setting · 拖动换位 / 点击编辑';
+                syncSidebarLabels();
+                return;
+            }
+            if (act === 'swap-deco') {
+                studioMask.classList.remove('open');
+                openImgPicker({ kind: 'extDeco', slotKey: 'deco', deskKey: 'deco', defaultName: '' });
+                return;
+            }
+            if (act === 'create-folder') {
+                const picked = [...studioMask.querySelectorAll('[data-pick-id].on')].map(el => el.dataset.pickId);
+                if (!picked.length) return showToast('请先点选要收进来的图标');
+                const fname = (studioMask.querySelector('[data-st-fld-name]')?.value || '').trim() || '收纳';
+                const cfg = readDeskCfg();
+                const fid = 'f_' + Date.now().toString(36);
+                cfg.folders.push({ id: fid, name: fname, items: picked });
+                cfg.order.push('fld:' + fid);
+                writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
+                showToast('已创建文件夹：' + fname);
+                return;
+            }
+            if (act === 'wid-pick-img') { widImgInput.click(); return; }
+            if (act === 'create-widget') {
+                const sz = studioMask.querySelector('[data-wid-sz].on')?.dataset.widSz || '2x2';
+                const name = (studioMask.querySelector('[data-wid-name]')?.value || '').trim();
+                const text = (studioMask.querySelector('[data-wid-text]')?.value || '').trim();
+                if (!pendingWidImg && !text) return showToast('请先选图片或填一点文字');
+                const cfg = readDeskCfg();
+                const wid = 'w_' + Date.now().toString(36);
+                cfg.widgets.push({ id: wid, name, size: sz, img: pendingWidImg, text });
+                cfg.sizes['wid:' + wid] = sz;
+                cfg.order.push('wid:' + wid);
+                pendingWidImg = '';
+                writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
+                showToast('已添加到桌面');
+                return;
+            }
+            if (act === 'exp-full') { downloadJsonFile('folio-desktop.json', buildExportPayload(false)); return; }
+            if (act === 'exp-wid') { downloadJsonFile('folio-widgets.json', buildExportPayload(true)); return; }
+            if (act === 'copy-full') {
+                const txt = buildExportPayload(false);
+                if (w.navigator?.clipboard?.writeText) w.navigator.clipboard.writeText(txt).then(() => showToast('已复制 JSON')).catch(() => showToast('复制失败'));
+                else showToast('请使用导出文件');
+                return;
+            }
+            if (act === 'imp-file') { jsonFileInput.click(); return; }
+            if (act === 'imp-paste') {
+                const txt = (studioMask.querySelector('[data-st-imp-txt]')?.value || '').trim();
+                if (!txt) return showToast('请先粘贴 JSON 内容');
+                importDesktopJsonText(txt);
+            }
+        });
+
+        studioMask.addEventListener('change', e => {
+            if (e.target.matches('[data-st-border-on]')) {
+                const cfg = readDeskCfg();
+                cfg.border.enabled = !!e.target.checked;
+                writeDeskCfg(cfg);
+                applySectionVisibility();
+                return;
+            }
+            if (e.target.matches('[data-st-border-col]')) {
+                const cfg = readDeskCfg();
+                cfg.border.color = e.target.value || '#e4e4e7';
+                writeDeskCfg(cfg);
+                applySectionVisibility();
+                const sp = e.target.nextElementSibling;
+                if (sp) sp.textContent = cfg.border.color;
+                return;
+            }
+            if (e.target.matches('[data-st-sec]')) {
+                const k = e.target.dataset.stSec;
+                const cfg = readDeskCfg();
+                cfg.sections[k] = !!e.target.checked;
+                writeDeskCfg(cfg);
+                applySectionVisibility();
+            }
+        });
+
+        /* 触摸/指针自由拖拽换位（编辑模式生效） */
+        function bindDesktopInteractions(extGrid, holder) {
+            if (extGrid.dataset.deskBound === '1') return;
+            extGrid.dataset.deskBound = '1';
+
+            let dragState = null;
+            let suppressClickUntil = 0;
+
+            extGrid.addEventListener('pointerdown', ev => {
+                if (!extEditMode) return;
+                if (ev.target.closest('[data-deco-swap]')) return;
+                const item = ev.target.closest('[data-desk-key]');
+                if (!item || item.parentElement !== extGrid) return;
+                dragState = {
+                    key: item.dataset.deskKey,
+                    el: item,
+                    x0: ev.clientX,
+                    y0: ev.clientY,
+                    dragging: false,
+                    ghost: null,
+                    overKey: null,
+                    pid: ev.pointerId
+                };
+            });
+
+            extGrid.addEventListener('pointermove', ev => {
+                if (!dragState) return;
+                const dx = ev.clientX - dragState.x0, dy = ev.clientY - dragState.y0;
+                if (!dragState.dragging && Math.hypot(dx, dy) > 9) {
+                    dragState.dragging = true;
+                    dragState.el.classList.add('sf-drag-src');
+                    const box = dragState.el.querySelector('.sf-ext-tile-box');
+                    const rect = (box || dragState.el).getBoundingClientRect();
+                    const gh = d.createElement('div');
+                    gh.id = 'sf-drag-ghost';
+                    gh.style.width = rect.width + 'px';
+                    gh.style.height = rect.height + 'px';
+                    if (box) gh.appendChild(box.cloneNode(true));
+                    d.body.appendChild(gh);
+                    dragState.ghost = gh;
+                    try { extGrid.setPointerCapture(dragState.pid); } catch {}
+                }
+                if (dragState.dragging && dragState.ghost) {
+                    ev.preventDefault();
+                    dragState.ghost.style.left = ev.clientX + 'px';
+                    dragState.ghost.style.top = ev.clientY + 'px';
+                    const hits = d.elementsFromPoint(ev.clientX, ev.clientY);
+                    const overEl = hits.find(el => el.dataset?.deskKey && el.parentElement === extGrid && el.dataset.deskKey !== dragState.key);
+                    extGrid.querySelectorAll('.sf-drag-over').forEach(x => x.classList.remove('sf-drag-over'));
+                    if (overEl) {
+                        overEl.classList.add('sf-drag-over');
+                        dragState.overKey = overEl.dataset.deskKey;
+                    } else {
+                        dragState.overKey = null;
+                    }
+                }
+            }, { passive: false });
+
+            const finishDrag = () => {
+                if (!dragState) return;
+                const st = dragState;
+                dragState = null;
+                st.el.classList.remove('sf-drag-src');
+                extGrid.querySelectorAll('.sf-drag-over').forEach(x => x.classList.remove('sf-drag-over'));
+                st.ghost?.remove();
+                if (st.dragging) {
+                    suppressClickUntil = Date.now() + 260;
+                    if (st.overKey) swapDeskItems(st.key, st.overKey);
+                }
+            };
+            extGrid.addEventListener('pointerup', finishDrag);
+            extGrid.addEventListener('pointercancel', finishDrag);
+
+            extGrid.addEventListener('click', ev => {
+                if (Date.now() < suppressClickUntil) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    return;
+                }
+                if (ev.target.closest('[data-deco-swap]')) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openImgPicker({ kind: 'extDeco', slotKey: 'deco', deskKey: 'deco', defaultName: '' });
+                    return;
+                }
+                const deco = ev.target.closest('.sf-ext-deco');
+                if (deco) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (extEditMode) {
+                        extEditMode = false;
+                        const hint = holder.querySelector('.sf-ext-bar-hint');
+                        if (hint) hint.textContent = 'Setting';
+                        syncSidebarLabels();
+                    } else {
+                        openStudio('layout');
+                    }
+                    return;
+                }
+                const fld = ev.target.closest('.sf-ext-folder');
+                if (fld) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const fid = fld.dataset.folderId;
+                    if (extEditMode) openImgPicker({ kind: 'extFolder', slotKey: fid, deskKey: 'fld:' + fid, defaultName: '' });
+                    else openFolderPopup(fid);
+                    return;
+                }
+                const wid = ev.target.closest('.sf-ext-widget');
+                if (wid) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const widId = wid.dataset.widgetId;
+                    if (extEditMode) openImgPicker({ kind: 'extWidget', slotKey: widId, deskKey: 'wid:' + widId, defaultName: '' });
+                    else openImgPicker({ kind: 'extWidget', slotKey: widId, deskKey: 'wid:' + widId, defaultName: '' });
+                    return;
+                }
+                if (!extEditMode) return;
+                const dr = ev.target.closest('.drawer');
+                if (!dr || !ev.target.closest('.drawer-toggle')) return;
+                ev.preventDefault();
+                ev.stopPropagation();
+                const slotKey = dr.dataset.sfSlotKey || dr.id || '';
+                const defName = dr.dataset.sfDefName || '';
+                openImgPicker({ kind: 'extTile', slotKey, deskKey: 'dr:' + slotKey, defaultName: defName });
+            }, true);
+        }
+
         function syncSidebarLabels() {
             const holder = d.getElementById('top-settings-holder');
             if (!holder) return;
+            const vault = ensureVault(holder);
             let extGrid = holder.querySelector('.sf-ext-grid');
             if (!extGrid) {
                 extGrid = d.createElement('div');
                 extGrid.className = 'sf-ext-grid';
-                extGrid.addEventListener('click', ev => {
-                    if (ev.target.closest('[data-deco-swap]')) {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        openImgPicker({ kind: 'extDeco', slotKey: 'deco', defaultName: '' });
-                        return;
-                    }
-                    const deco = ev.target.closest('.sf-ext-deco');
-                    if (deco) {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        extEditMode = !extEditMode;
-                        const hint = holder.querySelector('.sf-ext-bar-hint');
-                        if (hint) hint.textContent = extEditMode ? 'Setting · 编辑中' : 'Setting';
-                        syncSidebarLabels();
-                        return;
-                    }
-                    if (!extEditMode) return;
-                    const dr = ev.target.closest('.drawer');
-                    if (!dr || !ev.target.closest('.drawer-toggle')) return;
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    const slotKey = dr.dataset.sfSlotKey || dr.id || '';
-                    const defName = dr.dataset.sfDefName || '';
-                    openImgPicker({ kind: 'extTile', slotKey, defaultName: defName });
-                }, true);
                 holder.appendChild(extGrid);
             }
+            bindDesktopInteractions(extGrid, holder);
             extGrid.classList.toggle('is-editing', extEditMode);
+            applySectionVisibility();
 
+            const cfg = readDeskCfg();
             const customImgs = readJsonMap(EXT_TILE_IMGS_KEY);
             const customNames = readJsonMap(EXT_TILE_NAMES_KEY);
-            const drawers = [...holder.querySelectorAll(':scope > .drawer, .sf-ext-grid > .drawer')];
+            const drawers = getAllDrawers(holder);
+            const hiddenSet = new Set(cfg.hidden || []);
+            const folderItemSet = new Set((cfg.folders || []).flatMap(f => f.items || []));
+            const nodeMap = new Map();
+            const defaultOrder = [];
 
             drawers.forEach((dr, idx) => {
-                if (dr.parentElement !== extGrid) extGrid.appendChild(dr);
-                for (let i = 0; i < 12; i++) dr.classList.remove(`sf-ext-slot-${i}`);
-                if (idx < 9) dr.classList.add(`sf-ext-slot-${idx}`);
-
                 const toggle = dr.querySelector(':scope > .drawer-toggle');
                 if (!toggle) return;
                 const icon = toggle.querySelector('.drawer-icon');
@@ -1864,6 +2997,8 @@
                 const defLabel = EXT_LABEL_MAP[id] || (icon?.getAttribute('title') || toggle.getAttribute('title') || '设置').slice(0, 4);
                 dr.dataset.sfSlotKey = id;
                 dr.dataset.sfDefName = defLabel;
+                dr.dataset.deskKey = 'dr:' + id;
+                dr.dataset.deskSize = getTileSize(cfg, 'dr:' + id);
 
                 let box = toggle.querySelector(':scope > .sf-ext-tile-box');
                 if (!box) {
@@ -1898,15 +3033,70 @@
                 }
                 const displayName = (id in customNames) ? customNames[id] : defLabel;
                 lb.textContent = displayName;
+
+                if (hiddenSet.has(id) || folderItemSet.has(id)) {
+                    if (dr.parentElement !== vault) vault.appendChild(dr);
+                } else {
+                    nodeMap.set('dr:' + id, dr);
+                    defaultOrder.push('dr:' + id);
+                }
             });
 
-            /* 第 10 个位置：右下角 2x2 编辑图标开关小组件（底部无命名，编辑态可点右下角「换图」改自身图片） */
+            /* 移除旧的文件夹与自定义组件节点并按配置重建 */
+            extGrid.querySelectorAll(':scope > .sf-ext-folder, :scope > .sf-ext-widget').forEach(el => el.remove());
+
+            (cfg.folders || []).forEach(fld => {
+                if (!fld.items?.length) return;
+                const el = d.createElement('div');
+                el.className = 'sf-ext-folder';
+                el.dataset.folderId = fld.id;
+                el.dataset.deskKey = 'fld:' + fld.id;
+                el.dataset.deskSize = '1x1';
+                const miniCells = fld.items.slice(0, 4).map(did => {
+                    const u = customImgs[did] || '';
+                    if (u) return `<span class="sf-fld-mini-cell"><img src="${u}" alt=""></span>`;
+                    return `<span class="sf-fld-mini-cell">${(EXT_LABEL_MAP[did] || '·').slice(0, 1)}</span>`;
+                }).join('');
+                el.innerHTML = `
+                    <button type="button" class="sf-ext-tile-btn">
+                        <span class="sf-ext-tile-box"><span class="sf-fld-mini">${miniCells}</span></span>
+                        <span class="sf-ext-short-lb">${fld.name || '收纳'}</span>
+                    </button>
+                `;
+                nodeMap.set('fld:' + fld.id, el);
+                defaultOrder.push('fld:' + fld.id);
+            });
+
+            (cfg.widgets || []).forEach(wd => {
+                const el = d.createElement('div');
+                el.className = 'sf-ext-widget';
+                el.dataset.widgetId = wd.id;
+                el.dataset.deskKey = 'wid:' + wd.id;
+                el.dataset.deskSize = getTileSize(cfg, 'wid:' + wd.id);
+                const hasImg = !!wd.img;
+                const grayCls = isGrayOn(`extTile_${wd.id}`, false) ? ' sf-is-gray' : '';
+                el.innerHTML = `
+                    <button type="button" class="sf-ext-tile-btn">
+                        <span class="sf-ext-tile-box${hasImg ? ' has-img' : ''}">
+                            ${hasImg ? `<img class="sf-ext-tile-img${grayCls}" src="${wd.img}" alt="">` : ''}
+                            ${wd.text ? `<span class="sf-wid-text"></span>` : ''}
+                        </span>
+                        <span class="sf-ext-short-lb"></span>
+                    </button>
+                `;
+                if (wd.text) el.querySelector('.sf-wid-text').textContent = wd.text;
+                el.querySelector('.sf-ext-short-lb').textContent = wd.name || '';
+                nodeMap.set('wid:' + wd.id, el);
+                defaultOrder.push('wid:' + wd.id);
+            });
+
+            /* 右下角工作台小组件（默认插在第 7 位后面，刚好在 4x4 网格中落到右下角 2x2） */
             let deco = extGrid.querySelector(':scope > .sf-ext-deco');
             if (!deco) {
                 deco = d.createElement('div');
                 deco.className = 'sf-ext-deco';
                 deco.innerHTML = `
-                    <button type="button" class="sf-ext-deco-btn" title="点击切换编辑模式">
+                    <button type="button" class="sf-ext-deco-btn" title="桌面工作台">
                         <span class="sf-ext-tile-box">
                             <img class="sf-ext-tile-img" alt="">
                             <span class="sf-ext-deco-hint">编辑图标</span>
@@ -1914,10 +3104,9 @@
                         </span>
                     </button>
                 `;
-                extGrid.appendChild(deco);
-            } else if (deco !== extGrid.lastElementChild) {
-                extGrid.appendChild(deco);
             }
+            deco.dataset.deskKey = 'deco';
+            deco.dataset.deskSize = getTileSize(cfg, 'deco');
             const decoBox = deco.querySelector('.sf-ext-tile-box');
             const decoImg = deco.querySelector('.sf-ext-tile-img');
             const decoHint = deco.querySelector('.sf-ext-deco-hint');
@@ -1931,6 +3120,18 @@
                 decoImg.removeAttribute('src');
                 decoBox.classList.remove('has-img');
             }
+            nodeMap.set('deco', deco);
+            const insertAt = Math.min(7, defaultOrder.length);
+            defaultOrder.splice(insertAt, 0, 'deco');
+
+            /* 合并用户自定义排序 + 新增项 */
+            const finalOrder = [];
+            (cfg.order || []).forEach(k => { if (nodeMap.has(k) && !finalOrder.includes(k)) finalOrder.push(k); });
+            defaultOrder.forEach(k => { if (nodeMap.has(k) && !finalOrder.includes(k)) finalOrder.push(k); });
+            finalOrder.forEach(k => {
+                const node = nodeMap.get(k);
+                if (node) extGrid.appendChild(node);
+            });
         }
 
         function syncSidebarMusicState() {
@@ -2562,6 +3763,7 @@
             renderActiveChatCard();
             fetchRecentChats();
             renderQuoteBookCard();
+            applySectionVisibility();
             syncSidebarMusicState();
         }
 
@@ -2758,7 +3960,7 @@
                 holder.querySelector('.sf-side-shell')?.remove();
             }
             styleEl?.remove();
-            sideBackdrop.remove(); imgFileInput.remove(); imgPickMask.remove(); infoDlg.remove(); dirDlg.remove();
+            sideBackdrop.remove(); imgFileInput.remove(); imgPickMask.remove(); folderMask.remove(); studioMask.remove(); jsonFileInput.remove(); widImgInput.remove(); infoDlg.remove(); dirDlg.remove();
             delete S.bars; delete S.modals;
         });
 
