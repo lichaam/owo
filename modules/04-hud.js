@@ -224,6 +224,28 @@
                     </div>
                     <div style="font-size:12px;color:var(--sf-ui-muted);">底图 · ${S.backgrounds.length}</div>
                     <div class="sf-bg-grid" id="wr-bg-grid"></div>
+                    ${settings.backgroundEnabled ? `
+                    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--sf-ui-line);display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <span style="font-size:12px;color:var(--sf-ui-muted);">底图位置微调（对齐状态栏）</span>
+                            <button type="button" class="wr-chip" id="wr-bg-pos-reset" style="padding:3px 9px;font-size:11px;">重置</button>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+                            <span style="width:32px;color:var(--sf-ui-muted);">缩放</span>
+                            <input type="range" class="wr-range" id="wr-bg-scale" min="80" max="150" step="1" value="${settings.bgScale || 100}" style="flex:1;">
+                            <span id="wr-bg-scale-v" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgScale || 100}%</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+                            <span style="width:32px;color:var(--sf-ui-muted);">上下</span>
+                            <input type="range" class="wr-range" id="wr-bg-y" min="-120" max="120" step="1" value="${settings.bgY || 0}" style="flex:1;">
+                            <span id="wr-bg-y-v" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgY || 0}px</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+                            <span style="width:32px;color:var(--sf-ui-muted);">左右</span>
+                            <input type="range" class="wr-range" id="wr-bg-x" min="-120" max="120" step="1" value="${settings.bgX || 0}" style="flex:1;">
+                            <span id="wr-bg-x-v" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgX || 0}px</span>
+                        </div>
+                    </div>` : ''}
                 `;
                 const grid = panel.querySelector('#wr-bg-grid');
                 S.backgrounds.forEach(item => {
@@ -238,6 +260,26 @@
                 const add = d.createElement('button'); add.type = 'button'; add.className = 'sf-bg-add'; add.textContent = '+ 添加底图';
                 add.addEventListener('click', () => S.bgs?.pickFile?.());
                 grid.appendChild(add);
+                const bindBgRange = (id, key, unit) => {
+                    const inp = panel.querySelector(id);
+                    const lbl = panel.querySelector(id + '-v');
+                    if (!inp) return;
+                    updateRangeFill(inp);
+                    inp.addEventListener('input', () => {
+                        settings[key] = Number(inp.value);
+                        if (lbl) lbl.textContent = inp.value + unit;
+                        updateRangeFill(inp);
+                        saveSettings();
+                        S.applyAppearance();
+                    });
+                };
+                bindBgRange('#wr-bg-scale', 'bgScale', '%');
+                bindBgRange('#wr-bg-y', 'bgY', 'px');
+                bindBgRange('#wr-bg-x', 'bgX', 'px');
+                panel.querySelector('#wr-bg-pos-reset')?.addEventListener('click', () => {
+                    settings.bgScale = 100; settings.bgX = 0; settings.bgY = 0;
+                    saveSettings(); S.applyAppearance(); renderSubpanel();
+                });
             } else if (hudTab === 'ver') {
                 if (S.txt?.activeBook?.()) {
                     panel.innerHTML = '<div style="padding:20px 0;text-align:center;font-size:12.5px;color:var(--sf-ui-muted);">当前为 TXT 小说阅读器，无多版本切换</div>';

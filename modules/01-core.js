@@ -889,8 +889,18 @@ body.sf-reading.sf-bg-on::before {
     background-position: center center !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;
+    transform: translate3d(var(--sf-bg-x, 0px), var(--sf-bg-y, 0px), 0) scale(var(--sf-bg-scale, 1)) !important;
+    transform-origin: center center !important;
     z-index: 0 !important;
     pointer-events: none !important;
+}
+body.sf-reading:has(#wr-txt-reader.open) #sheld {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+body.sf-reading.sf-scroll-mode #chat > #sf-header {
+    position: relative !important;
+    margin-bottom: 12px !important;
 }
 body.sf-reading.sf-bg-on #sheld,
 body.sf-reading.sf-bg-on #chat,
@@ -960,7 +970,7 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
             fontSize: 16.5, fontWeight: '400', lineHeight: 1.95, letterSpacing: 0,
             paraGap: 0.85, paraIndent: true, showWordCount: false, showPercent: true,
             leftSpace: 22, rightSpace: 22, topSpace: 16, bottomSpace: 6,
-            textAlign: 'left', flipMode: 'curl', backgroundId: null, backgroundEnabled: false
+            textAlign: 'left', flipMode: 'curl', backgroundId: null, backgroundEnabled: false, bgScale: 100, bgX: 0, bgY: 0
         };
         const settings = Object.assign({}, DEFAULTS);
         try { const rs = JSON.parse(w.localStorage.getItem(STORAGE_KEY) || '{}'); if (rs && typeof rs === 'object') Object.assign(settings, rs); } catch {}
@@ -1265,8 +1275,14 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                 const selBg = S.backgrounds.find(b => b.id === settings.backgroundId);
                 const hasBgImg = !!(selBg && settings.backgroundEnabled);
                 d.body.classList.toggle('sf-bg-on', hasBgImg);
-                if (hasBgImg) s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
-                else s.removeProperty('--sf-bg-img');
+                if (hasBgImg) {
+                    s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
+                    s.setProperty('--sf-bg-scale', (Number(settings.bgScale || 100) / 100).toFixed(3));
+                    s.setProperty('--sf-bg-x', `${Number(settings.bgX || 0)}px`);
+                    s.setProperty('--sf-bg-y', `${Number(settings.bgY || 0)}px`);
+                } else {
+                    s.removeProperty('--sf-bg-img');
+                }
 
                 if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading') || d.getElementById('wr-txt-reader')?.classList.contains('open')) { S.syncStatusBarColor(true); S.reader?.layout?.(); S.txt?.layout?.(); }
             },
