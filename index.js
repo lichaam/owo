@@ -1,8 +1,8 @@
 /**
  * Folio Reader - SillyTavern / TauriTavern Third-Party Extension (Modular)
- * Version: 1.0.1
+ * Version: 1.0.2
  */
-const FOLIO_VERSION = "1.0.1";
+const FOLIO_VERSION = "1.0.2";
 
 const MODULE_FILES = [
   "./modules/01-core.js",
