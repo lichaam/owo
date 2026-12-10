@@ -354,8 +354,8 @@ body.sf-reading.sf-scroll-mode #chat > .mes[mesid] .mes_text > p {
 #wr-txt-reader.is-scroll .wr-txt-vp { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; }
 #wr-txt-reader.is-scroll .wr-txt-vp::-webkit-scrollbar { display: none; }
 #wr-txt-reader.is-scroll .wr-txt-text { height: auto !important; column-width: auto !important; column-gap: 0 !important; padding-bottom: 24px !important; }
-.wr-txt-foot { grid-row: 3; width: min(100%, 760px); height: 20px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; font-size: 11px; opacity: 0.45; font-variant-numeric: tabular-nums; pointer-events: none; }
-body.sf-reading:not(.sf-show-words) .wr-txt-foot > span:first-child { visibility: hidden; }
+.wr-txt-foot { position: fixed !important; left: var(--sf-left-space, 22px) !important; right: var(--sf-right-space, 22px) !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; z-index: 40 !important; height: 20px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--sf-ink, #1a1b1e); opacity: 0.42; font-variant-numeric: tabular-nums; pointer-events: none; }
+body.sf-reading.sf-scroll-mode #chat > #sf-footer { position: fixed !important; left: var(--sf-left-space, 22px) !important; right: var(--sf-right-space, 22px) !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; width: auto !important; margin: 0 !important; padding: 0 !important; z-index: 40 !important; pointer-events: none !important; }
 #wr-gen-notice {
     position: fixed; top: calc(14px + var(--sf-sat, 0px)); left: 50%; transform: translate(-50%, -120%); z-index: 2147483640;
     display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
@@ -471,7 +471,7 @@ body.sf-reading.sf-bot-open #send_textarea { background: transparent !important;
 #wr-backdrop { position: absolute; inset: 0; background: transparent; }
 #wr-top { position: absolute; top: 0; left: 0; right: 0; min-height: calc(48px + var(--sf-sat, 0px)); padding: calc(6px + var(--sf-sat, 0px)) 12px 8px; background: color-mix(in srgb, var(--sf-ui-bg) 94%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 0.5px solid var(--sf-ui-line); color: var(--sf-ui-fg); display: flex; align-items: center; justify-content: space-between; }
 .wr-top-left { display: flex; align-items: center; gap: 2px; flex-shrink: 0; z-index: 2; }
-.wr-top-btn { border: 0; background: transparent; color: color-mix(in srgb, var(--sf-ui-fg) 62%, transparent); width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.15s; }
+.wr-top-btn { border: 0; background: transparent; color: color-mix(in srgb, var(--sf-ui-fg) 36%, transparent); width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.15s; }
 .wr-top-btn:active { opacity: 0.4; transform: scale(0.92); }
 .wr-top-btn svg { width: 19px; height: 19px; display: block; color: inherit; pointer-events: none; }
 .wr-top-btn svg:not([fill="currentColor"]) { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -663,8 +663,10 @@ dialog.sf-sheet * { box-sizing: border-box; }
 .pod-ep-desc { font-size: 12.5px; line-height: 1.45; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
 .pod-ep-foot { display: flex; align-items: center; justify-content: space-between; }
 .pod-ep-pill { border: 0; border-radius: 999px; background: #f4f4f5; color: #111; padding: 5px 13px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-.pod-ep-more { border: 0; background: transparent; color: #8e8e93; padding: 4px; cursor: pointer; display: grid; place-items: center; }
-.pod-ep-cov { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 8px; overflow: hidden; background: #f4f4f5; border: 1px solid #efefef; margin-top: 4px; }
+.pod-ep-more { border: 0; background: transparent; color: #a1a1aa; padding: 4px 6px; margin-left: auto; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; }
+.pod-ep-more:active { opacity: 0.5; }
+.pod-ep-more svg { width: 18px; height: 18px; display: block; fill: currentColor; }
+.pod-ep-cov { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 10px; overflow: hidden; background: #f4f4f5; border: none !important; margin-top: 4px; }
 .pod-ep-cov img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
 
 #sf-txt-hub .sf-sheet-head { position: relative; display: flex; align-items: center; justify-content: space-between; height: 38px; margin-bottom: 18px; }
@@ -726,6 +728,107 @@ dialog.sf-sheet * { box-sizing: border-box; }
 .sf-info-btns button:disabled { opacity: 0.4; }
 #sf-toast { position: fixed; left: 50%; top: 12%; transform: translate(-50%, -10px); z-index: 2147483647; padding: 8px 18px; border-radius: 999px; background: rgba(26,27,30,0.88); color: #fff; font-size: 12.5px; backdrop-filter: blur(10px); pointer-events: none; opacity: 0; transition: all 0.2s ease; }
 #sf-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ==================== 欢迎页（第一个页面）极简性冷淡美化 ==================== */
+body.sf-reading #chat .welcomePanel {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 6px 0 18px !important;
+    margin: 0 0 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    color: var(--sf-ink, #1a1b1e) !important;
+}
+body.sf-reading #chat .welcomePanel .welcomePanelHeader,
+body.sf-reading #chat .welcomePanel > .flex-container:first-child {
+    align-items: center !important;
+    gap: 10px !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--sf-ink, #1a1b1e) 8%, transparent) !important;
+}
+body.sf-reading #chat .welcomePanel h1,
+body.sf-reading #chat .welcomePanel h2,
+body.sf-reading #chat .welcomePanel .welcomeTitle {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--sf-ink, #1a1b1e) !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+}
+body.sf-reading #chat .welcomePanel h3,
+body.sf-reading #chat .welcomePanel .recentChatsTitle {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    color: color-mix(in srgb, var(--sf-ink, #1a1b1e) 46%, transparent) !important;
+    text-transform: uppercase !important;
+}
+body.sf-reading #chat .welcomePanel a[href*="github"],
+body.sf-reading #chat .welcomePanel a[href*="discord"],
+body.sf-reading #chat .welcomePanel .fa-circle-question,
+body.sf-reading #chat .welcomePanel .fa-github,
+body.sf-reading #chat .welcomePanel .fa-discord,
+body.sf-reading #chat .welcomePanel img[src*="logo"],
+body.sf-reading #chat .welcomePanel .welcomeLogo {
+    display: none !important;
+}
+body.sf-reading #chat .welcomePanel .menu_button,
+body.sf-reading #chat .welcomePanel button {
+    background: transparent !important;
+    border: 1px solid color-mix(in srgb, var(--sf-ink, #1a1b1e) 12%, transparent) !important;
+    color: color-mix(in srgb, var(--sf-ink, #1a1b1e) 68%, transparent) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+body.sf-reading #chat .welcomePanel .recentChats {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+}
+body.sf-reading #chat .welcomePanel .recentChat {
+    background: transparent !important;
+    border: 1px solid color-mix(in srgb, var(--sf-ink, #1a1b1e) 9%, transparent) !important;
+    border-radius: 14px !important;
+    padding: 12px 13px !important;
+    box-shadow: none !important;
+    transition: background 0.15s !important;
+}
+body.sf-reading #chat .welcomePanel .recentChat:active {
+    background: color-mix(in srgb, var(--sf-ink, #1a1b1e) 3%, transparent) !important;
+}
+body.sf-reading #chat .welcomePanel .recentChat .avatar,
+body.sf-reading #chat .welcomePanel .recentChat .avatar img {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    object-fit: cover !important;
+}
+body.sf-reading #chat .welcomePanel .recentChat .characterName {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--sf-ink, #1a1b1e) !important;
+}
+body.sf-reading #chat .welcomePanel .recentChat .chatDate,
+body.sf-reading #chat .welcomePanel .recentChat .chatStats,
+body.sf-reading #chat .welcomePanel .recentChat .chatMessage {
+    font-size: 12px !important;
+    color: color-mix(in srgb, var(--sf-ink, #1a1b1e) 52%, transparent) !important;
+    line-height: 1.5 !important;
+}
+body.sf-reading #chat .welcomePanel .recentChat .recentChatButtons .menu_button,
+body.sf-reading #chat .welcomePanel .recentChat .menu_button {
+    border: none !important;
+    background: transparent !important;
+    color: color-mix(in srgb, var(--sf-ink, #1a1b1e) 40%, transparent) !important;
+    padding: 4px 6px !important;
+    min-width: auto !important;
+}
 `;
         const styleEl = d.createElement('style');
         styleEl.id = 'sf-weread-style';

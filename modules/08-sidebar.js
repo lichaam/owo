@@ -60,7 +60,7 @@
             border: { enabled: false, color: '#e4e4e7' },
             personaBarMode: 'compact',
             sections: { trio: true, charCard: true, quoteCard: true, extBanner: true, musicBar: true },
-            tabNames: { home: 'HOME', ext: 'INDEX' },
+            tabNames: { home: 'HOME', ext: 'PAGES' },
             sectionOrder: { home: ['trio', 'charCard', 'quoteCard', 'homeGrid'], ext: ['extBanner', 'grid'] },
             order: [],
             homeKeys: [],
@@ -81,7 +81,7 @@
                     sections: Object.assign({}, def.sections, raw.sections || {}),
                     tabNames: {
                         home: String(raw.tabNames?.home || 'HOME').trim() || 'HOME',
-                        ext: String(raw.tabNames?.ext || 'INDEX').trim() || 'INDEX'
+                        ext: (String(raw.tabNames?.ext || 'PAGES').trim() === 'INDEX' ? 'PAGES' : (String(raw.tabNames?.ext || 'PAGES').trim() || 'PAGES'))
                     },
                     sectionOrder: {
                         home: Array.isArray(raw.sectionOrder?.home) && raw.sectionOrder.home.length
@@ -634,18 +634,24 @@
             }
             #top-settings-holder .sf-tab-tool-btn {
                 border: none !important;
-                background: #f4f4f5 !important;
-                color: #3f3f46 !important;
+                background: transparent !important;
+                color: #a1a1aa !important;
                 height: 24px !important;
                 min-width: 24px !important;
-                padding: 0 8px !important;
-                border-radius: 999px !important;
+                padding: 0 4px !important;
+                border-radius: 6px !important;
                 font-size: 11px !important;
                 font-weight: 600 !important;
                 cursor: pointer !important;
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
+            }
+            #top-settings-holder .sf-tab-tool-btn svg {
+                width: 18px !important;
+                height: 18px !important;
+                display: block !important;
+                fill: currentColor !important;
             }
             #top-settings-holder .sf-tab-tool-btn[data-tab-done] {
                 display: none !important;
@@ -1026,10 +1032,7 @@
 
             /* INDEX 下方：苹果桌面风格（4列x4行：左上2x2大组件 + 右上4小图标 + 左下4小图标 + 右下2x2装饰大组件） */
             #top-settings-holder .sf-ext-bar {
-                display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-                padding: 2px 2px 0 !important;
+                display: none !important;
             }
             #top-settings-holder .sf-ext-bar-hint {
                 font-size: 11px !important;
@@ -1403,8 +1406,8 @@
                 color: #111111 !important;
             }
             .sf-st-close {
-                border: none !important;
-                background: #f4f4f6 !important;
+                border: 1px solid rgba(0, 0, 0, 0.08) !important;
+                background: transparent !important;
                 color: #52525b !important;
                 width: 28px !important;
                 height: 28px !important;
@@ -1416,14 +1419,15 @@
             }
             .sf-st-tabs {
                 display: grid !important;
-                grid-template-columns: repeat(4, 1fr) !important;
+                grid-template-columns: repeat(3, 1fr) !important;
                 gap: 6px !important;
-                background: #f4f4f6 !important;
+                background: transparent !important;
+                border: 1px solid rgba(0, 0, 0, 0.08) !important;
                 padding: 3px !important;
                 border-radius: 12px !important;
             }
             .sf-st-tab {
-                border: none !important;
+                border: 1px solid transparent !important;
                 background: transparent !important;
                 color: #71717a !important;
                 font-size: 12px !important;
@@ -1433,9 +1437,10 @@
                 cursor: pointer !important;
             }
             .sf-st-tab.active {
-                background: #ffffff !important;
+                background: transparent !important;
+                border-color: #111111 !important;
                 color: #111111 !important;
-                box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+                box-shadow: none !important;
             }
             .sf-st-body {
                 overflow-y: auto !important;
@@ -1445,12 +1450,72 @@
                 padding-bottom: 4px !important;
             }
             .sf-st-card {
-                background: #f8f8fa !important;
+                background: transparent !important;
+                border: 1px solid rgba(0, 0, 0, 0.08) !important;
                 border-radius: 14px !important;
                 padding: 12px 14px !important;
                 display: flex !important;
                 flex-direction: column !important;
                 gap: 10px !important;
+            }
+            /* 多尺寸自定义小组件网格跨列支持 */
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="2x1"] {
+                grid-column: span 2 !important;
+                grid-row: span 1 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="2x1"] .sf-ext-tile-box {
+                aspect-ratio: 2 / 1 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="4x1"] {
+                grid-column: 1 / -1 !important;
+                grid-row: span 1 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="4x1"] .sf-ext-tile-box {
+                aspect-ratio: auto !important;
+                min-height: 62px !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="4x2"] {
+                grid-column: 1 / -1 !important;
+                grid-row: span 2 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="4x2"] .sf-ext-tile-box {
+                aspect-ratio: auto !important;
+                min-height: 128px !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="4x3"] {
+                grid-column: 1 / -1 !important;
+                grid-row: span 3 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-size="4x3"] .sf-ext-tile-box {
+                aspect-ratio: auto !important;
+                min-height: 176px !important;
+            }
+            #top-settings-holder .sf-wid-rich {
+                position: relative !important;
+                z-index: 2 !important;
+                width: 100% !important;
+                height: 100% !important;
+                padding: 10px 12px !important;
+                box-sizing: border-box !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                overflow: hidden !important;
+                text-align: left !important;
+                color: #18181b !important;
+            }
+            #top-settings-holder .sf-wid-chk-row {
+                display: flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                font-size: 11.5px !important;
+                line-height: 1.45 !important;
+                padding: 2px 0 !important;
+                cursor: pointer !important;
+            }
+            #top-settings-holder .sf-wid-chk-row.done {
+                opacity: 0.42 !important;
+                text-decoration: line-through !important;
             }
             .sf-st-row {
                 display: flex !important;
@@ -2732,7 +2797,7 @@
             const tHome = holder.querySelector('.sf-side-tab[data-st="home"]');
             const tExt = holder.querySelector('.sf-side-tab[data-st="ext"]');
             if (tHome) tHome.textContent = cfg.tabNames?.home || 'HOME';
-            if (tExt) tExt.textContent = cfg.tabNames?.ext || 'INDEX';
+            if (tExt) tExt.textContent = cfg.tabNames?.ext || 'PAGES';
 
             /* 按自定义顺序重排 HOME 模块（含 HOME 小组件区） */
             const homeBox = holder.querySelector('.sf-side-home-box');
@@ -2971,15 +3036,30 @@
                     renderStudioBody();
                     return;
                 }
-                const wList = Array.isArray(data.widgets) ? data.widgets : (data.img || data.text || data.name ? [data] : []);
-                if (wList.length) {
-                    wList.forEach(item => {
+                const rawArr = Array.isArray(data)
+                    ? data
+                    : (Array.isArray(data.widgets) ? data.widgets : (data.widget && typeof data.widget === 'object' ? [data.widget] : ((data.html || data.type || data.img || data.text || data.name || data.items || data.targetDate) ? [data] : [])));
+                const validSizes = new Set(['1x1', '2x1', '2x2', '4x1', '4x2', '4x3']);
+                if (rawArr.length) {
+                    rawArr.forEach(item => {
+                        if (!item || typeof item !== 'object') return;
                         const nid = 'w_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-                        const sz = item.size === '1x1' ? '1x1' : '2x2';
-                        cfg.widgets.push({ id: nid, name: String(item.name || ''), size: sz, img: String(item.img || ''), text: String(item.text || '') });
+                        const sz = validSizes.has(item.size) ? item.size : '2x2';
+                        const saved = Object.assign({}, item, {
+                            id: nid,
+                            name: String(item.name || ''),
+                            size: sz,
+                            img: String(item.img || ''),
+                            text: String(item.text || '')
+                        });
+                        cfg.widgets.push(saved);
                         cfg.sizes['wid:' + nid] = sz;
                         cfg.order.push('wid:' + nid);
+                        if (item.page === 'home' || sideTab === 'home') {
+                            cfg.homeKeys = Array.from(new Set([...(cfg.homeKeys || []), 'wid:' + nid]));
+                        }
                     });
+                    const wList = rawArr;
                     writeDeskCfg(cfg);
                     syncSidebarLabels();
                     showToast(`已导入 ${wList.length} 个小组件`);
@@ -3046,7 +3126,7 @@
                 return dr?.dataset.sfDefName || EXT_LABEL_MAP[did] || did;
             };
             const tabH = cfg.tabNames?.home || 'HOME';
-            const tabE = cfg.tabNames?.ext || 'INDEX';
+            const tabE = cfg.tabNames?.ext || 'PAGES';
 
             if (deskStudioTab === 'layout') {
                 const sec = cfg.sections || {};
@@ -3195,7 +3275,7 @@
                 if (s.has(key)) s.delete(key); else s.add(key);
                 cfg.homeKeys = [...s];
                 writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
-                showToast(s.has(key) ? '已移至 ' + (cfg.tabNames?.home || 'HOME') : '已移至 ' + (cfg.tabNames?.ext || 'INDEX'));
+                showToast(s.has(key) ? '已移至 ' + (cfg.tabNames?.home || 'HOME') : '已移至 ' + (cfg.tabNames?.ext || 'PAGES'));
                 return;
             }
             const szChip = e.target.closest('[data-wid-sz]');
@@ -3615,11 +3695,23 @@
                 }
                 const wid = ev.target.closest('.sf-ext-widget');
                 if (wid) {
+                    const widId = wid.dataset.widgetId;
+                    if (extEditMode) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        openImgPicker({ kind: 'extWidget', slotKey: widId, deskKey: 'wid:' + widId, defaultName: '' });
+                        return;
+                    }
+                    const wd = (readDeskCfg().widgets || []).find(x => x.id === widId);
+                    if (wd?.type === 'checklist' || wd?.html) return;
                     ev.preventDefault();
                     ev.stopPropagation();
-                    const widId = wid.dataset.widgetId;
-                    if (extEditMode) openImgPicker({ kind: 'extWidget', slotKey: widId, deskKey: 'wid:' + widId, defaultName: '' });
-                    else openImgPicker({ kind: 'extWidget', slotKey: widId, deskKey: 'wid:' + widId, defaultName: '' });
+                    if (wd?.url) { w.open(wd.url, '_blank'); return; }
+                    if (wd?.action) {
+                        const t = d.querySelector(wd.action);
+                        if (t) { t.click(); return; }
+                    }
+                    openImgPicker({ kind: 'extWidget', slotKey: widId, deskKey: 'wid:' + widId, defaultName: '' });
                     return;
                 }
                 if (!extEditMode) return;
@@ -3746,24 +3838,103 @@
                 defaultOrder.push('fld:' + fld.id);
             });
 
+            const resolveWidVars = str => {
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const ctx = getCtx?.() || {};
+                const chName = ctx.characters?.[ctx.characterId]?.name || '';
+                const uName = ctx.name1 || '';
+                return String(str || '')
+                    .replace(/\{\{time\}\}/g, `${pad(now.getHours())}:${pad(now.getMinutes())}`)
+                    .replace(/\{\{date\}\}/g, `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`)
+                    .replace(/\{\{weekday\}\}/g, days[now.getDay()])
+                    .replace(/\{\{char\}\}/g, chName)
+                    .replace(/\{\{user\}\}/g, uName);
+            };
             (cfg.widgets || []).forEach(wd => {
                 const el = d.createElement('div');
                 el.className = 'sf-ext-widget';
                 el.dataset.widgetId = wd.id;
                 el.dataset.deskKey = 'wid:' + wd.id;
-                el.dataset.deskSize = getTileSize(cfg, 'wid:' + wd.id);
+                const validSizes = new Set(['1x1', '2x1', '2x2', '4x1', '4x2', '4x3']);
+                const rawSz = cfg.sizes?.['wid:' + wd.id] || wd.size || '2x2';
+                el.dataset.deskSize = validSizes.has(rawSz) ? rawSz : '2x2';
                 const hasImg = !!wd.img;
                 const grayCls = isGrayOn(`extTile_${wd.id}`, false) ? ' sf-is-gray' : '';
                 el.innerHTML = `
-                    <button type="button" class="sf-ext-tile-btn">
+                    <div class="sf-ext-tile-btn" role="button" tabindex="0">
                         <span class="sf-ext-tile-box${hasImg ? ' has-img' : ''}">
                             ${hasImg ? `<img class="sf-ext-tile-img${grayCls}" src="${wd.img}" alt="">` : ''}
-                            ${wd.text ? `<span class="sf-wid-text"></span>` : ''}
                         </span>
                         <span class="sf-ext-short-lb"></span>
-                    </button>
+                    </div>
                 `;
-                if (wd.text) el.querySelector('.sf-wid-text').textContent = wd.text;
+                const box = el.querySelector('.sf-ext-tile-box');
+                if (wd.bg) box.style.setProperty('background', wd.bg, 'important');
+                if (wd.color) box.style.setProperty('color', wd.color, 'important');
+                if (wd.radius !== undefined && wd.radius !== '') box.style.setProperty('border-radius', typeof wd.radius === 'number' ? wd.radius + 'px' : String(wd.radius), 'important');
+
+                if (wd.html) {
+                    const wrap = d.createElement('div');
+                    wrap.className = 'sf-wid-rich';
+                    if (wd.css) {
+                        const stEl = d.createElement('style');
+                        stEl.textContent = String(wd.css);
+                        wrap.appendChild(stEl);
+                    }
+                    const inner = d.createElement('div');
+                    inner.style.width = '100%';
+                    inner.innerHTML = resolveWidVars(wd.html);
+                    wrap.appendChild(inner);
+                    box.appendChild(wrap);
+                } else if (wd.type === 'clock') {
+                    const now = new Date();
+                    const pad = n => String(n).padStart(2, '0');
+                    const wrap = d.createElement('div');
+                    wrap.className = 'sf-wid-rich';
+                    wrap.style.alignItems = 'center';
+                    wrap.innerHTML = `<div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;">${pad(now.getHours())}:${pad(now.getMinutes())}</div><div style="font-size:11px;opacity:0.55;margin-top:3px;">${now.getMonth() + 1}月${now.getDate()}日</div>`;
+                    box.appendChild(wrap);
+                } else if (wd.type === 'countdown' && wd.targetDate) {
+                    const diff = Math.ceil((new Date(wd.targetDate).getTime() - Date.now()) / 86400000);
+                    const wrap = d.createElement('div');
+                    wrap.className = 'sf-wid-rich';
+                    wrap.style.alignItems = 'center';
+                    wrap.innerHTML = `<div style="font-size:11px;opacity:0.55;">${wd.text || wd.name || '倒计时'}</div><div style="font-size:24px;font-weight:700;margin-top:2px;">${diff >= 0 ? diff : Math.abs(diff)}<span style="font-size:11px;font-weight:500;margin-left:2px;">天</span></div>`;
+                    box.appendChild(wrap);
+                } else if (wd.type === 'checklist' && Array.isArray(wd.items)) {
+                    const wrap = d.createElement('div');
+                    wrap.className = 'sf-wid-rich';
+                    wrap.style.justifyContent = 'flex-start';
+                    wd.items.slice(0, 6).forEach((it, idx) => {
+                        const row = d.createElement('div');
+                        const obj = typeof it === 'string' ? { text: it, done: false } : it;
+                        row.className = 'sf-wid-chk-row' + (obj.done ? ' done' : '');
+                        row.innerHTML = `<span>${obj.done ? '●' : '○'}</span><span></span>`;
+                        row.lastElementChild.textContent = obj.text || '';
+                        row.addEventListener('click', ev => {
+                            if (extEditMode) return;
+                            ev.stopPropagation();
+                            const cur = readDeskCfg();
+                            const tw = cur.widgets.find(x => x.id === wd.id);
+                            if (!tw || !Array.isArray(tw.items)) return;
+                            const curIt = typeof tw.items[idx] === 'string' ? { text: tw.items[idx], done: false } : tw.items[idx];
+                            tw.items[idx] = { text: curIt.text || '', done: !curIt.done };
+                            writeDeskCfg(cur);
+                            syncSidebarLabels();
+                        });
+                        wrap.appendChild(row);
+                    });
+                    box.appendChild(wrap);
+                } else if (wd.text) {
+                    const sp = d.createElement('span');
+                    sp.className = 'sf-wid-text';
+                    sp.textContent = resolveWidVars(wd.text);
+                    if (wd.color) sp.style.setProperty('color', wd.color, 'important');
+                    box.appendChild(sp);
+                }
+
                 el.querySelector('.sf-ext-short-lb').textContent = wd.name || '';
                 nodeMap.set('wid:' + wd.id, el);
                 defaultOrder.push('wid:' + wd.id);
@@ -4130,7 +4301,6 @@
                         <div class="sf-persona-bio-head">
                             <span class="sf-persona-bio-name"></span>
                             <span style="display:inline-flex;align-items:center;gap:10px;">
-                                <span class="sf-persona-bio-tag" data-edit-bio>EDIT</span>
                                 <span class="sf-persona-bio-tag" data-close-bio>收起</span>
                             </span>
                         </div>
@@ -4138,9 +4308,9 @@
                     </div>
                     <div class="sf-side-tabs">
                         <button type="button" class="sf-side-tab active" data-st="home">HOME</button>
-                        <button type="button" class="sf-side-tab" data-st="ext">INDEX</button>
+                        <button type="button" class="sf-side-tab" data-st="ext">PAGES</button>
                         <div class="sf-tab-tools">
-                            <button type="button" class="sf-tab-tool-btn" data-tab-add title="添加小组件">+</button>
+                            <button type="button" class="sf-tab-tool-btn" data-tab-add title="桌面设置">${ICONS.more}</button>
                             <button type="button" class="sf-tab-tool-btn" data-tab-done>完成</button>
                         </div>
                     </div>
@@ -4352,7 +4522,7 @@
                     }
 
                     if (e.target.closest('[data-tab-add]')) {
-                        openStudio('widget');
+                        openStudio('layout');
                         return;
                     }
                     if (e.target.closest('[data-tab-done]')) {
@@ -4369,7 +4539,7 @@
                     if (st) {
                         if (st === sideTab) {
                             const cfg = readDeskCfg();
-                            const defNm = st === 'home' ? 'HOME' : 'INDEX';
+                            const defNm = st === 'home' ? 'HOME' : 'PAGES';
                             const curNm = cfg.tabNames?.[st] || defNm;
                             const nextNm = w.prompt('修改标签名称（留空恢复默认）：', curNm);
                             if (nextNm !== null) {
