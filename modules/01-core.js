@@ -908,13 +908,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
                     else metas.forEach(m => { if (m.hasAttribute('media')) m.removeAttribute('media'); m.setAttribute('content', topCol); });
                     d.documentElement.style.setProperty('background', topCol, 'important'); d.documentElement.style.setProperty('background-color', topCol, 'important'); d.documentElement.style.setProperty('background-image', 'none', 'important');
                     d.body.style.setProperty('background', botCol, 'important'); d.body.style.setProperty('background-color', botCol, 'important'); d.body.style.setProperty('background-image', 'none', 'important');
-                    if (this._nativeBarOverride) {
-                        d.documentElement.style.setProperty('--SmartThemeBodyColor', topCol, 'important');
-                        d.documentElement.style.setProperty('--SmartThemeBlurTintColor', topCol, 'important');
-                    } else {
-                        d.documentElement.style.removeProperty('--SmartThemeBodyColor');
-                        d.documentElement.style.removeProperty('--SmartThemeBlurTintColor');
-                    }
+
                     ['bg1', 'bg_custom'].forEach(id => { const el = d.getElementById(id); if (el) { el.style.setProperty('background', topCol, 'important'); el.style.setProperty('background-color', topCol, 'important'); el.style.setProperty('background-image', 'none', 'important'); } });
                     this.triggerTtWindowBackdrop(topCol);
                 } else {
