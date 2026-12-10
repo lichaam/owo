@@ -52,6 +52,7 @@ dialog.sf-sheet button, dialog.sf-sheet input, #wr-hud button, #wr-hud input { o
 /* 酒馆原生抽屉与弹窗换肤 */
 #bg1, #bg_custom, #bg2 { opacity: 0 !important; }
 body.sf-reading.sf-tt-native-bg #bg1 { opacity: 1 !important; visibility: visible !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
+body.sf-reading.sf-tt-native-bg #chat, body.sf-reading.sf-tt-native-bg #wr-txt-reader { background-color: transparent !important; background-image: none !important; }
 .drawer-content, #user-settings-block, #WorldInfo, #rm_api_block, #AdvancedFormatting, #left-nav-panel, #right-nav-panel, #rm_extensions_block, #Backgrounds {
     background: var(--sf-ui-surface) !important; color: var(--sf-ui-fg) !important; border: 1px solid var(--sf-ui-line) !important;
     box-shadow: 0 10px 32px rgba(0,0,0,0.12) !important; text-shadow: none !important; border-radius: 14px !important;
@@ -585,7 +586,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
 .pod-filter-seg button { border: 0; border-radius: 8px; padding: 5px 11px; font-size: 12px; background: transparent; color: #666; cursor: pointer; }
 .pod-filter-seg button.active { background: #fff; color: #111; font-weight: 600; }
 .pod-hero { background: #fff; padding: 10px 0 20px; margin: 0 0 16px; border-bottom: 1px solid #efefef; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.pod-hero-cov { width: 156px; height: 156px; border-radius: 10px; overflow: hidden; margin-bottom: 14px; background: #f4f4f5; border: 1px solid #efefef; }
+.pod-hero-cov { width: min(64vw, 240px); height: min(64vw, 240px); border-radius: 14px; overflow: hidden; margin-bottom: 16px; background: #f4f4f5; border: 1px solid #efefef; }
 .pod-hero-cov img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
 .pod-hero-title { font-size: 19px; font-weight: 700; color: #111; margin: 0 0 3px; }
 .pod-hero-author { font-size: 13px; color: #666; margin: 0 0 14px; }
@@ -908,17 +909,12 @@ dialog.sf-sheet * { box-sizing: border-box; }
             refreshNativeBar(explicitOverride) {
                 if (!S.reader?.isEnabled?.() && !d.body.classList.contains('sf-reading') && !d.getElementById('wr-txt-reader')?.classList.contains('open')) return;
                 const hud = d.getElementById('wr-hud');
-                const det = d.getElementById('sf-mu-detail');
-                const muWrap = det?.closest('.sf-mu-wrap');
-                const isImmOpen = !!(det?.classList.contains('open') && muWrap?.classList.contains('sf-mu-immersive') && hud?.classList.contains('sf-mu-full'));
                 const isWhiteOverlay = !!(
                     hud?.classList.contains('sf-mu-full') ||
                     d.body.classList.contains('sf-side-open') ||
                     d.querySelector('dialog.sf-sheet[open]')
                 );
-                if (isImmOpen) {
-                    this._applyNativeBarVisual(this._immMusicTone || '#4a6b82', null);
-                } else if (isWhiteOverlay) {
+                if (isWhiteOverlay) {
                     this._applyNativeBarVisual('#ffffff', null);
                 } else {
                     const pal = S.getActivePalette();

@@ -209,226 +209,6 @@
 .sf-ncm-prim.soft { background: rgba(250,35,59,0.1); color: #fa233b; }
 .sf-pledit-cov { width: 126px; height: 126px; border-radius: 16px; background: rgba(118,118,128,0.08); border: 1.5px dashed #d1d1d6; overflow: hidden; display: grid; place-items: center; color: #8e8e93; cursor: pointer; font-size: 12px; text-align: center; }
 .sf-pledit-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-
-/* ==================== Apple Music Replay 风格沉浸播放页（上纯色+歌名+歌词+下融合封面+底纯色） ==================== */
-.sf-mu-imm-top, .sf-mu-imm-bg, .sf-mu-imm-bar { display: none; }
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail {
-    padding: 0 !important;
-    background: var(--sf-imm-tone, #4a6b82) !important;
-    color: #ffffff !important;
-    justify-content: flex-start !important;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-grab,
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-cover-mode,
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-lrc-top,
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-ctrl,
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-aura,
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-imm-bg {
-    display: none !important;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar {
-    display: flex; order: 1; position: relative; z-index: 4; width: 100%; box-sizing: border-box;
-    padding: calc(14px + var(--sf-sat, 0px)) 24px 8px;
-    align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 auto;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-meta { flex: 1; min-width: 0; }
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-t {
-    font-size: 19px; font-weight: 800; color: #ffffff; letter-spacing: -0.025em;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-a {
-    margin-top: 2px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.80);
-    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-ops {
-    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn {
-    border: 0; background: transparent; color: #ffffff; padding: 4px; cursor: pointer;
-    display: grid; place-items: center; opacity: 0.96;
-    transition: transform 0.14s ease, opacity 0.14s ease;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn:active { transform: scale(0.88); opacity: 0.72; }
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn.liked { color: #ffffff; }
-
-.sf-mu-wrap.sf-mu-immersive .sf-mu-det-body {
-    order: 2; flex: 1 !important; min-height: 0 !important; width: 100%; position: relative; z-index: 3;
-    padding: 0 24px; box-sizing: border-box;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-mode {
-    display: flex !important; height: 100%;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-scroll {
-    padding: 16px 0 36% !important;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 82%, transparent 100%) !important;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 82%, transparent 100%) !important;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-line {
-    font-size: 24px !important; line-height: 1.32 !important; font-weight: 800 !important;
-    color: #ffffff !important; padding: 10px 0 !important; letter-spacing: -0.02em;
-    opacity: 0.36 !important; filter: blur(0.6px) !important;
-    transform-origin: left center; transform: scale(0.97);
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-line.active {
-    opacity: 1 !important; filter: blur(0px) !important; transform: scale(1) !important;
-    color: #ffffff !important;
-}
-
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-top {
-    display: block; order: 3; position: relative; z-index: 2; width: 100%; height: 43dvh; flex: 0 0 auto;
-    overflow: hidden; margin-bottom: calc(16px + var(--sf-sab, 0px));
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.68) 22%, #000 40%, #000 70%, rgba(0,0,0,0.48) 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.68) 22%, #000 40%, #000 70%, rgba(0,0,0,0.48) 88%, transparent 100%);
-    cursor: pointer;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov img {
-    width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar-prog {
-    position: absolute; left: 22px; right: 22px; bottom: calc(8px + var(--sf-sab, 0px)); z-index: 5;
-    display: flex; align-items: center; gap: 10px;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar-prog input[type="range"].wr-range::-webkit-slider-runnable-track {
-    height: 3.5px !important;
-    background: linear-gradient(to right, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.88) var(--p, 0%), rgba(255,255,255,0.22) var(--p, 0%), rgba(255,255,255,0.22) 100%) !important;
-}
-
-/* ==================== iOS 26 液态玻璃（Liquid Glass）可切换主题 ==================== */
-.sf-mu-theme-seg {
-    display: inline-flex; align-items: center; gap: 2px; padding: 3px;
-    border-radius: 999px; background: rgba(118,118,128,0.12);
-    border: 1px solid rgba(0,0,0,0.05);
-}
-.sf-mu-theme-seg button {
-    border: 0; background: transparent; color: #71717a;
-    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
-    cursor: pointer; line-height: 1; transition: all 0.18s ease;
-}
-.sf-mu-theme-seg button.active {
-    background: #ffffff; color: #111111;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
-}
-.sf-mu-det-aura, .sf-mu-plv-aura { display: none; }
-
-/* 仅在 .sf-mu-liquid 激活时应用 iOS 26 液态玻璃材质，完全保留经典模式 */
-.sf-mu-wrap.sf-mu-liquid .sf-mu-mini-pill,
-.sf-mu-wrap.sf-mu-liquid .sf-mu-nav-pill {
-    background: linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.44) 52%, rgba(255,255,255,0.68) 100%) !important;
-    backdrop-filter: blur(30px) saturate(220%) brightness(1.04) !important;
-    -webkit-backdrop-filter: blur(30px) saturate(220%) brightness(1.04) !important;
-    border: 1px solid rgba(255,255,255,0.92) !important;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.09), 0 2px 8px rgba(0,0,0,0.04),
-                inset 0 1.5px 1px rgba(255,255,255,0.98), inset 0 -1px 2px rgba(0,0,0,0.05) !important;
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-float-area {
-    background: linear-gradient(to top, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.42) 55%, rgba(255,255,255,0) 100%) !important;
-}
-
-/* 液态玻璃 · 大图播放页 (#sf-mu-detail) */
-.sf-mu-wrap.sf-mu-liquid .sf-mu-detail {
-    background: #f8f8fa !important;
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-aura {
-    display: block; position: absolute; inset: -18%; z-index: 0; pointer-events: none;
-    background-size: cover; background-position: center;
-    filter: blur(72px) saturate(190%) brightness(1.12);
-    opacity: 0.32; transform: scale(1.15);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-detail::after {
-    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.34) 48%, rgba(255,255,255,0.72) 100%);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-detail > :not(.sf-mu-det-aura) {
-    position: relative; z-index: 2;
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-grab {
-    width: 42px; height: 5px;
-    background: rgba(255,255,255,0.75);
-    box-shadow: 0 1px 6px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.95);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-art {
-    border-radius: 16px;
-    box-shadow: 0 24px 56px rgba(0,0,0,0.18), 0 4px 14px rgba(0,0,0,0.08),
-                0 0 0 1px rgba(255,255,255,0.55);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-round {
-    width: 36px; height: 36px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.38) 55%, rgba(255,255,255,0.66) 100%) !important;
-    backdrop-filter: blur(24px) saturate(210%) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(210%) !important;
-    border: 1px solid rgba(255,255,255,0.9) !important;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.08), inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05) !important;
-    transition: transform 0.16s cubic-bezier(.2,.8,.2,1), filter 0.16s ease;
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-round:active { transform: scale(0.91); filter: brightness(1.06); }
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-trans {
-    background: linear-gradient(145deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.34) 55%, rgba(255,255,255,0.58) 100%);
-    backdrop-filter: blur(28px) saturate(210%) brightness(1.03);
-    -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.03);
-    border: 1px solid rgba(255,255,255,0.88);
-    border-radius: 999px;
-    padding: 8px 14px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.08), inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-trans button {
-    border-radius: 50%; transition: transform 0.15s cubic-bezier(.2,.8,.2,1);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-trans button:active { transform: scale(0.88); }
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-foot button {
-    background: linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.34) 55%, rgba(255,255,255,0.62) 100%);
-    backdrop-filter: blur(24px) saturate(210%);
-    -webkit-backdrop-filter: blur(24px) saturate(210%);
-    border: 1px solid rgba(255,255,255,0.88);
-    box-shadow: 0 8px 22px rgba(0,0,0,0.07), inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05);
-    transition: transform 0.16s cubic-bezier(.2,.8,.2,1);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-det-foot button:active { transform: scale(0.91); }
-
-/* 液态玻璃 · 专辑 / 歌单详情页 (.sf-mu-plv-*) */
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-hero { position: relative; }
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-aura {
-    display: block; position: absolute; top: -64px; left: -24px; right: -24px; height: 340px;
-    z-index: 0; pointer-events: none;
-    background-size: cover; background-position: center;
-    filter: blur(64px) saturate(185%) brightness(1.1);
-    opacity: 0.28;
-    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-top { position: relative; z-index: 4; }
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-hero > :not(.sf-mu-plv-aura) { position: relative; z-index: 2; }
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-btn {
-    width: 38px; height: 38px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.42) 55%, rgba(255,255,255,0.68) 100%);
-    backdrop-filter: blur(24px) saturate(210%); -webkit-backdrop-filter: blur(24px) saturate(210%);
-    border: 1px solid rgba(255,255,255,0.9);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.07), inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05);
-    transition: transform 0.15s ease;
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-btn:active { transform: scale(0.92); }
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-cov {
-    box-shadow: 0 20px 46px rgba(0,0,0,0.16), 0 0 0 1px rgba(255,255,255,0.55);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-act {
-    border-radius: 999px; height: 45px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.44) 55%, rgba(255,255,255,0.68) 100%);
-    backdrop-filter: blur(24px) saturate(210%); -webkit-backdrop-filter: blur(24px) saturate(210%);
-    border: 1px solid rgba(255,255,255,0.9);
-    box-shadow: 0 8px 22px rgba(0,0,0,0.07), inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05);
-    transition: transform 0.16s cubic-bezier(.2,.8,.2,1);
-}
-.sf-mu-wrap.sf-mu-liquid .sf-mu-plv-act:active { transform: scale(0.95); }
-.sf-mu-wrap.sf-mu-liquid #sf-plv-play {
-    background: rgba(17,17,17,0.9); color: #ffffff;
-    border-color: rgba(255,255,255,0.22);
-    box-shadow: 0 10px 24px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.28);
-}
-
 `;
         let muStyleEl = d.getElementById('sf-mu-override-css');
         if (!muStyleEl) { muStyleEl = d.createElement('style'); muStyleEl.id = 'sf-mu-override-css'; d.head.appendChild(muStyleEl); }
@@ -482,8 +262,6 @@
         const DISCOVER_CACHE_KEY = 'st_folio_discover_cache_v1';
         const NCM_USER_PLS_KEY = 'st_folio_ncm_user_pls_v1';
         const NCM_PL_TRACKS_KEY = 'st_folio_ncm_pl_tracks_v1';
-        const MU_THEME_KEY = 'st_folio_music_theme_v1';
-        let muGlassTheme = ['classic', 'liquid', 'immersive'].includes(w.localStorage.getItem(MU_THEME_KEY)) ? w.localStorage.getItem(MU_THEME_KEY) : 'classic';
 
         const GD_API = 'https://music.gdstudio.org/api.php';
         const GD_AUDIO_API = 'https://music-api.gdstudio.xyz/api.php';
@@ -662,66 +440,6 @@
         let isSeekingMusic = false, retryStep = 0, trialSwapCount = 0, playSessionGen = 0, lastNonZeroVol = initVol > 0.05 ? initVol : 0.8;
         const lyricsCache = new Map();
         let muSubTab = 'home', muHomeView = 'foryou', muDetailOpen = false, muLyricsMode = false, muQueueOpen = false, curPanel = null;
-        const immToneCache = new Map();
-        const sampleCoverTone = (url) => new Promise(resolve => {
-            if (!url) return resolve('#4a6b82');
-            if (immToneCache.has(url)) return resolve(immToneCache.get(url));
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-                try {
-                    const c = d.createElement('canvas'); c.width = 24; c.height = 24;
-                    const ctx = c.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(img, 0, 0, 24, 24);
-                    const data = ctx.getImageData(0, 0, 24, 24).data;
-                    let r = 0, g = 0, b = 0, n = 0;
-                    for (let i = 0; i < data.length; i += 4) {
-                        if (data[i + 3] < 80) continue;
-                        r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
-                    }
-                    if (!n) { immToneCache.set(url, '#4a6b82'); return resolve('#4a6b82'); }
-                    r /= n; g /= n; b /= n;
-                    const avg = (r + g + b) / 3;
-                    r = avg + (r - avg) * 1.32; g = avg + (g - avg) * 1.32; b = avg + (b - avg) * 1.32;
-                    r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
-                    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-                    const targetLum = lum > 0.34 ? 0.34 : (lum < 0.14 ? Math.max(0.14, lum) : lum);
-                    const scale = lum > 0.01 ? (targetLum / lum) : 1;
-                    const toHex = v => Math.max(16, Math.min(235, Math.round(v * scale))).toString(16).padStart(2, '0');
-                    const hex = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-                    immToneCache.set(url, hex);
-                    resolve(hex);
-                } catch {
-                    immToneCache.set(url, '#4a6b82');
-                    resolve('#4a6b82');
-                }
-            };
-            img.onerror = () => { immToneCache.set(url, '#4a6b82'); resolve('#4a6b82'); };
-            img.src = url;
-        });
-        const syncImmersiveNativeBars = (panelEl) => {
-            const target = panelEl || curPanel;
-            const det = target?.querySelector('#sf-mu-detail');
-            if (muDetailOpen && muGlassTheme === 'immersive') {
-                const _pl = getActivePlaylist(); const tr = _pl.tracks[playlistsState.idx] || _pl.tracks[0] || null;
-                const cov = tr ? (tr.cover || tr.pic || '') : '';
-                const initTone = (cov && immToneCache.get(cov)) || '#4a6b82';
-                if (det) det.style.setProperty('--sf-imm-tone', initTone);
-                S.setImmersiveMusicTone?.(initTone);
-                if (cov && !immToneCache.has(cov)) {
-                    sampleCoverTone(cov).then(hex => {
-                        if (!muDetailOpen || muGlassTheme !== 'immersive') return;
-                        const _pl2 = getActivePlaylist(); const nowTr = _pl2.tracks[playlistsState.idx] || _pl2.tracks[0] || null;
-                        if ((nowTr?.cover || nowTr?.pic || '') !== cov) return;
-                        const d2 = (panelEl || curPanel)?.querySelector('#sf-mu-detail');
-                        if (d2) d2.style.setProperty('--sf-imm-tone', hex);
-                        S.setImmersiveMusicTone?.(hex);
-                    });
-                }
-            } else {
-                S.setImmersiveMusicTone?.(null);
-            }
-        };
         let discoverData = { loaded: false, loading: false, recSongs: [], reserveSongs: [], albums: [], artists: [], curatedPlaylists: [], charts: [], playlistsWithCover: [], userPlaylists: [], neteaseLikedTracks: [], dailySongs: [], fmSongs: [], simiMixSongs: [] };
         try {
             const up = JSON.parse(w.localStorage.getItem(NCM_USER_PLS_KEY) || '[]');
@@ -1087,7 +805,7 @@
                 const box = curPanel?.querySelector('#sf-mu-lrc-scroll');
                 if (box && !parsedLyrics[0]?.plain) {
                     box.querySelectorAll('.sf-mu-lrc-line').forEach((el, i) => el.classList.toggle('active', i === activeLrcIdx));
-                    if (muDetailOpen && (muLyricsMode || muGlassTheme === 'immersive')) box.querySelector('.sf-mu-lrc-line.active')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (muDetailOpen && muLyricsMode) box.querySelector('.sf-mu-lrc-line.active')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }
             S.emit('music:update');
@@ -1194,7 +912,6 @@
             const playing = !audio.paused && !!audio.src, track = getActivePlaylist().tracks[playlistsState.idx] || getActivePlaylist().tracks[0] || null;
             const mBtn = curPanel.querySelector('#sf-mu-mini-play'); if (mBtn) mBtn.innerHTML = playing ? MI.pause(20) : MI.play(20);
             const dBtn = curPanel.querySelector('#sf-mu-det-play'); if (dBtn) dBtn.innerHTML = playing ? MI.pause(42) : MI.play(42);
-            const immBtn = curPanel.querySelector('#sf-mu-imm-play'); if (immBtn) immBtn.innerHTML = playing ? MI.pause(24) : MI.play(24);
             curPanel.querySelectorAll('.sf-mu-row[data-tid]').forEach(r => r.classList.toggle('is-active', !!(track && r.dataset.tid === track.id)));
         }
         function playTrackAt(index, autoplay = true, targetPlaylistId = '') {
@@ -2052,7 +1769,7 @@
                 if (dx > 64 && Math.abs(dx) > Math.abs(dy) * 1.45) {
                     if (actionMenuState) { e.stopPropagation(); actionMenuState = null; render(curPanel, closeHud); }
                     else if (muQueueOpen) { e.stopPropagation(); muQueueOpen = false; curPanel?.querySelector('#sf-mu-qsheet')?.classList.remove('open'); }
-                    else if (muDetailOpen) { e.stopPropagation(); muDetailOpen = false; curPanel?.querySelector('#sf-mu-detail')?.classList.remove('open'); syncImmersiveNativeBars(curPanel); }
+                    else if (muDetailOpen) { e.stopPropagation(); muDetailOpen = false; curPanel?.querySelector('#sf-mu-detail')?.classList.remove('open'); }
                     else if (openArtistView) { e.stopPropagation(); openArtistView = null; render(curPanel, closeHud); }
                     else if (openHomePlaylist) { e.stopPropagation(); openHomePlaylist = null; render(curPanel, closeHud); }
                     else if (openFollowedArtistsView) { e.stopPropagation(); openFollowedArtistsView = false; render(curPanel, closeHud); }
@@ -2085,7 +1802,6 @@
                     </div>
                 </div>
                 <div class="sf-mu-plv-hero">
-                    <div class="sf-mu-plv-aura" style="${cover ? `background-image:url('${normalizePicUrl(cover).replace(/'/g, '%27')}')` : ''}"></div>
                     <div class="sf-mu-plv-cov${roundCover ? ' round' : ''}" id="sf-plv-cov" style="${editable ? 'cursor:pointer;' : ''}">${imgTag(normalizePicUrl(cover))}</div>
                     <div class="sf-mu-plv-title" id="sf-plv-title" style="${editable ? 'cursor:pointer;' : ''}">${title}</div>
                     ${sub ? `<div class="sf-mu-plv-sub" id="sf-plv-sub">${sub}</div>` : ''}
@@ -2167,7 +1883,7 @@
             const curVol = playlistsState.volume ?? 0.8;
 
             panel.innerHTML = `
-                <div class="sf-mu-wrap${muGlassTheme === 'liquid' ? ' sf-mu-liquid' : muGlassTheme === 'immersive' ? ' sf-mu-immersive' : ''}">
+                <div class="sf-mu-wrap">
                     <div class="sf-mu-ptr" id="sf-mu-ptr">Pull to refresh</div>
                     <div id="sf-mu-view-body"></div>
                     <div class="sf-mu-float-area">
@@ -2191,22 +1907,6 @@
                     </div>
 
                     <div class="sf-mu-detail${muDetailOpen ? ' open' : ''}${muLyricsMode ? ' lrc-open' : ''}" id="sf-mu-detail">
-                        <div class="sf-mu-det-aura" style="${coverPic ? `background-image:url('${coverPic.replace(/'/g, '%27')}')` : ''}"></div>
-                        <div class="sf-mu-imm-bg" style="${coverPic ? `background-image:url('${coverPic.replace(/'/g, '%27')}')` : ''}"></div>
-                        <div class="sf-mu-imm-bar">
-                            <div class="sf-mu-imm-meta">
-                                <div class="sf-mu-imm-t">${track ? track.title : 'Not Playing'}</div>
-                                <div class="sf-mu-imm-a" id="sf-mu-imm-art"><span>${track ? track.artist : '—'}</span></div>
-                            </div>
-                            <div class="sf-mu-imm-ops">
-                                <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-play" title="Play/Pause">${playing ? MI.pause(24) : MI.play(24)}</button>
-                                <button type="button" class="sf-mu-imm-btn${liked ? ' liked' : ''}" id="sf-mu-imm-like" title="Favorite">${liked ? MI.heartF(22) : MI.heartO(22)}</button>
-                                <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-more" title="More">${MI.more(22)}</button>
-                            </div>
-                        </div>
-                        <div class="sf-mu-imm-top">
-                            <div class="sf-mu-imm-cov" id="sf-mu-imm-cov">${imgTag(coverPic)}</div>
-                        </div>
                         <div class="sf-mu-grab" id="sf-mu-det-close"></div>
                         <div class="sf-mu-det-body">
                             <div class="sf-mu-det-cover-mode">
@@ -2635,11 +2335,6 @@
                 viewBody.innerHTML = `
                     <div class="sf-mu-page-head">
                         <h2 class="sf-mu-page-title">Profile</h2>
-                        <div class="sf-mu-theme-seg" id="sf-mu-theme-seg">
-                            <button type="button" data-mu-theme="classic" class="${muGlassTheme === 'classic' ? 'active' : ''}">经典</button>
-                            <button type="button" data-mu-theme="liquid" class="${muGlassTheme === 'liquid' ? 'active' : ''}">液态玻璃</button>
-                            <button type="button" data-mu-theme="immersive" class="${muGlassTheme === 'immersive' ? 'active' : ''}">沉浸大图</button>
-                        </div>
                     </div>
                     <div class="sf-mu-p3-page">
                         ${likedArtists.length ? `
@@ -2654,15 +2349,6 @@
                     </div>
                 `;
 
-                viewBody.querySelectorAll('[data-mu-theme]').forEach(btn => btn.addEventListener('click', () => {
-                    const next = ['classic', 'liquid', 'immersive'].includes(btn.dataset.muTheme) ? btn.dataset.muTheme : 'classic';
-                    if (next === muGlassTheme) return;
-                    muGlassTheme = next;
-                    try { w.localStorage.setItem(MU_THEME_KEY, muGlassTheme); } catch {}
-                    const labels = { classic: '已切换为经典极简质感', liquid: '已切换为 iOS 26 液态玻璃质感', immersive: '已切换为沉浸大图歌词页' };
-                    showToast(labels[muGlassTheme]);
-                    render(panel, closeHud);
-                }));
                 const p3ArtRow = viewBody.querySelector('#sf-p3-art-row');
                 if (p3ArtRow) likedArtists.slice(0, 10).forEach(art => p3ArtRow.appendChild(makeSqCard(art.name, 'Following', art.cover, () => openArtistPage(art.name, art.cover, art.id || ''), null, true)));
 
@@ -2925,10 +2611,10 @@
                 render(panel, closeHud);
                 if (muSubTab === 'search' && !lastSearchResults.length) setTimeout(() => panel.querySelector('#sf-mu-query')?.focus(), 40);
             }));
-            panel.querySelector('#sf-mu-mini').addEventListener('click', e => { if (!e.target.closest('#sf-mu-mini-play') && !e.target.closest('#sf-mu-mini-next')) { muDetailOpen = true; panel.querySelector('#sf-mu-detail')?.classList.add('open'); syncImmersiveNativeBars(panel); } });
+            panel.querySelector('#sf-mu-mini').addEventListener('click', e => { if (!e.target.closest('#sf-mu-mini-play') && !e.target.closest('#sf-mu-mini-next')) { muDetailOpen = true; panel.querySelector('#sf-mu-detail')?.classList.add('open'); } });
             panel.querySelector('#sf-mu-mini-play').addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
             panel.querySelector('#sf-mu-mini-next').addEventListener('click', e => { e.stopPropagation(); playNextTrack(1); });
-            panel.querySelector('#sf-mu-det-close').addEventListener('click', () => { muDetailOpen = false; panel.querySelector('#sf-mu-detail')?.classList.remove('open'); syncImmersiveNativeBars(panel); });
+            panel.querySelector('#sf-mu-det-close').addEventListener('click', () => { muDetailOpen = false; panel.querySelector('#sf-mu-detail')?.classList.remove('open'); });
 
             panel.querySelector('#sf-mu-det-art-c')?.addEventListener('click', () => { if (track?.artist) handleArtistClick(track.artist); });
             panel.querySelector('#sf-mu-det-art-l')?.addEventListener('click', () => { if (track?.artist) handleArtistClick(track.artist); });
@@ -2956,21 +2642,6 @@
             panel.querySelector('#sf-mu-imp-c').addEventListener('click', openCurOpt);
             panel.querySelector('#sf-mu-imp-l').addEventListener('click', openCurOpt);
             panel.querySelector('#sf-mu-det-play').addEventListener('click', togglePlay);
-            panel.querySelector('#sf-mu-imm-play')?.addEventListener('click', togglePlay);
-            panel.querySelector('#sf-mu-imm-like')?.addEventListener('click', doLike);
-            panel.querySelector('#sf-mu-imm-more')?.addEventListener('click', openCurOpt);
-            panel.querySelector('#sf-mu-imm-art')?.addEventListener('click', () => { if (track?.artist) handleArtistClick(track.artist); });
-            const immCov = panel.querySelector('#sf-mu-imm-cov');
-            if (immCov) {
-                let sx = 0, sy = 0;
-                immCov.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-                immCov.addEventListener('touchend', e => {
-                    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-                    if (Math.abs(dy) > 54 && dy > 0 && Math.abs(dy) > Math.abs(dx)) { muDetailOpen = false; panel.querySelector('#sf-mu-detail')?.classList.remove('open'); syncImmersiveNativeBars(panel); }
-                    else if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) playNextTrack(1); else playNextTrack(-1); }
-                }, { passive: true });
-                immCov.addEventListener('click', () => { muDetailOpen = false; panel.querySelector('#sf-mu-detail')?.classList.remove('open'); syncImmersiveNativeBars(panel); });
-            }
             panel.querySelector('#sf-mu-prev').addEventListener('click', () => playNextTrack(-1));
             panel.querySelector('#sf-mu-next').addEventListener('click', () => playNextTrack(1));
             panel.querySelector('#sf-mu-airplay').addEventListener('click', () => showToast('Speaker / Headphones'));
@@ -2978,7 +2649,6 @@
             panel.querySelector('#sf-mu-q-close').addEventListener('click', () => { muQueueOpen = false; panel.querySelector('#sf-mu-qsheet')?.classList.remove('open'); });
             panel.querySelector('#sf-mu-qsheet').addEventListener('click', e => { if (e.target.id === 'sf-mu-qsheet') { muQueueOpen = false; e.target.classList.remove('open'); } });
             panel.querySelector('#sf-mu-q-imp').addEventListener('click', () => { muQueueOpen = false; muFileInput.click(); });
-            syncImmersiveNativeBars(panel);
 
             const sk = panel.querySelector('#sf-mu-seek');
             sk.addEventListener('pointerdown', () => { isSeekingMusic = true; });
@@ -3086,7 +2756,7 @@
 
         S.music = {
             render, playNext: playNextTrack, togglePlay,
-            closeDetail: () => { muDetailOpen = false; muQueueOpen = false; qrModalOpen = false; plEditState.open = false; actionMenuState = null; stopQrPoll(); S.setImmersiveMusicTone?.(null); },
+            closeDetail: () => { muDetailOpen = false; muQueueOpen = false; qrModalOpen = false; plEditState.open = false; actionMenuState = null; stopQrPoll(); },
             getState: () => ({ track: getActivePlaylist().tracks[playlistsState.idx] || getActivePlaylist().tracks[0] || null, playing: !!audio.src && !audio.paused, lyric: curLyricText })
         };
         S.mount('music', () => {
