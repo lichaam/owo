@@ -138,10 +138,14 @@
                 gap: 0 !important;
                 overflow-y: auto !important;
                 overflow-x: hidden !important;
-                -webkit-overflow-scrolling: touch !important;
                 scrollbar-width: none !important;
                 box-sizing: border-box !important;
                 z-index: 9680 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) {
+                overflow: visible !important;
+                overflow-x: visible !important;
+                overflow-y: visible !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder::-webkit-scrollbar {
                 display: none !important;
@@ -149,6 +153,25 @@
             body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) .sf-side-float-music {
                 opacity: 0 !important;
                 pointer-events: none !important;
+            }
+            /* 兜底确保所有拓展/API/世界书抽屉打开时绝对可见且不被侧边栏裁剪 */
+            body.sf-reading .drawer-content.openDrawer {
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                position: fixed !important;
+                top: calc(var(--sf-sat, 0px) + 14px) !important;
+                left: 3vw !important;
+                right: 3vw !important;
+                width: 94vw !important;
+                max-width: 760px !important;
+                height: calc(100dvh - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important;
+                max-height: calc(100dvh - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important;
+                margin: 0 auto !important;
+                overflow-y: auto !important;
+                z-index: 9999 !important;
+                pointer-events: auto !important;
+                box-sizing: border-box !important;
             }
 
             #top-settings-holder .sf-side-shell {
@@ -862,7 +885,7 @@
                 border: none !important;
                 border-radius: 8px !important;
                 box-shadow: none !important;
-                overflow: hidden !important;
+                overflow: visible !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle {
                 display: flex !important;

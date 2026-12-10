@@ -395,30 +395,12 @@ body.sf-reading.sf-side-open #top-settings-holder .drawer-icon::after { content:
 #wr-side-backdrop { display: none; position: fixed; inset: 0; z-index: 9650; background: rgba(0,0,0,0.26); }
 body.sf-reading.sf-side-open #wr-side-backdrop { display: block; }
 
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) {
-    background: transparent !important; border-right-color: transparent !important;
-}
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) > :not(.drawer),
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) .sf-ext-grid > .drawer:not(:has(.drawer-content.openDrawer)) {
-    visibility: hidden !important;
-}
 body.sf-reading #top-bar .drawer-content.openDrawer,
 body.sf-reading #top-settings-holder .drawer-content.openDrawer,
 body.sf-reading #rightNavHolder .drawer-content.openDrawer {
-    display: block !important; position: fixed !important; top: calc(var(--sf-sat, 0px) + 12px) !important;
-    left: 50% !important; right: auto !important; margin: 0 !important;
-    width: min(94vw, 760px) !important; max-width: 94vw !important;
-    max-height: calc(100dvh - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 24px) !important;
-    overflow-y: auto !important; -webkit-overflow-scrolling: touch !important;
-    z-index: 9850 !important; pointer-events: auto !important;
-    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-    animation: none !important; transition: none !important;
-    transform: translate3d(-50%, 0, 0) !important; -webkit-backface-visibility: hidden !important; backface-visibility: hidden !important;
-    will-change: scroll-position !important; box-sizing: border-box !important;
-}
-body.sf-reading #rm_print_characters_block, body.sf-reading #right-nav-panel {
-    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-    animation: none !important; transition: none !important; contain: layout style !important;
+    display: block !important; position: fixed !important; top: calc(var(--sf-vtop, 0px) + var(--sf-sat, 0px) + 14px) !important;
+    left: 3vw !important; right: 3vw !important; margin: 0 auto !important; width: 94vw !important; max-width: 760px !important;
+    max-height: calc(var(--sf-vh, 100dvh) - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important; overflow-y: auto !important; z-index: 9850 !important; pointer-events: auto !important;
 }
 body.sf-reading:not(.sf-bot-open) #form_sheld { display: none !important; }
 body.sf-reading #form_sheld > :not(#send_form), body.sf-reading #qr--bar { display: none !important; }
