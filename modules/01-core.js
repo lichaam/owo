@@ -52,7 +52,6 @@ dialog.sf-sheet button, dialog.sf-sheet input, #wr-hud button, #wr-hud input { o
 /* 酒馆原生抽屉与弹窗换肤 */
 #bg1, #bg_custom, #bg2 { opacity: 0 !important; }
 body.sf-reading.sf-tt-native-bg #bg1 { opacity: 1 !important; visibility: visible !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
-body.sf-reading.sf-tt-native-bg #chat, body.sf-reading.sf-tt-native-bg #wr-txt-reader { background-color: transparent !important; background-image: none !important; }
 .drawer-content, #user-settings-block, #WorldInfo, #rm_api_block, #AdvancedFormatting, #left-nav-panel, #right-nav-panel, #rm_extensions_block, #Backgrounds {
     background: var(--sf-ui-surface) !important; color: var(--sf-ui-fg) !important; border: 1px solid var(--sf-ui-line) !important;
     box-shadow: 0 10px 32px rgba(0,0,0,0.12) !important; text-shadow: none !important; border-radius: 14px !important;
@@ -397,12 +396,29 @@ body.sf-reading.sf-side-open #top-settings-holder .drawer-icon::after { content:
 #wr-side-backdrop { display: none; position: fixed; inset: 0; z-index: 9650; background: rgba(0,0,0,0.26); }
 body.sf-reading.sf-side-open #wr-side-backdrop { display: block; }
 
+body.sf-reading .drawer-content.openDrawer,
 body.sf-reading #top-bar .drawer-content.openDrawer,
 body.sf-reading #top-settings-holder .drawer-content.openDrawer,
-body.sf-reading #rightNavHolder .drawer-content.openDrawer {
-    display: block !important; position: fixed !important; top: calc(var(--sf-vtop, 0px) + var(--sf-sat, 0px) + 14px) !important;
-    left: 3vw !important; right: 3vw !important; margin: 0 auto !important; width: 94vw !important; max-width: 760px !important;
-    max-height: calc(var(--sf-vh, 100dvh) - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important; overflow-y: auto !important; z-index: 9850 !important; pointer-events: auto !important;
+body.sf-reading #rightNavHolder .drawer-content.openDrawer,
+body.sf-reading #left-nav-panel.openDrawer,
+body.sf-reading #right-nav-panel.openDrawer,
+body.sf-reading #Backgrounds.openDrawer,
+body.sf-reading #WorldInfo.openDrawer,
+body.sf-reading #rm_api_block.openDrawer,
+body.sf-reading #user-settings-block.openDrawer,
+body.sf-reading #rm_extensions_block.openDrawer,
+body.sf-reading #persona-management-block.openDrawer,
+body.sf-reading #AdvancedFormatting.openDrawer {
+    display: block !important; visibility: visible !important; opacity: 1 !important;
+    position: fixed !important; inset: auto !important;
+    top: calc(var(--sf-vtop, 0px) + var(--sf-sat, 0px) + 14px) !important;
+    left: 3vw !important; right: 3vw !important; bottom: auto !important;
+    margin: 0 auto !important; width: 94vw !important; min-width: 0 !important; max-width: 760px !important;
+    height: calc(var(--sf-vh, 100dvh) - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important;
+    max-height: calc(var(--sf-vh, 100dvh) - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important;
+    transform: none !important; translate: none !important; clip-path: none !important;
+    overflow-y: auto !important; overflow-x: hidden !important; z-index: 9999 !important;
+    pointer-events: auto !important; box-sizing: border-box !important;
 }
 body.sf-reading:not(.sf-bot-open) #form_sheld { display: none !important; }
 body.sf-reading #form_sheld > :not(#send_form), body.sf-reading #qr--bar { display: none !important; }
@@ -422,9 +438,9 @@ body.sf-reading.sf-bot-open #send_textarea { background: transparent !important;
 #wr-backdrop { position: absolute; inset: 0; background: transparent; }
 #wr-top { position: absolute; top: 0; left: 0; right: 0; min-height: calc(48px + var(--sf-sat, 0px)); padding: calc(6px + var(--sf-sat, 0px)) 12px 8px; background: color-mix(in srgb, var(--sf-ui-bg) 94%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 0.5px solid var(--sf-ui-line); color: var(--sf-ui-fg); display: flex; align-items: center; justify-content: space-between; }
 .wr-top-left { display: flex; align-items: center; gap: 2px; flex-shrink: 0; z-index: 2; }
-.wr-top-btn { border: 0; background: transparent; color: var(--sf-ui-fg); width: 34px; height: 34px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s; }
-.wr-top-btn:active { opacity: 0.45; }
-.wr-top-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.wr-top-btn { border: 0; background: transparent; color: color-mix(in srgb, var(--sf-ui-fg) 56%, transparent); width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.15s; }
+.wr-top-btn:active { opacity: 0.4; transform: scale(0.92); }
+.wr-top-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0.5px 0.6px rgba(0,0,0,0.08)); }
 .wr-top-title { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); max-width: calc(100% - 210px); text-align: center; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--sf-ui-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .wr-top-right { display: flex; align-items: center; gap: 2px; position: relative; flex-shrink: 0; z-index: 2; }
 #wr-more-pop { position: absolute; top: calc(100% + 10px); right: 2px; width: 156px; padding: 5px; border-radius: 14px; background: var(--sf-ui-bg); border: 1px solid var(--sf-ui-line); box-shadow: 0 12px 32px rgba(0,0,0,0.10); display: none; flex-direction: column; gap: 1px; z-index: 20; }
@@ -682,13 +698,13 @@ dialog.sf-sheet * { box-sizing: border-box; }
             back: sv('<polyline points="15 18 9 12 15 6"/>', 18),
             chevRight: sv('<polyline points="9 18 15 12 9 6"/>', 17),
             chevDown: sv('<polyline points="6 9 12 15 18 9"/>', 20),
-            sidebar: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/></svg>',
-            shelf: '<svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="4" height="15" rx="1"/><rect x="10" y="6" width="4" height="13.5" rx="1"/><path d="M16 5.5l3.5 13.5"/></svg>',
-            more: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
+            sidebar: '<svg viewBox="0 0 24 24"><path d="M4.2 5.4h15.6"/><path d="M5.5 9.2c0-.9.7-1.4 1.8-1.4h1.9c1 0 1.6.6 1.6 1.6v3.1c0 1-.6 1.7-1.6 1.7H7.3c-1.1 0-1.8-.6-1.8-1.6v-2.1"/><path d="M13.6 9.3c0-.9.6-1.5 1.7-1.5h1.8c1 0 1.6.6 1.6 1.6v7.4c0 1.1-.6 1.8-1.7 1.8h-1.6c-1.1 0-1.8-.6-1.8-1.7v-5.3"/></svg>',
+            shelf: '<svg viewBox="0 0 24 24"><path d="M4.8 7.5c0-1.8 1-2.8 2.8-2.8h5.5c1.8 0 2.7 1 2.7 2.8v5.2c0 1.8-.9 2.8-2.7 2.8H7.6c-1.8 0-2.8-1-2.8-2.8V8.8"/><path d="M15.8 8.7h1.3c1.6 0 2.4.9 2.4 2.5v5.3c0 1.7-.9 2.6-2.6 2.6h-5.3c-1.5 0-2.3-.7-2.4-2"/><path d="M10.4 18.8l8.8-8.6M14.2 19l5.1-5"/></svg>',
+            more: '<svg viewBox="0 0 24 24"><path d="M18.6 14.2c1.1-1.3 1.4-3 .7-4.5-.9-2.1-3.6-3.4-6.9-3.4-4.1 0-7.2 2.4-7.2 5.4 0 1.6.9 3 2.3 3.9-.1 1-.6 1.8-1.5 2.4 1.3.1 2.5-.3 3.4-1.1.9.2 1.9.3 2.9.3 1.5 0 2.9-.3 4.1-.8"/></svg>',
             dir: '<svg viewBox="0 0 24 24"><line x1="4.5" y1="7" x2="19.5" y2="7"/><line x1="4.5" y1="12" x2="19.5" y2="12"/><line x1="4.5" y1="17" x2="13.5" y2="17"/></svg>',
             flip: '<svg viewBox="0 0 24 24"><path d="M3.5 6.5c2.5-1.2 5.5-1.2 8.5 0 3-1.2 6-1.2 8.5 0v11.5c-2.5-1.2-5.5-1.2-8.5 0-3-1.2-6-1.2-8.5 0z"/><line x1="12" y1="6.5" x2="12" y2="18"/></svg>',
             sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M5.99 5.99l1.42 1.42M16.59 16.59l1.42 1.42M3.5 12h2M18.5 12h2M5.99 18.01l1.42-1.42M16.59 7.41l1.42-1.42"/></svg>',
-            book: '<svg viewBox="0 0 24 24"><path d="M5.5 4.5h11a2 2 0 0 1 2 2v13H7.5a2 2 0 0 0-2 2z"/><path d="M5.5 19.5a2 2 0 0 1 2-2h11"/></svg>',
+            book: '<svg viewBox="0 0 24 24"><path d="M15.8 5.2l3 3c.6.6.6 1.6 0 2.2l-7.8 7.8-4.4 1.1 1.1-4.4 6.5-6.5"/><path d="M13.8 7.2l3 3M8.1 15.1l2.8 2.8"/></svg>',
             close: '<svg class="sf-svg" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
             play: sv('<polygon points="6 4 20 12 6 20 6 4"/>', 11, 1),
             playOutline: sv('<polygon points="7 4 19 12 7 20 7 4"/>', 16, 0),
@@ -708,7 +724,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
             loop: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
             one: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M12 9v6"/></svg>',
             shuffle: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
-            note: '<svg viewBox="0 0 24 24"><path d="M9.5 17.5V6.5l9-1.8v10.8"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="15.5" r="2.5"/></svg>'
+            note: '<svg viewBox="0 0 24 24"><path d="M9.8 16.8V7.2c0-.7.5-1.2 1.2-1.4l6.8-1.4c.7-.1 1.2.4 1.2 1.1v8.7"/><path d="M9.8 10.3l9.2-1.8"/><path d="M9.6 16.8c0 1.4-1.2 2.4-2.6 2.4s-2.4-.9-2.4-2.1c0-1.3 1.1-2.2 2.5-2.2.8 0 1.5.2 2 .6"/><path d="M18.8 14.9c0 1.3-1.1 2.3-2.5 2.3s-2.3-.9-2.3-2c0-1.2 1.1-2.1 2.4-2.1.7 0 1.4.2 1.8.5"/></svg>'
         };
 
         const STORAGE_KEY = 'st_folio_reader_v1';
@@ -949,6 +965,8 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 const bg1 = d.getElementById('bg1');
                 if (imageUrl && bg1) {
                     d.body.classList.add('sf-tt-native-bg');
+                    bg1.style.setProperty('opacity', '1', 'important');
+                    bg1.style.setProperty('visibility', 'visible', 'important');
                     bg1.style.setProperty('background-color', topCol, 'important');
                     bg1.style.setProperty('background-image', `url("${imageUrl}")`, 'important');
                     bg1.style.setProperty('background-size', 'cover', 'important');
@@ -959,6 +977,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
                     ['bg1', 'bg_custom'].forEach(id => {
                         const el = d.getElementById(id);
                         if (el) {
+                            el.style.setProperty('opacity', '0', 'important');
                             el.style.setProperty('background', topCol, 'important');
                             el.style.setProperty('background-color', topCol, 'important');
                             el.style.setProperty('background-image', 'none', 'important');
@@ -981,7 +1000,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
                     if (vp && origViewport !== null) { vp.setAttribute('content', origViewport); origViewport = null; }
                     d.querySelectorAll('meta[name="theme-color"][data-sf-added="1"]').forEach(m => m.remove());
                     if (origThemeMetas !== null) { origThemeMetas.forEach(it => { if (!it.el.isConnected) return; if (it.content === null) it.el.removeAttribute('content'); else it.el.setAttribute('content', it.content); if (it.media === null) it.el.removeAttribute('media'); else it.el.setAttribute('media', it.media); }); origThemeMetas = null; }
-                    ['background', 'background-color', 'background-image'].forEach(p => { d.documentElement.style.removeProperty(p); d.body.style.removeProperty(p); ['bg1', 'bg_custom'].forEach(id => d.getElementById(id)?.style.removeProperty(p)); });
+                    ['background', 'background-color', 'background-image', 'opacity', 'visibility'].forEach(p => { d.documentElement.style.removeProperty(p); d.body.style.removeProperty(p); ['bg1', 'bg_custom'].forEach(id => d.getElementById(id)?.style.removeProperty(p)); });
                     this.triggerTtWindowBackdrop(null, null);
                 }
             },
