@@ -1,8 +1,8 @@
 /**
  * Folio Reader - SillyTavern / TauriTavern Third-Party Extension (Modular)
- * Version: 1.0.0
+ * Version: 1.0.1
  */
-const FOLIO_VERSION = "1.0.0";
+const FOLIO_VERSION = "1.0.1";
 
 const MODULE_FILES = [
   "./modules/01-core.js",
@@ -29,13 +29,36 @@ const MODULE_FILES = [
 
 // 2. 在扩展面板注入「Folio Reader」与「一键更新插件」按钮
 (function initFolioExtensionPanel() {
-  function detectExtensionName() {
+  function detectFolderSlug() {
     try {
       const u = new URL(import.meta.url);
-      const m = u.pathname.match(/\/scripts\/extensions\/(third-party\/[^/]+)/);
+      const m = u.pathname.match(/\/scripts\/extensions\/(?:third-party\/)?([^/]+)\//);
       if (m && m[1]) return decodeURIComponent(m[1]);
     } catch (e) {}
-    return "third-party/folio-reader";
+    return "folio-reader";
+  }
+
+  async function resolveExtensionTarget(headers) {
+    const slug = detectFolderSlug();
+    try {
+      const res = await fetch("/api/extensions/discover", { method: "GET", headers });
+      if (res.ok) {
+        const list = await res.json();
+        if (Array.isArray(list)) {
+          const hit = list.find(item => {
+            const n = String(item && item.name || "");
+            return n === slug || n === `third-party/${slug}` || n.endsWith(`/${slug}`);
+          });
+          if (hit) {
+            return {
+              extensionName: hit.name,
+              global: hit.type === "global",
+            };
+          }
+        }
+      }
+    } catch (e) {}
+    return { extensionName: `third-party/${slug}`, global: true };
   }
 
   async function runOneClickUpdate(btn, statusEl) {
@@ -43,34 +66,25 @@ const MODULE_FILES = [
     btn.disabled = true;
     const origText = btn.textContent;
     btn.textContent = "正在更新...";
-    if (statusEl) statusEl.textContent = "正在从 GitHub 拉取最新版本...";
+    if (statusEl) statusEl.textContent = "正在查询扩展位置并从 GitHub 拉取...";
 
-    const extName = detectExtensionName();
     const ctx = window.SillyTavern && window.SillyTavern.getContext ? window.SillyTavern.getContext() : null;
     const headers = (ctx && typeof ctx.getRequestHeaders === "function")
       ? ctx.getRequestHeaders()
       : { "Content-Type": "application/json" };
 
-    async function tryUpdate(isGlobal) {
+    try {
+      const target = await resolveExtensionTarget(headers);
       const res = await fetch("/api/extensions/update", {
         method: "POST",
         headers,
-        body: JSON.stringify({ extensionName: extName, global: isGlobal }),
+        body: JSON.stringify(target),
       });
       if (!res.ok) {
         const txt = await res.text().catch(() => "");
         throw new Error(txt || ("HTTP " + res.status));
       }
-      return await res.json().catch(() => ({}));
-    }
-
-    try {
-      let data;
-      try {
-        data = await tryUpdate(false);
-      } catch (err) {
-        data = await tryUpdate(true);
-      }
+      const data = await res.json().catch(() => ({}));
       if (data && data.isUpToDate) {
         if (statusEl) statusEl.textContent = "已是最新版本（v" + FOLIO_VERSION + "），无需更新。";
         btn.disabled = false;
@@ -80,7 +94,7 @@ const MODULE_FILES = [
         setTimeout(() => location.reload(), 900);
       }
     } catch (e) {
-      if (statusEl) statusEl.textContent = "更新失败：" + (e && e.message ? e.message : "请检查网络或扩展目录");
+      if (statusEl) statusEl.textContent = "更新失败：" + (e && e.message ? e.message : "请检查网络或在「管理扩展」中手动点更新");
       btn.disabled = false;
       btn.textContent = origText;
     }
@@ -105,7 +119,7 @@ const MODULE_FILES = [
             <span style="font-size:13px;opacity:.75;">当前版本：v${FOLIO_VERSION}</span>
             <button id="folio-ext-update-btn" type="button" class="menu_button" style="width:auto;padding:6px 14px;margin:0;white-space:nowrap;">一键更新插件</button>
           </div>
-          <div id="folio-ext-update-status" style="font-size:12px;opacity:.65;line-height:1.5;">覆盖上传单个模块到 GitHub 的 modules/ 目录后，点此按钮即可拉取并刷新。</div>
+          <div id="folio-ext-update-status" style="font-size:12px;opacity:.65;line-height:1.5;">覆盖上传单个模块到 GitHub 后，点此按钮即可自动拉取并刷新。</div>
         </div>
       </div>
     `;
