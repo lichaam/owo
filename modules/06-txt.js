@@ -574,16 +574,26 @@
             blk.style.marginTop = '32px';
             txtTextEl.appendChild(blk);
         }
-        function renderTxtChapterContent(chIdx) {
+        let txtScrollSaveTimer = null;
+        function saveCurrentTxtScroll() {
+            if (!activeTxtBook || settings.flipMode !== 'scroll') return;
+            const curIdx = activeTxtBook.curChapter || 0;
+            const blk = txtTextEl.querySelector(`.wr-txt-ch-block[data-ch="${curIdx}"]`);
+            const rel = blk ? Math.max(0, Math.round(txtVp.scrollTop - blk.offsetTop)) : Math.max(0, Math.round(txtVp.scrollTop));
+            activeTxtBook.curScrollTop = rel;
+            saveTxtProgress();
+        }
+        function renderTxtChapterContent(chIdx, preserveScroll = false) {
             if (!activeTxtBook) return;
             const total = activeTxtBook.chapters.length;
             const idx = Math.max(0, Math.min(total - 1, Number(chIdx) || 0));
             activeTxtBook.curChapter = idx;
             activeTxtBook.lastReadAt = Date.now();
+            if (!preserveScroll) activeTxtBook.curScrollTop = 0;
             txtLoadedEnd = idx;
             if (settings.flipMode === 'scroll') {
                 txtTextEl.replaceChildren(buildTxtChapterBlock(idx));
-                txtVp.scrollTop = 0;
+                if (!preserveScroll) txtVp.scrollTop = 0;
                 if (txtTextEl.scrollHeight < txtVp.clientHeight + 200) appendNextTxtChapter();
             } else {
                 const ch = activeTxtBook.chapters[idx], frag = d.createDocumentFragment();
@@ -645,6 +655,8 @@
             const totalCh = Math.max(1, activeTxtBook.chapters.length);
             const pct = Math.min(100, Math.max(1, Math.round(((curIdx + 1) / totalCh) * 100)));
             txtProgEl.textContent = settings.showPercent ? `${pct}%` : '';
+            clearTimeout(txtScrollSaveTimer);
+            txtScrollSaveTimer = setTimeout(saveCurrentTxtScroll, 220);
         }, { passive: true });
 
         function cancelTxtTurn() {
@@ -721,12 +733,25 @@
             if (txtDlg.open) txtDlg.close();
             S.shelf?.close?.();
             activeTxtBook = book; txtPage = Math.max(0, Number(book.curPage) || 0);
+            const savedScroll = Math.max(0, Number(book.curScrollTop) || 0);
             txtReader.classList.add('open');
-            renderTxtChapterContent(book.curChapter || 0);
-            w.requestAnimationFrame(layoutTxt);
+            renderTxtChapterContent(book.curChapter || 0, true);
+            w.requestAnimationFrame(() => {
+                if (settings.flipMode === 'scroll' && savedScroll > 0) {
+                    const blk = txtTextEl.querySelector(`.wr-txt-ch-block[data-ch="${book.curChapter || 0}"]`);
+                    const targetY = (blk ? blk.offsetTop : 0) + savedScroll;
+                    while (txtVp.scrollHeight < targetY + txtVp.clientHeight && txtLoadedEnd < book.chapters.length - 1) {
+                        appendNextTxtChapter();
+                    }
+                    txtVp.scrollTop = targetY;
+                }
+                layoutTxt();
+            });
             S.emit('txt:change');
         }
         function closeTxtReader(goLatestChat = false) {
+            clearTimeout(txtScrollSaveTimer);
+            saveCurrentTxtScroll();
             cancelTxtTurn(); txtReader.classList.remove('open'); activeTxtBook = null; genNotice.classList.remove('show');
             S.emit('txt:change');
             if (goLatestChat) { const list = S.reader?.messages?.() || []; if (list.length) S.reader.selectMessage(list[list.length - 1], false); }

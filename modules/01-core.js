@@ -74,6 +74,7 @@ body.sf-reading.sf-tt-native-bg #bg1 { opacity: 1 !important; visibility: visibl
 #shadow_popup, #dialogue_popup, .popup, dialog.popup, #extensionsMenu, #options .options-content {
     background: var(--sf-ui-bg) !important; color: var(--sf-ui-fg) !important; border: 1px solid var(--sf-ui-line) !important;
     border-radius: 16px !important; box-shadow: 0 12px 36px rgba(0,0,0,0.16) !important; text-shadow: none !important;
+    z-index: 2147483600 !important;
 }
 
 /* 全屏微信读书主画布 */
@@ -192,16 +193,19 @@ body.sf-reading :is(#chat, .sf-chat-clone) .mes_text :is(em, i:not([class*="fa-"
 }
 .sf-mark-pin {
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    width: auto !important; min-width: 16px !important; height: 15px !important;
-    padding: 0 4px !important; margin: 0 2px 0 4px !important;
+    width: auto !important; min-width: 18px !important; height: 18px !important;
+    padding: 0 5px !important; margin: 0 2px 0 4px !important;
     text-indent: 0 !important; letter-spacing: 0 !important;
-    border: 1px solid color-mix(in srgb, var(--sf-ink, #333336) 16%, transparent) !important;
-    border-radius: 4px !important; background: transparent !important;
-    font-size: 9.5px !important; line-height: 1 !important;
-    color: color-mix(in srgb, var(--sf-ink, #333336) 46%, transparent) !important;
-    vertical-align: 2px !important; cursor: pointer !important;
+    border: 1px solid color-mix(in srgb, var(--sf-ink, #333336) 15%, transparent) !important;
+    border-radius: 5px 5px 5px 1px !important;
+    background: color-mix(in srgb, var(--sf-ink, #333336) 2.5%, transparent) !important;
+    font-size: 10.5px !important; line-height: 1 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: color-mix(in srgb, var(--sf-ink, #333336) 44%, transparent) !important;
+    vertical-align: 1px !important; cursor: pointer !important;
     user-select: none !important; -webkit-user-select: none !important;
-    font-family: ${SYS_FONT} !important; font-style: normal !important; font-weight: 500 !important;
+    font-family: ${SYS_FONT} !important; font-style: normal !important; font-weight: 400 !important;
+    box-sizing: border-box !important;
 }
 /* 内置极简楼层编辑弹窗 */
 #sf-edit-pop {
