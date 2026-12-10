@@ -51,7 +51,7 @@ dialog.sf-sheet button, dialog.sf-sheet input, #wr-hud button, #wr-hud input { o
 
 /* 酒馆原生抽屉与弹窗换肤 */
 #bg1, #bg_custom, #bg2 { opacity: 0 !important; }
-body.sf-reading.sf-tt-native-bg #bg1 { opacity: 1 !important; visibility: visible !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
+body.sf-reading.sf-tt-native-bg #bg1 { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 .drawer-content, #user-settings-block, #WorldInfo, #rm_api_block, #AdvancedFormatting, #left-nav-panel, #right-nav-panel, #rm_extensions_block, #Backgrounds {
     background: var(--sf-ui-surface) !important; color: var(--sf-ui-fg) !important; border: 1px solid var(--sf-ui-line) !important;
     box-shadow: 0 10px 32px rgba(0,0,0,0.12) !important; text-shadow: none !important; border-radius: 14px !important;
@@ -1198,15 +1198,10 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                 const bg1 = d.getElementById('bg1');
                 if (imageUrl && bg1) {
                     d.body.classList.add('sf-tt-native-bg');
-                    bg1.style.setProperty('opacity', '1', 'important');
-                    bg1.style.setProperty('visibility', 'visible', 'important');
-                    bg1.style.setProperty('background-color', topCol, 'important');
+                    bg1.style.setProperty('opacity', '0', 'important');
+                    bg1.style.setProperty('visibility', 'hidden', 'important');
                     bg1.style.setProperty('background-image', `url("${imageUrl}")`, 'important');
-                    bg1.style.setProperty('background-size', 'cover', 'important');
-                    bg1.style.setProperty('background-position', 'center', 'important');
-                    const bgTf = `translate3d(${Number(settings.bgX || 0)}px, ${Number(settings.bgY || 0)}px, 0) scale(${(Number(settings.bgScale || 100) / 100).toFixed(3)})`;
-                    bg1.style.setProperty('transform', bgTf, 'important');
-                    bg1.style.setProperty('transform-origin', 'center center', 'important');
+                    bg1.style.removeProperty('transform');
                     this.triggerTtWindowBackdrop(topCol, imageUrl);
                 } else {
                     d.body.classList.remove('sf-tt-native-bg');
@@ -1288,10 +1283,9 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                 }
                 const bg1El = d.getElementById('bg1');
                 if (hasBgImg) {
-                    const bgScaleNum = Number(settings.bgScale || 100) / 100;
-                    const bgXNum = Number(settings.bgX || 0);
-                    const bgYNum = Number(settings.bgY || 0);
-                    const bgTf = `translate3d(${bgXNum}px, ${bgYNum}px, 0) scale(${bgScaleNum.toFixed(3)})`;
+                    const bgScaleNum = Number(settings.bgScale ?? 100) / 100;
+                    const bgXNum = Number(settings.bgX ?? 0);
+                    const bgYNum = Number(settings.bgY ?? -14);
                     s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
                     s.setProperty('--sf-bg-scale', bgScaleNum.toFixed(3));
                     s.setProperty('--sf-bg-x', `${bgXNum}px`);
@@ -1299,17 +1293,20 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                     if (bgLayer) {
                         bgLayer.style.display = 'block';
                         bgLayer.style.backgroundImage = `url("${selBg.url}")`;
-                        bgLayer.style.transform = bgTf;
+                        bgLayer.style.setProperty('background-position', `calc(50% + ${bgXNum}px) calc(50% + ${bgYNum}px)`, 'important');
+                        bgLayer.style.setProperty('transform', Math.abs(bgScaleNum - 1) > 0.001 ? `scale(${bgScaleNum.toFixed(3)})` : 'none', 'important');
                     }
                     if (bg1El) {
-                        bg1El.style.setProperty('transform', bgTf, 'important');
-                        bg1El.style.setProperty('transform-origin', 'center center', 'important');
+                        bg1El.style.setProperty('opacity', '0', 'important');
+                        bg1El.style.setProperty('visibility', 'hidden', 'important');
+                        bg1El.style.removeProperty('transform');
                     }
                 } else {
                     s.removeProperty('--sf-bg-img');
                     if (bgLayer) {
                         bgLayer.style.display = 'none';
                         bgLayer.style.backgroundImage = 'none';
+                        bgLayer.style.removeProperty('background-position');
                         bgLayer.style.transform = 'none';
                     }
                     if (bg1El) {

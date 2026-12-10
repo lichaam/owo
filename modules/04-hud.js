@@ -308,7 +308,7 @@
                     navigator.clipboard?.writeText?.(txt).then(() => showToast('已复制：' + txt)).catch(() => showToast(txt));
                 });
                 panel.querySelector('#wr-bg-pos-reset')?.addEventListener('click', () => {
-                    settings.bgScale = 100; settings.bgX = 0; settings.bgY = 0;
+                    settings.bgScale = 100; settings.bgX = 0; settings.bgY = -14;
                     saveSettings(); S.applyAppearance(); renderSubpanel();
                 });
             } else if (hudTab === 'ver') {

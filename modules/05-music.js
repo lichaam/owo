@@ -912,6 +912,17 @@
         }
 
         let mediaSessionHandlersReady = false;
+        let isSwitchingTrack = false;
+        let switchGuardTimer = 0;
+        function beginTrackSwitch() {
+            isSwitchingTrack = true;
+            clearTimeout(switchGuardTimer);
+            switchGuardTimer = w.setTimeout(() => { isSwitchingTrack = false; }, 5000);
+        }
+        function endTrackSwitch() {
+            isSwitchingTrack = false;
+            clearTimeout(switchGuardTimer);
+        }
         function normalizeArtworkUrl(raw) {
             const u = String(raw || '').trim();
             if (!u) return '';
@@ -941,28 +952,32 @@
                 if (!audio.src) playTrackAt(playlistsState.idx, true);
                 else audio.play().catch(() => {});
             });
-            bind('pause', () => { audio.pause(); });
-            bind('previoustrack', () => { playNextTrack(-1); });
-            bind('nexttrack', () => { playNextTrack(1); });
+            bind('pause', () => {
+                endTrackSwitch();
+                audio.pause();
+            });
+            bind('previoustrack', () => {
+                beginTrackSwitch();
+                playNextTrack(-1);
+            });
+            bind('nexttrack', () => {
+                beginTrackSwitch();
+                playNextTrack(1);
+            });
             bind('seekto', details => {
-                if (!details || typeof details.seekTime !== 'number') return;
-                if (details.fastSeek && typeof audio.fastSeek === 'function') audio.fastSeek(details.seekTime);
-                else audio.currentTime = details.seekTime;
-                syncMediaSessionPosition();
-            });
-            bind('seekbackward', details => {
-                const step = (details && details.seekOffset) || 10;
-                audio.currentTime = Math.max(0, (audio.currentTime || 0) - step);
-                syncMediaSessionPosition();
-            });
-            bind('seekforward', details => {
-                const step = (details && details.seekOffset) || 10;
-                const dur = Number.isFinite(audio.duration) ? audio.duration : (audio.currentTime || 0) + step;
-                audio.currentTime = Math.min(dur, (audio.currentTime || 0) + step);
-                syncMediaSessionPosition();
+                if (!details || typeof details.seekTime !== 'number' || !Number.isFinite(details.seekTime)) return;
+                const dur = Number(audio.duration);
+                if (!Number.isFinite(dur) || dur <= 0) return;
+                const wasPlaying = !audio.paused;
+                const target = Math.max(0, Math.min(details.seekTime, Math.max(0, dur - 0.5)));
+                try {
+                    audio.currentTime = target;
+                    syncMediaSessionPosition();
+                    if (wasPlaying && audio.paused) audio.play().catch(() => {});
+                } catch {}
             });
         }
-        function syncMediaSession(trackOverride = null) {
+        function syncMediaSession(trackOverride = null, forcePlaying = false) {
             if (!('mediaSession' in navigator)) return;
             initMediaSessionHandlers();
             const pl = getActivePlaylist();
@@ -982,7 +997,8 @@
                         artwork
                     });
                 }
-                navigator.mediaSession.playbackState = (!audio.paused && !!audio.src) ? 'playing' : 'paused';
+                const playingNow = forcePlaying || isSwitchingTrack || (!audio.paused && !!audio.src);
+                navigator.mediaSession.playbackState = playingNow ? 'playing' : 'paused';
             } catch {}
             syncMediaSessionPosition();
         }
@@ -1001,7 +1017,8 @@
             const track = list[playlistsState.idx];
             const myGen = ++playSessionGen;
             pushRecent(track.id); bumpPlayCount(track); saveMusic(); retryStep = 0; trialSwapCount = 0;
-            syncMediaSession(track);
+            if (autoplay) beginTrackSwitch();
+            syncMediaSession(track, autoplay);
             if (currentAudioBlobUrl) { w.URL.revokeObjectURL(currentAudioBlobUrl); currentAudioBlobUrl = null; }
 
             if (track.localKey) {
@@ -2813,9 +2830,15 @@
             if (sk && !isSeekingMusic && dur > 0) { sk.max = String(dur); sk.value = String(cur); updateRangeFill(sk); }
             renderLyricsAt(cur);
         });
-        audio.addEventListener('play', () => { syncPlayIcons(); syncMediaSession(); S.emit('music:update'); });
-        audio.addEventListener('playing', () => { syncMediaSession(); });
-        audio.addEventListener('pause', () => { syncPlayIcons(); syncMediaSession(); S.emit('music:update'); });
+        audio.addEventListener('canplay', () => {
+            if (isSwitchingTrack && audio.paused) audio.play().catch(() => {});
+        });
+        audio.addEventListener('play', () => { syncPlayIcons(); syncMediaSession(null, true); S.emit('music:update'); });
+        audio.addEventListener('playing', () => { endTrackSwitch(); syncMediaSession(null, true); });
+        audio.addEventListener('pause', () => {
+            if (isSwitchingTrack) return;
+            syncPlayIcons(); syncMediaSession(null, false); S.emit('music:update');
+        });
         audio.addEventListener('durationchange', () => { syncMediaSessionPosition(); });
         audio.addEventListener('ratechange', () => { syncMediaSessionPosition(); });
         audio.addEventListener('seeked', () => { syncMediaSessionPosition(); });
