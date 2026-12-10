@@ -311,6 +311,10 @@
                 width: 100% !important;
                 height: 100% !important;
                 border-radius: 50% !important;
+                border: none !important;
+                box-shadow: none !important;
+                outline: none !important;
+                background: transparent !important;
                 object-fit: cover !important;
             }
             #top-settings-holder .sf-ins-ava.is-loaded {

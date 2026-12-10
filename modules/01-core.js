@@ -369,8 +369,54 @@ body.sf-reading.sf-scroll-mode #chat > #sf-footer { position: fixed !important; 
 /* Ins 风左侧边栏 & 底栏输入框 */
 body.sf-reading:not(.sf-show-native-topbar) #top-bar { position: fixed !important; top: 0 !important; left: 0 !important; width: 0 !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; pointer-events: none !important; z-index: 9660 !important; }
 body.sf-reading.sf-show-native-topbar #top-bar { z-index: 9660 !important; }
-body.sf-reading:not(.sf-side-open) #top-settings-holder { position: fixed !important; top: 0 !important; left: 0 !important; width: 0 !important; height: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; }
-body.sf-reading:not(.sf-side-open) #top-settings-holder > .drawer > .drawer-toggle { display: none !important; }
+body.sf-reading:not(.sf-side-open):not(.sf-show-native-topbar) #top-settings-holder { position: fixed !important; top: 0 !important; left: 0 !important; width: 0 !important; height: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; }
+body.sf-reading:not(.sf-side-open):not(.sf-show-native-topbar) #top-settings-holder > .drawer > .drawer-toggle { display: none !important; }
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-bar {
+    position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+    width: 100vw !important; height: auto !important;
+    padding-top: var(--sf-sat, 0px) !important;
+    background: color-mix(in srgb, var(--sf-ui-bg, #ffffff) 90%, transparent) !important;
+    backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid var(--sf-ui-line, rgba(0,0,0,0.06)) !important;
+    pointer-events: auto !important; z-index: 9660 !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder {
+    position: relative !important; width: 100% !important; height: auto !important;
+    opacity: 1 !important; pointer-events: auto !important; overflow: visible !important;
+    display: flex !important; align-items: center !important; justify-content: space-around !important;
+    padding: 4px 8px !important; background: transparent !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-side-shell > *:not(.sf-side-ext-box),
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-side-ext-box > *:not(.sf-ext-grid),
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-deco,
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-widget,
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-folder,
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-tile-img,
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-short-lb {
+    display: none !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-side-shell,
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-side-ext-box {
+    display: flex !important; width: 100% !important; padding: 0 !important; margin: 0 !important; gap: 0 !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-grid {
+    display: flex !important; align-items: center !important; justify-content: space-around !important;
+    width: 100% !important; gap: 4px !important; padding: 0 !important; margin: 0 !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-grid > .drawer {
+    width: auto !important; flex: 0 0 auto !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .sf-ext-tile-box {
+    width: 34px !important; height: 34px !important; aspect-ratio: auto !important;
+    border: none !important; background: transparent !important; box-shadow: none !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #top-settings-holder .drawer-icon {
+    display: inline-flex !important; color: var(--sf-ui-fg, #333) !important; font-size: 16px !important; opacity: 0.72 !important;
+}
+body.sf-reading.sf-show-native-topbar:not(.sf-side-open) #chat {
+    padding-top: calc(48px + var(--sf-sat, 0px)) !important;
+}
 body.sf-reading.sf-side-open #top-settings-holder {
     position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important; width: 84vw !important; max-width: 350px !important; height: 100dvh !important; margin: 0 !important;
     padding: calc(24px + var(--sf-sat, 0px)) 20px calc(24px + var(--sf-sab, 0px)) !important;
@@ -393,7 +439,7 @@ body.sf-reading.sf-side-open #top-settings-holder .drawer-icon::after { content:
 
 .sf-side-shell { display: flex; flex-direction: column; gap: 16px; margin-bottom: 6px; }
 .sf-ins-profile { display: flex; align-items: center; gap: 13px; }
-.sf-ins-ava { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f4f4f5; border: 1px solid #ececec; }
+.sf-ins-ava { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: transparent; border: none !important; }
 .sf-ins-name { font-size: 18px; font-weight: 800; color: #111; }
 .sf-ins-handle { font-size: 12px; color: #8e8e93; margin-top: 2px; }
 .sf-ava-strip { display: flex; align-items: center; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
@@ -831,14 +877,28 @@ body.sf-reading #chat .welcomePanel .recentChat .menu_button {
     min-width: auto !important;
 }
 
-/* 背景图全屏无缝对齐（彻底消除酒馆顶部横条 & 小说阅读器背景错位） */
-body.sf-reading.sf-bg-on #chat,
-body.sf-reading.sf-bg-on #wr-txt-reader {
-    background-attachment: fixed !important;
+/* 唯一全屏固定背景图层（iOS Safari 100% 零错位、绝不切开背景图） */
+body.sf-reading.sf-bg-on::before {
+    content: "" !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    background-color: var(--sf-curl-bg, var(--sf-paper, #ffffff)) !important;
+    background-image: var(--sf-bg-img, none) !important;
     background-position: center center !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
 }
+body.sf-reading.sf-bg-on #sheld,
+body.sf-reading.sf-bg-on #chat,
+body.sf-reading.sf-bg-on #wr-txt-reader {
+    background: transparent !important;
+    background-image: none !important;
+}
+body.sf-reading.sf-bg-on #sheld { z-index: 1 !important; }
 body.sf-reading.sf-scroll-mode.sf-bg-on #chat > #sf-header {
     background: transparent !important;
     box-shadow: none !important;
