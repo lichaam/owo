@@ -280,19 +280,21 @@ body.sf-reading.sf-scroll-mode #chat > .mes[mesid] {
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid][data-sf-ch]::before {
     content: attr(data-sf-ch) !important;
     display: block !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.08em !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.35 !important;
     color: var(--sf-ink, #1a1b1e) !important;
-    opacity: 0.42 !important;
-    margin: 4px 0 12px !important;
-    padding-top: 16px !important;
-    border-top: 1px solid color-mix(in srgb, var(--sf-ink, #1a1b1e) 8%, transparent) !important;
+    opacity: 0.92 !important;
+    margin: 20px 0 22px !important;
+    padding: 8px 2px 0 !important;
+    border-top: none !important;
+    text-indent: 0 !important;
     font-family: ${SYS_FONT} !important;
 }
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid][data-sf-ch]:first-of-type::before {
-    border-top: none !important;
-    padding-top: 2px !important;
+    margin-top: 8px !important;
+    padding-top: 4px !important;
 }
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid]::after,
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid] .mes_block::before,

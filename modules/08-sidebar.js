@@ -62,6 +62,7 @@
             sections: { trio: true, charCard: true, quoteCard: true, extBanner: true, musicBar: true },
             sectionOrder: { home: ['trio', 'charCard', 'quoteCard'], ext: ['extBanner', 'grid'] },
             order: [],
+            homeKeys: [],
             sizes: {},
             hidden: [],
             folders: [],
@@ -82,6 +83,7 @@
                         ext: Array.isArray(raw.sectionOrder?.ext) && raw.sectionOrder.ext.length ? raw.sectionOrder.ext : def.sectionOrder.ext
                     },
                     order: Array.isArray(raw.order) ? raw.order.filter(Boolean) : [],
+                    homeKeys: Array.isArray(raw.homeKeys) ? raw.homeKeys.filter(Boolean) : [],
                     sizes: raw.sizes && typeof raw.sizes === 'object' ? raw.sizes : {},
                     hidden: Array.isArray(raw.hidden) ? raw.hidden.filter(Boolean) : [],
                     folders: Array.isArray(raw.folders) ? raw.folders.filter(x => x && x.id) : [],
@@ -179,6 +181,9 @@
                 gap: 0 !important;
                 overflow-y: auto !important;
                 overflow-x: hidden !important;
+                -webkit-overflow-scrolling: touch !important;
+                touch-action: pan-y !important;
+                overscroll-behavior: contain !important;
                 scrollbar-width: none !important;
                 box-sizing: border-box !important;
                 z-index: 9680 !important;
@@ -466,7 +471,8 @@
             }
             #top-settings-holder.sf-ava-always-open .sf-ava-strip {
                 display: flex !important;
-                margin-top: 10px !important;
+                margin-top: -6px !important;
+                padding-top: 0 !important;
             }
             #top-settings-holder .sf-ava-strip::-webkit-scrollbar {
                 display: none !important;
@@ -645,6 +651,13 @@
                 display: flex !important;
                 flex-direction: column !important;
                 gap: 13px !important;
+                padding-bottom: 96px !important;
+            }
+            #top-settings-holder .sf-home-grid.is-empty {
+                display: none !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-home .sf-home-grid:not(.is-empty) {
+                display: grid !important;
             }
 
             /* 三个正方形图片框 */
@@ -984,8 +997,72 @@
                 padding: 0 2px !important;
                 box-sizing: border-box !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder:not(.sf-tab-ext) .sf-ext-grid {
+            body.sf-reading.sf-side-open #top-settings-holder:not(.sf-tab-ext) .sf-ext-grid:not(.sf-home-grid) {
                 display: none !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid:not(.sf-home-grid) {
+                padding-bottom: 96px !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-key].sf-drag-merge .sf-ext-tile-box {
+                transform: scale(1.08) !important;
+                outline: 2.5px solid #111111 !important;
+                outline-offset: 3px !important;
+                background: rgba(0, 0, 0, 0.08) !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid.is-editing .sf-ext-tile-box {
+                animation: sf-jiggle 0.28s ease-in-out infinite alternate !important;
+            }
+            @keyframes sf-jiggle {
+                from { transform: rotate(-1.2deg); }
+                to { transform: rotate(1.2deg); }
+            }
+            #sf-drag-ghost {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                pointer-events: none !important;
+                z-index: 2147483640 !important;
+                will-change: transform !important;
+                opacity: 0.92 !important;
+            }
+            .sf-ip-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                padding: 12px !important;
+                background: #ffffff !important;
+                border-radius: 16px !important;
+            }
+            .sf-ip-grid .sf-ip-btn {
+                border: 1px solid rgba(0,0,0,0.07) !important;
+                border-radius: 11px !important;
+                background: #f6f6f8 !important;
+                padding: 11px 8px !important;
+                font-size: 13px !important;
+                font-weight: 500 !important;
+                color: #18181b !important;
+                text-align: center !important;
+                border-bottom: 1px solid rgba(0,0,0,0.07) !important;
+            }
+            .sf-ip-grid .sf-ip-btn:active { opacity: 0.65 !important; }
+            .sf-edit-done-pill {
+                display: none !important;
+                align-items: center !important;
+                gap: 6px !important;
+                margin-left: auto !important;
+            }
+            #top-settings-holder.sf-is-editing .sf-edit-done-pill {
+                display: inline-flex !important;
+            }
+            .sf-edit-pill-btn {
+                border: 1px solid rgba(0,0,0,0.12) !important;
+                background: #111111 !important;
+                color: #ffffff !important;
+                font-size: 11px !important;
+                font-weight: 600 !important;
+                padding: 3px 10px !important;
+                border-radius: 999px !important;
+                cursor: pointer !important;
             }
             /* 动态 4 列苹果桌面（支持自由拖动、1x1/2x2、文件夹、自定义小组件） */
             body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid {
@@ -1013,10 +1090,10 @@
                 display: none !important;
             }
 
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-folder,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-widget {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .drawer,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-deco,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-folder,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-widget {
                 width: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -1027,23 +1104,23 @@
                 overflow: visible !important;
                 touch-action: manipulation !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing > [data-desk-key] {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid.is-editing > [data-desk-key] {
                 touch-action: none !important;
                 user-select: none !important;
                 -webkit-user-select: none !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > [data-desk-key].sf-drag-src {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-key].sf-drag-src {
                 opacity: 0.25 !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > [data-desk-key].sf-drag-over .sf-ext-tile-box {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > [data-desk-key].sf-drag-over .sf-ext-tile-box {
                 transform: scale(0.92) !important;
                 outline: 2px solid #111111 !important;
                 outline-offset: 2px !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-folder > .sf-ext-tile-btn,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-widget > .sf-ext-tile-btn {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .drawer > .drawer-toggle,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-folder > .sf-ext-tile-btn,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-widget > .sf-ext-tile-btn {
                 display: flex !important;
                 flex-direction: column !important;
                 align-items: center !important;
@@ -1056,18 +1133,18 @@
                 cursor: pointer !important;
                 box-sizing: border-box !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle:active,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn:active,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-folder > .sf-ext-tile-btn:active,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .sf-ext-widget > .sf-ext-tile-btn:active {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .drawer > .drawer-toggle:active,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-deco > .sf-ext-deco-btn:active,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-folder > .sf-ext-tile-btn:active,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .sf-ext-widget > .sf-ext-tile-btn:active {
                 opacity: 0.72 !important;
                 transform: scale(0.96) !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle > :not(.sf-ext-tile-box):not(.sf-ext-short-lb) {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid > .drawer > .drawer-toggle > :not(.sf-ext-tile-box):not(.sf-ext-short-lb) {
                 display: none !important;
             }
             /* 方形图标/小组件本体：精确像素对齐（1x1=54px，两行+8px间距正好=136px，与2x2大组件顶底完全齐平） */
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-tile-box {
                 position: relative !important;
                 width: calc(100% - 10px) !important;
                 aspect-ratio: 1 / 1 !important;
@@ -1083,7 +1160,7 @@
                 box-sizing: border-box !important;
                 transition: transform 0.14s ease !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .sf-ext-tile-box {
+            body.sf-reading.sf-side-open #top-settings-holder [data-desk-size="2x2"] .sf-ext-tile-box {
                 width: 100% !important;
                 aspect-ratio: 1 / 1 !important;
                 height: auto !important;
@@ -1384,7 +1461,7 @@
                 color: #ffffff !important;
                 border-color: #111111 !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing .sf-ext-tile-box {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid.is-editing .sf-ext-tile-box {
                 outline: 1.5px dashed rgba(17, 17, 17, 0.28) !important;
                 outline-offset: 2px !important;
             }
@@ -1402,7 +1479,7 @@
                 font-weight: 600 !important;
                 line-height: 1.3 !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing .sf-ext-deco-swap {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid.is-editing .sf-ext-deco-swap {
                 display: inline-block !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-img {
@@ -1414,14 +1491,14 @@
                 display: none !important;
                 pointer-events: none !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box.has-img .sf-ext-tile-img {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-tile-box.has-img .sf-ext-tile-img {
                 display: block !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box.has-img .drawer-icon,
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box.has-img .sf-ext-deco-hint {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-tile-box.has-img .drawer-icon,
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-tile-box.has-img .sf-ext-deco-hint {
                 display: none !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .drawer-icon {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid .drawer-icon {
                 flex: 0 0 auto !important;
                 font-size: 0 !important;
                 line-height: 1 !important;
@@ -1433,24 +1510,24 @@
                 width: auto !important;
                 height: auto !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .drawer-icon::before {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid .drawer-icon::before {
                 font-size: 19px !important;
                 color: #71717a !important;
                 line-height: 1 !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .drawer-icon::before {
+            body.sf-reading.sf-side-open #top-settings-holder [data-desk-size="2x2"] .drawer-icon::before {
                 font-size: 30px !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .drawer-icon::after {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid .drawer-icon::after {
                 content: none !important;
                 display: none !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .drawer-icon svg {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid .drawer-icon svg {
                 width: 20px !important;
                 height: 20px !important;
                 color: #71717a !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .drawer-icon svg {
+            body.sf-reading.sf-side-open #top-settings-holder [data-desk-size="2x2"] .drawer-icon svg {
                 width: 30px !important;
                 height: 30px !important;
             }
@@ -1463,7 +1540,7 @@
                 padding: 8px !important;
                 pointer-events: none !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .sf-ext-short-lb {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid .sf-ext-short-lb {
                 font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif !important;
                 font-size: 10px !important;
                 font-weight: 500 !important;
@@ -1475,7 +1552,7 @@
                 max-width: 100% !important;
                 text-align: center !important;
             }
-            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .sf-ext-short-lb:empty {
+            body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid .sf-ext-short-lb:empty {
                 display: none !important;
             }
 
@@ -1839,18 +1916,16 @@
         imgPickMask.id = 'sf-img-pick-mask';
         imgPickMask.innerHTML = `
             <div id="sf-img-pick-box">
-                <div class="sf-ip-grp">
-                    <button type="button" class="sf-ip-btn" data-ip="file">上传本地图片</button>
-                    <button type="button" class="sf-ip-btn" data-ip="url">输入图片 URL</button>
-                    <button type="button" class="sf-ip-btn" data-ip="rename" style="display:none;">修改名称（留空纯图）</button>
-                    <button type="button" class="sf-ip-btn" data-ip="widtext" style="display:none;">修改组件文字</button>
-                    <button type="button" class="sf-ip-btn" data-ip="size" style="display:none;">切换大小（1×1 / 2×2）</button>
-                    <button type="button" class="sf-ip-btn" data-ip="folder" style="display:none;">移入文件夹</button>
-                    <button type="button" class="sf-ip-btn" data-ip="moveprev" style="display:none;">← 前移一位</button>
-                    <button type="button" class="sf-ip-btn" data-ip="movenext" style="display:none;">后移一位 →</button>
-                    <button type="button" class="sf-ip-btn" data-ip="gray">黑白滤镜：关</button>
-                    <button type="button" class="sf-ip-btn" data-ip="hide" style="display:none;color:#dc2626 !important;">隐藏 / 删除</button>
+                <div class="sf-ip-grid">
+                    <button type="button" class="sf-ip-btn" data-ip="file">本地换图</button>
+                    <button type="button" class="sf-ip-btn" data-ip="url">链接换图</button>
+                    <button type="button" class="sf-ip-btn" data-ip="rename" style="display:none;">修改名称</button>
+                    <button type="button" class="sf-ip-btn" data-ip="widtext" style="display:none;">修改文字</button>
+                    <button type="button" class="sf-ip-btn" data-ip="size" style="display:none;">1×1 ⇄ 2×2</button>
+                    <button type="button" class="sf-ip-btn" data-ip="movepage" style="display:none;">移到 HOME</button>
+                    <button type="button" class="sf-ip-btn" data-ip="gray">黑白：关</button>
                     <button type="button" class="sf-ip-btn" data-ip="reset">恢复默认</button>
+                    <button type="button" class="sf-ip-btn" data-ip="hide" style="display:none;color:#dc2626 !important;grid-column:1 / -1;">隐藏 / 删除</button>
                 </div>
                 <button type="button" class="sf-ip-cancel" data-ip="cancel">取消</button>
             </div>
@@ -1863,7 +1938,7 @@
             const fallback = target.kind === 'ext';
             const on = isGrayOn(gKey, fallback);
             const btn = imgPickMask.querySelector('[data-ip="gray"]');
-            if (btn) btn.textContent = `黑白滤镜：${on ? '开' : '关'}`;
+            if (btn) btn.textContent = `黑白：${on ? '开' : '关'}`;
             const isDesk = target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extFolder' || target.kind === 'extDeco';
             const show = (sel, cond) => { const el = imgPickMask.querySelector(sel); if (el) el.style.display = cond ? '' : 'none'; };
             show('[data-ip="file"]', target.kind !== 'extFolder');
@@ -1872,15 +1947,18 @@
             show('[data-ip="rename"]', target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extFolder');
             show('[data-ip="widtext"]', target.kind === 'extWidget');
             show('[data-ip="size"]', target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extDeco');
-            show('[data-ip="folder"]', target.kind === 'extTile');
-            show('[data-ip="moveprev"]', isDesk);
-            show('[data-ip="movenext"]', isDesk);
+            show('[data-ip="movepage"]', isDesk && target.deskKey !== 'deco');
             show('[data-ip="hide"]', target.kind === 'extTile' || target.kind === 'extWidget' || target.kind === 'extFolder');
             if (isDesk) {
                 const cfg = readDeskCfg();
                 const curSz = getTileSize(cfg, target.deskKey || 'deco');
                 const sb = imgPickMask.querySelector('[data-ip="size"]');
-                if (sb) sb.textContent = curSz === '2x2' ? '切换为 1×1 小图标' : '切换为 2×2 大组件';
+                if (sb) sb.textContent = curSz === '2x2' ? '改为 1×1' : '改为 2×2';
+                const mp = imgPickMask.querySelector('[data-ip="movepage"]');
+                if (mp && target.deskKey) {
+                    const onHome = (cfg.homeKeys || []).includes(target.deskKey);
+                    mp.textContent = onHome ? '移回 INDEX' : '移到 HOME';
+                }
             }
             imgPickMask.classList.add('open');
         }
@@ -2103,12 +2181,23 @@
                 }
                 return;
             }
-            if (act === 'moveprev' || act === 'movenext') {
+            if (act === 'movepage') {
                 const target = imgPickTarget;
                 imgPickMask.classList.remove('open');
                 imgPickTarget = null;
                 if (target?.deskKey) {
-                    moveDeskItem(target.deskKey, act === 'moveprev' ? -1 : 1);
+                    const cfg = readDeskCfg();
+                    const hk = new Set(cfg.homeKeys || []);
+                    if (hk.has(target.deskKey)) {
+                        hk.delete(target.deskKey);
+                        showToast('已移回 INDEX');
+                    } else {
+                        hk.add(target.deskKey);
+                        showToast('已移到 HOME 第一页');
+                    }
+                    cfg.homeKeys = [...hk];
+                    writeDeskCfg(cfg);
+                    syncSidebarLabels();
                 }
                 return;
             }
@@ -2552,7 +2641,7 @@
         }
 
         function getAllDrawers(holder) {
-            return [...holder.querySelectorAll(':scope > .drawer, .sf-ext-grid > .drawer, .sf-ext-vault > .drawer')];
+            return [...holder.querySelectorAll(':scope > .drawer, .sf-ext-grid > .drawer, .sf-home-grid > .drawer, .sf-ext-vault > .drawer')];
         }
 
         function ensureVault(holder) {
@@ -2628,17 +2717,57 @@
         function swapDeskItems(fromKey, toKey) {
             if (!fromKey || !toKey || fromKey === toKey) return;
             const holder = d.getElementById('top-settings-holder');
-            const extGrid = holder?.querySelector('.sf-ext-grid');
-            if (!extGrid) return;
-            const curKeys = [...extGrid.children].map(el => el.dataset.deskKey).filter(Boolean);
-            const i1 = curKeys.indexOf(fromKey), i2 = curKeys.indexOf(toKey);
+            if (!holder) return;
+            const allKeys = [
+                ...[...(holder.querySelector('.sf-home-grid')?.children || [])],
+                ...[...(holder.querySelector('.sf-ext-grid:not(.sf-home-grid)')?.children || [])]
+            ].map(el => el.dataset.deskKey).filter(Boolean);
+            const i1 = allKeys.indexOf(fromKey), i2 = allKeys.indexOf(toKey);
             if (i1 < 0 || i2 < 0) return;
-            curKeys.splice(i1, 1);
-            curKeys.splice(i2, 0, fromKey);
+            allKeys.splice(i1, 1);
+            allKeys.splice(i2, 0, fromKey);
             const cfg = readDeskCfg();
-            cfg.order = curKeys;
+            cfg.order = allKeys;
             writeDeskCfg(cfg);
             syncSidebarLabels();
+        }
+
+        function mergeDeskItemsIntoFolder(fromKey, toKey) {
+            if (!fromKey?.startsWith('dr:') || fromKey === toKey) return false;
+            const fromId = fromKey.slice(3);
+            const cfg = readDeskCfg();
+            if (toKey.startsWith('fld:')) {
+                const fid = toKey.slice(4);
+                const fld = cfg.folders.find(f => f.id === fid);
+                if (!fld) return false;
+                if (!fld.items.includes(fromId)) fld.items.push(fromId);
+                cfg.homeKeys = (cfg.homeKeys || []).filter(k => k !== fromKey);
+                writeDeskCfg(cfg);
+                syncSidebarLabels();
+                showToast(`已收进「${fld.name || '收纳'}」`);
+                return true;
+            }
+            if (toKey.startsWith('dr:')) {
+                const toId = toKey.slice(3);
+                const fid = 'f_' + Date.now().toString(36);
+                cfg.folders.push({ id: fid, name: '收纳', items: [toId, fromId] });
+                const newKey = 'fld:' + fid;
+                const ord = Array.isArray(cfg.order) ? [...cfg.order] : [];
+                const ti = ord.indexOf(toKey);
+                if (ti >= 0) ord.splice(ti, 1, newKey);
+                else ord.push(newKey);
+                cfg.order = ord.filter(k => k !== fromKey && k !== toKey);
+                if ((cfg.homeKeys || []).includes(toKey)) {
+                    cfg.homeKeys = [...new Set([...cfg.homeKeys.filter(k => k !== fromKey && k !== toKey), newKey])];
+                } else {
+                    cfg.homeKeys = (cfg.homeKeys || []).filter(k => k !== fromKey);
+                }
+                writeDeskCfg(cfg);
+                syncSidebarLabels();
+                showToast('已合并为文件夹');
+                return true;
+            }
+            return false;
         }
 
         /* 文件夹弹窗 */
@@ -3164,52 +3293,91 @@
             let dragState = null;
             let suppressClickUntil = 0;
 
+            const startDragVisual = (st, cx, cy) => {
+                if (st.dragging) return;
+                st.dragging = true;
+                st.el.classList.add('sf-drag-src');
+                const box = st.el.querySelector('.sf-ext-tile-box');
+                const rect = (box || st.el).getBoundingClientRect();
+                const gh = d.createElement('div');
+                gh.id = 'sf-drag-ghost';
+                gh.style.width = rect.width + 'px';
+                gh.style.height = rect.height + 'px';
+                gh.style.transform = `translate3d(${Math.round(cx - rect.width / 2)}px, ${Math.round(cy - rect.height / 2)}px, 0) scale(1.06)`;
+                if (box) gh.appendChild(box.cloneNode(true));
+                d.body.appendChild(gh);
+                st.ghost = gh;
+                st.gw = rect.width;
+                st.gh = rect.height;
+                try { extGrid.setPointerCapture(st.pid); } catch {}
+            };
+
             extGrid.addEventListener('pointerdown', ev => {
-                if (!extEditMode) return;
                 if (ev.target.closest('[data-deco-swap]')) return;
                 const item = ev.target.closest('[data-desk-key]');
                 if (!item || item.parentElement !== extGrid) return;
-                dragState = {
+                const st = {
                     key: item.dataset.deskKey,
                     el: item,
                     x0: ev.clientX,
                     y0: ev.clientY,
                     dragging: false,
                     ghost: null,
+                    gw: 64,
+                    gh: 64,
                     overKey: null,
-                    pid: ev.pointerId
+                    mergeTarget: false,
+                    pid: ev.pointerId,
+                    lpTimer: 0
                 };
+                if (!extEditMode) {
+                    st.lpTimer = setTimeout(() => {
+                        if (dragState !== st) return;
+                        extEditMode = true;
+                        suppressClickUntil = Date.now() + 360;
+                        holder.classList.add('sf-is-editing');
+                        holder.querySelectorAll('.sf-ext-grid').forEach(g => g.classList.add('is-editing'));
+                        const hint = holder.querySelector('.sf-ext-bar-hint');
+                        if (hint) hint.textContent = '拖动换位 / 叠放建文件夹';
+                        startDragVisual(st, st.x0, st.y0);
+                    }, 420);
+                }
+                dragState = st;
             });
 
             extGrid.addEventListener('pointermove', ev => {
                 if (!dragState) return;
                 const dx = ev.clientX - dragState.x0, dy = ev.clientY - dragState.y0;
-                if (!dragState.dragging && Math.hypot(dx, dy) > 9) {
-                    dragState.dragging = true;
-                    dragState.el.classList.add('sf-drag-src');
-                    const box = dragState.el.querySelector('.sf-ext-tile-box');
-                    const rect = (box || dragState.el).getBoundingClientRect();
-                    const gh = d.createElement('div');
-                    gh.id = 'sf-drag-ghost';
-                    gh.style.width = rect.width + 'px';
-                    gh.style.height = rect.height + 'px';
-                    if (box) gh.appendChild(box.cloneNode(true));
-                    d.body.appendChild(gh);
-                    dragState.ghost = gh;
-                    try { extGrid.setPointerCapture(dragState.pid); } catch {}
+                if (!extEditMode) {
+                    if (Math.hypot(dx, dy) > 9) { clearTimeout(dragState.lpTimer); dragState = null; }
+                    return;
+                }
+                if (!dragState.dragging && Math.hypot(dx, dy) > 8) {
+                    clearTimeout(dragState.lpTimer);
+                    startDragVisual(dragState, ev.clientX, ev.clientY);
                 }
                 if (dragState.dragging && dragState.ghost) {
                     ev.preventDefault();
-                    dragState.ghost.style.left = ev.clientX + 'px';
-                    dragState.ghost.style.top = ev.clientY + 'px';
+                    dragState.ghost.style.transform = `translate3d(${Math.round(ev.clientX - dragState.gw / 2)}px, ${Math.round(ev.clientY - dragState.gh / 2)}px, 0) scale(1.06)`;
                     const hits = d.elementsFromPoint(ev.clientX, ev.clientY);
                     const overEl = hits.find(el => el.dataset?.deskKey && el.parentElement === extGrid && el.dataset.deskKey !== dragState.key);
-                    extGrid.querySelectorAll('.sf-drag-over').forEach(x => x.classList.remove('sf-drag-over'));
+                    extGrid.querySelectorAll('.sf-drag-over, .sf-drag-merge').forEach(x => x.classList.remove('sf-drag-over', 'sf-drag-merge'));
                     if (overEl) {
-                        overEl.classList.add('sf-drag-over');
-                        dragState.overKey = overEl.dataset.deskKey;
+                        const targetKey = overEl.dataset.deskKey;
+                        const canMerge = dragState.key.startsWith('dr:') && (targetKey.startsWith('dr:') || targetKey.startsWith('fld:'));
+                        let isCenter = false;
+                        if (canMerge) {
+                            const r = (overEl.querySelector('.sf-ext-tile-box') || overEl).getBoundingClientRect();
+                            const cx = (ev.clientX - r.left) / Math.max(1, r.width);
+                            const cy = (ev.clientY - r.top) / Math.max(1, r.height);
+                            isCenter = cx > 0.22 && cx < 0.78 && cy > 0.22 && cy < 0.78;
+                        }
+                        overEl.classList.add(isCenter ? 'sf-drag-merge' : 'sf-drag-over');
+                        dragState.overKey = targetKey;
+                        dragState.mergeTarget = isCenter;
                     } else {
                         dragState.overKey = null;
+                        dragState.mergeTarget = false;
                     }
                 }
             }, { passive: false });
@@ -3217,13 +3385,17 @@
             const finishDrag = () => {
                 if (!dragState) return;
                 const st = dragState;
+                clearTimeout(st.lpTimer);
                 dragState = null;
                 st.el.classList.remove('sf-drag-src');
-                extGrid.querySelectorAll('.sf-drag-over').forEach(x => x.classList.remove('sf-drag-over'));
+                extGrid.querySelectorAll('.sf-drag-over, .sf-drag-merge').forEach(x => x.classList.remove('sf-drag-over', 'sf-drag-merge'));
                 st.ghost?.remove();
                 if (st.dragging) {
                     suppressClickUntil = Date.now() + 260;
-                    if (st.overKey) swapDeskItems(st.key, st.overKey);
+                    if (st.overKey) {
+                        if (st.mergeTarget) mergeDeskItemsIntoFolder(st.key, st.overKey);
+                        else swapDeskItems(st.key, st.overKey);
+                    }
                 }
             };
             extGrid.addEventListener('pointerup', finishDrag);
@@ -3288,14 +3460,24 @@
             const holder = d.getElementById('top-settings-holder');
             if (!holder) return;
             const vault = ensureVault(holder);
-            let extGrid = holder.querySelector('.sf-ext-grid');
+            let extGrid = holder.querySelector('.sf-ext-grid:not(.sf-home-grid)');
             if (!extGrid) {
                 extGrid = d.createElement('div');
                 extGrid.className = 'sf-ext-grid';
                 holder.appendChild(extGrid);
             }
+            const homeBox = holder.querySelector('.sf-side-home-box');
+            let homeGrid = homeBox?.querySelector('.sf-home-grid') || null;
+            if (homeBox && !homeGrid) {
+                homeGrid = d.createElement('div');
+                homeGrid.className = 'sf-ext-grid sf-home-grid is-empty';
+                homeBox.appendChild(homeGrid);
+            }
             bindDesktopInteractions(extGrid, holder);
+            if (homeGrid) bindDesktopInteractions(homeGrid, holder);
+            holder.classList.toggle('sf-is-editing', extEditMode);
             extGrid.classList.toggle('is-editing', extEditMode);
+            if (homeGrid) homeGrid.classList.toggle('is-editing', extEditMode);
             applySectionVisibility();
 
             const cfg = readDeskCfg();
@@ -3363,6 +3545,7 @@
 
             /* 移除旧的文件夹与自定义组件节点并按配置重建 */
             extGrid.querySelectorAll(':scope > .sf-ext-folder, :scope > .sf-ext-widget').forEach(el => el.remove());
+            homeGrid?.querySelectorAll(':scope > .sf-ext-folder, :scope > .sf-ext-widget').forEach(el => el.remove());
 
             (cfg.folders || []).forEach(fld => {
                 if (!fld.items?.length) return;
@@ -3456,10 +3639,14 @@
             const finalOrder = [];
             (cfg.order || []).forEach(k => { if (nodeMap.has(k) && !finalOrder.includes(k)) finalOrder.push(k); });
             defaultOrder.forEach(k => { if (nodeMap.has(k) && !finalOrder.includes(k)) finalOrder.push(k); });
+            const homeKeySet = new Set(cfg.homeKeys || []);
             finalOrder.forEach(k => {
                 const node = nodeMap.get(k);
-                if (node) extGrid.appendChild(node);
+                if (!node) return;
+                if (homeGrid && homeKeySet.has(k) && k !== 'deco') homeGrid.appendChild(node);
+                else extGrid.appendChild(node);
             });
+            if (homeGrid) homeGrid.classList.toggle('is-empty', homeGrid.children.length === 0);
         }
 
         function syncSidebarMusicState() {
@@ -3765,7 +3952,10 @@
                     <div class="sf-persona-bio">
                         <div class="sf-persona-bio-head">
                             <span class="sf-persona-bio-name"></span>
-                            <span class="sf-persona-bio-tag" data-edit-bio>EDIT</span>
+                            <span style="display:inline-flex;align-items:center;gap:10px;">
+                                <span class="sf-persona-bio-tag" data-edit-bio>EDIT</span>
+                                <span class="sf-persona-bio-tag" data-close-bio>收起</span>
+                            </span>
                         </div>
                         <div class="sf-persona-bio-txt" title="点击修改简介"></div>
                     </div>
@@ -3821,6 +4011,7 @@
                         </div>
                         <div class="sf-ext-bar">
                             <span class="sf-ext-bar-hint">Setting</span>
+                            <span class="sf-edit-done-pill"><button type="button" class="sf-edit-pill-btn" data-edit-done>完成</button></span>
                         </div>
                     </div>
                     <div class="sf-side-float-music">
@@ -3912,6 +4103,19 @@
                         return;
                     }
 
+                    if (e.target.closest('[data-close-bio]')) {
+                        bioOpen = false;
+                        renderPersonaBioBox(sh, collectPersonaAvatars());
+                        return;
+                    }
+                    if (e.target.closest('[data-edit-done]')) {
+                        extEditMode = false;
+                        holder.classList.remove('sf-is-editing');
+                        const hint = holder.querySelector('.sf-ext-bar-hint');
+                        if (hint) hint.textContent = 'Setting';
+                        syncSidebarLabels();
+                        return;
+                    }
                     const bioTxt = e.target.closest('[data-edit-bio]');
                     if (bioTxt) {
                         const box = sh.querySelector('.sf-persona-bio');
@@ -4002,6 +4206,29 @@
                 });
 
                 holder.prepend(sh);
+                if (holder.dataset.sfSwipeBound !== '1') {
+                    holder.dataset.sfSwipeBound = '1';
+                    let swx = 0, swy = 0, swActive = false;
+                    holder.addEventListener('touchstart', ev => {
+                        if (extEditMode || ev.touches.length !== 1) { swActive = false; return; }
+                        if (ev.target.closest('.sf-ava-strip, input, textarea')) { swActive = false; return; }
+                        swx = ev.touches[0].clientX; swy = ev.touches[0].clientY; swActive = true;
+                    }, { passive: true });
+                    holder.addEventListener('touchend', ev => {
+                        if (!swActive || !ev.changedTouches.length) return;
+                        swActive = false;
+                        const dx = ev.changedTouches[0].clientX - swx;
+                        const dy = ev.changedTouches[0].clientY - swy;
+                        if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+                        const nextTab = dx < 0 ? 'ext' : 'home';
+                        if (nextTab === sideTab) return;
+                        sideTab = nextTab;
+                        holder.classList.toggle('sf-tab-home', sideTab === 'home');
+                        holder.classList.toggle('sf-tab-ext', sideTab === 'ext');
+                        sh.querySelectorAll('.sf-side-tab').forEach(b => b.classList.toggle('active', b.dataset.st === sideTab));
+                        if (sideTab === 'ext') { syncSidebarLabels(); renderExtPromoCard(sh); }
+                    }, { passive: true });
+                }
             }
 
             holder.classList.toggle('sf-tab-home', sideTab === 'home');
@@ -4033,10 +4260,23 @@
                 add.type = 'button';
                 add.className = 'sf-ava-dot sf-ava-add';
                 add.innerHTML = ICONS.plus;
-                add.addEventListener('click', () => d.querySelector('#persona-management-button .drawer-toggle, #user-settings-button .drawer-toggle')?.click());
+                add.addEventListener('click', () => {
+                    const createBtn = d.querySelector('#create_dummy_persona, #persona_create_button');
+                    if (createBtn) {
+                        const drawer = d.querySelector('#persona-management-block');
+                        if (drawer && !drawer.classList.contains('openDrawer')) {
+                            d.querySelector('#persona-management-button .drawer-toggle')?.click();
+                            setTimeout(() => createBtn.click(), 120);
+                        } else {
+                            createBtn.click();
+                        }
+                    } else {
+                        d.querySelector('#persona-management-button .drawer-toggle, #user-settings-button .drawer-toggle')?.click();
+                    }
+                });
                 const addLb = d.createElement('div');
                 addLb.className = 'sf-ava-label';
-                addLb.textContent = '管理';
+                addLb.textContent = '新增';
                 addSlot.append(add, addLb);
                 strip.appendChild(addSlot);
 
@@ -4063,8 +4303,8 @@
                     b.addEventListener('click', async () => {
                         const k = p.file || '';
                         const nowCur = getCurPersonaFile();
-                        const isCurrentlyActive = !!k && k === nowCur;
-                        if (bioOpen && bioOpenFile === k && isCurrentlyActive) {
+                        const isCurrentlyActive = (!!k && k === nowCur) || !!p.act;
+                        if (bioOpen && (bioOpenFile === k || isCurrentlyActive)) {
                             bioOpen = false;
                             renderPersonaBioBox(sh, collectPersonaAvatars());
                             return;
