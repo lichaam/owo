@@ -211,92 +211,83 @@
 .sf-pledit-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 
-/* ==================== 沉浸大图播放页（全出血封面融合 + 实时歌词） ==================== */
-.sf-mu-imm-top, .sf-mu-imm-bg { display: none; }
+/* ==================== Apple Music Replay 风格沉浸播放页（上纯色+歌名+歌词+下融合封面+底纯色） ==================== */
+.sf-mu-imm-top, .sf-mu-imm-bg, .sf-mu-imm-bar { display: none; }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-detail {
     padding: 0 !important;
-    background: var(--sf-imm-tone, #16161a) !important;
+    background: var(--sf-imm-tone, #4a6b82) !important;
     color: #ffffff !important;
     justify-content: flex-start !important;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-grab,
 .sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-cover-mode,
 .sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-lrc-top,
-.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-ctrl {
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-ctrl,
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-aura,
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-imm-bg {
     display: none !important;
 }
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bg {
-    display: block; position: absolute; inset: -16%; z-index: 0; pointer-events: none;
-    background-size: cover; background-position: center;
-    filter: blur(58px) saturate(165%) brightness(0.56);
-    transform: scale(1.18);
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bg::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(180deg, var(--sf-imm-tone, #16161a) 0%, rgba(0,0,0,0.10) 14%, rgba(0,0,0,0.28) 54%, var(--sf-imm-tone, #16161a) 96%);
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-top {
-    display: block; position: relative; z-index: 2; width: 100%; height: 48dvh; flex: 0 0 auto;
-    overflow: hidden;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 56%, rgba(0,0,0,0.50) 80%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 56%, rgba(0,0,0,0.50) 80%, transparent 100%);
-    cursor: pointer;
-}
-.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov img {
-    width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block;
-}
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar {
-    position: absolute; left: 0; right: 0; bottom: 4px; z-index: 4;
-    padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    display: flex; order: 1; position: relative; z-index: 4; width: 100%; box-sizing: border-box;
+    padding: calc(14px + var(--sf-sat, 0px)) 24px 8px;
+    align-items: center; justify-content: space-between; gap: 14px; flex: 0 0 auto;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-meta { flex: 1; min-width: 0; }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-t {
-    font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;
+    font-size: 19px; font-weight: 800; color: #ffffff; letter-spacing: -0.025em;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.28);
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-a {
-    margin-top: 2px; font-size: 14.5px; font-weight: 500; color: rgba(255,255,255,0.78);
+    margin-top: 2px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.80);
     display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-ops {
-    display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn {
     border: 0; background: transparent; color: #ffffff; padding: 4px; cursor: pointer;
     display: grid; place-items: center; opacity: 0.96;
-    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.28));
     transition: transform 0.14s ease, opacity 0.14s ease;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn:active { transform: scale(0.88); opacity: 0.72; }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn.liked { color: #ffffff; }
 
 .sf-mu-wrap.sf-mu-immersive .sf-mu-det-body {
-    flex: 1 !important; min-height: 0 !important; width: 100%; position: relative; z-index: 3;
-    padding: 0 22px calc(18px + var(--sf-sab, 0px)); box-sizing: border-box;
+    order: 2; flex: 1 !important; min-height: 0 !important; width: 100%; position: relative; z-index: 3;
+    padding: 0 24px; box-sizing: border-box;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-mode {
     display: flex !important; height: 100%;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-scroll {
-    padding: 18px 2px 46% !important;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 78%, transparent 100%) !important;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 78%, transparent 100%) !important;
+    padding: 16px 0 36% !important;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 82%, transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 82%, transparent 100%) !important;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-line {
-    font-size: 25px !important; line-height: 1.32 !important; font-weight: 800 !important;
-    color: #ffffff !important; padding: 12px 0 !important;
-    opacity: 0.34 !important; filter: blur(1.3px) !important;
-    transform-origin: left center; transform: scale(0.96);
-    text-shadow: 0 2px 14px rgba(0,0,0,0.18);
+    font-size: 24px !important; line-height: 1.32 !important; font-weight: 800 !important;
+    color: #ffffff !important; padding: 10px 0 !important; letter-spacing: -0.02em;
+    opacity: 0.36 !important; filter: blur(0.6px) !important;
+    transform-origin: left center; transform: scale(0.97);
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-line.active {
     opacity: 1 !important; filter: blur(0px) !important; transform: scale(1) !important;
     color: #ffffff !important;
+}
+
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-top {
+    display: block; order: 3; position: relative; z-index: 2; width: 100%; height: 43dvh; flex: 0 0 auto;
+    overflow: hidden; margin-bottom: calc(16px + var(--sf-sab, 0px));
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.68) 22%, #000 40%, #000 70%, rgba(0,0,0,0.48) 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.68) 22%, #000 40%, #000 70%, rgba(0,0,0,0.48) 88%, transparent 100%);
+    cursor: pointer;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;
 }
 .sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar-prog {
     position: absolute; left: 22px; right: 22px; bottom: calc(8px + var(--sf-sab, 0px)); z-index: 5;
@@ -673,39 +664,39 @@
         let muSubTab = 'home', muHomeView = 'foryou', muDetailOpen = false, muLyricsMode = false, muQueueOpen = false, curPanel = null;
         const immToneCache = new Map();
         const sampleCoverTone = (url) => new Promise(resolve => {
-            if (!url) return resolve('#16161a');
+            if (!url) return resolve('#4a6b82');
             if (immToneCache.has(url)) return resolve(immToneCache.get(url));
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = () => {
                 try {
-                    const c = d.createElement('canvas'); c.width = 20; c.height = 20;
+                    const c = d.createElement('canvas'); c.width = 24; c.height = 24;
                     const ctx = c.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(img, 0, 0, 20, 20);
-                    const data = ctx.getImageData(0, 0, 20, 20).data;
+                    ctx.drawImage(img, 0, 0, 24, 24);
+                    const data = ctx.getImageData(0, 0, 24, 24).data;
                     let r = 0, g = 0, b = 0, n = 0;
                     for (let i = 0; i < data.length; i += 4) {
                         if (data[i + 3] < 80) continue;
                         r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
                     }
-                    if (!n) { immToneCache.set(url, '#16161a'); return resolve('#16161a'); }
+                    if (!n) { immToneCache.set(url, '#4a6b82'); return resolve('#4a6b82'); }
                     r /= n; g /= n; b /= n;
                     const avg = (r + g + b) / 3;
-                    r = avg + (r - avg) * 1.28; g = avg + (g - avg) * 1.28; b = avg + (b - avg) * 1.28;
+                    r = avg + (r - avg) * 1.32; g = avg + (g - avg) * 1.32; b = avg + (b - avg) * 1.32;
                     r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
                     const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-                    const maxLum = 0.165;
-                    const scale = lum > maxLum ? (maxLum / lum) : 1;
-                    const toHex = v => Math.max(10, Math.min(255, Math.round(v * scale))).toString(16).padStart(2, '0');
+                    const targetLum = lum > 0.34 ? 0.34 : (lum < 0.14 ? Math.max(0.14, lum) : lum);
+                    const scale = lum > 0.01 ? (targetLum / lum) : 1;
+                    const toHex = v => Math.max(16, Math.min(235, Math.round(v * scale))).toString(16).padStart(2, '0');
                     const hex = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
                     immToneCache.set(url, hex);
                     resolve(hex);
                 } catch {
-                    immToneCache.set(url, '#16161a');
-                    resolve('#16161a');
+                    immToneCache.set(url, '#4a6b82');
+                    resolve('#4a6b82');
                 }
             };
-            img.onerror = () => { immToneCache.set(url, '#16161a'); resolve('#16161a'); };
+            img.onerror = () => { immToneCache.set(url, '#4a6b82'); resolve('#4a6b82'); };
             img.src = url;
         });
         const syncImmersiveNativeBars = (panelEl) => {
@@ -714,9 +705,9 @@
             if (muDetailOpen && muGlassTheme === 'immersive') {
                 const _pl = getActivePlaylist(); const tr = _pl.tracks[playlistsState.idx] || _pl.tracks[0] || null;
                 const cov = tr ? (tr.cover || tr.pic || '') : '';
-                const initTone = (cov && immToneCache.get(cov)) || '#16161a';
+                const initTone = (cov && immToneCache.get(cov)) || '#4a6b82';
                 if (det) det.style.setProperty('--sf-imm-tone', initTone);
-                S.setNativeBarColor?.(initTone);
+                S.setImmersiveMusicTone?.(initTone);
                 if (cov && !immToneCache.has(cov)) {
                     sampleCoverTone(cov).then(hex => {
                         if (!muDetailOpen || muGlassTheme !== 'immersive') return;
@@ -724,13 +715,11 @@
                         if ((nowTr?.cover || nowTr?.pic || '') !== cov) return;
                         const d2 = (panelEl || curPanel)?.querySelector('#sf-mu-detail');
                         if (d2) d2.style.setProperty('--sf-imm-tone', hex);
-                        S.setNativeBarColor?.(hex);
+                        S.setImmersiveMusicTone?.(hex);
                     });
                 }
-            } else if (d.getElementById('wr-hud')?.classList.contains('sf-mu-full')) {
-                S.setNativeBarColor?.('#ffffff');
             } else {
-                S.setNativeBarColor?.(null);
+                S.setImmersiveMusicTone?.(null);
             }
         };
         let discoverData = { loaded: false, loading: false, recSongs: [], reserveSongs: [], albums: [], artists: [], curatedPlaylists: [], charts: [], playlistsWithCover: [], userPlaylists: [], neteaseLikedTracks: [], dailySongs: [], fmSongs: [], simiMixSongs: [] };
@@ -2204,19 +2193,19 @@
                     <div class="sf-mu-detail${muDetailOpen ? ' open' : ''}${muLyricsMode ? ' lrc-open' : ''}" id="sf-mu-detail">
                         <div class="sf-mu-det-aura" style="${coverPic ? `background-image:url('${coverPic.replace(/'/g, '%27')}')` : ''}"></div>
                         <div class="sf-mu-imm-bg" style="${coverPic ? `background-image:url('${coverPic.replace(/'/g, '%27')}')` : ''}"></div>
+                        <div class="sf-mu-imm-bar">
+                            <div class="sf-mu-imm-meta">
+                                <div class="sf-mu-imm-t">${track ? track.title : 'Not Playing'}</div>
+                                <div class="sf-mu-imm-a" id="sf-mu-imm-art"><span>${track ? track.artist : '—'}</span></div>
+                            </div>
+                            <div class="sf-mu-imm-ops">
+                                <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-play" title="Play/Pause">${playing ? MI.pause(24) : MI.play(24)}</button>
+                                <button type="button" class="sf-mu-imm-btn${liked ? ' liked' : ''}" id="sf-mu-imm-like" title="Favorite">${liked ? MI.heartF(22) : MI.heartO(22)}</button>
+                                <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-more" title="More">${MI.more(22)}</button>
+                            </div>
+                        </div>
                         <div class="sf-mu-imm-top">
                             <div class="sf-mu-imm-cov" id="sf-mu-imm-cov">${imgTag(coverPic)}</div>
-                            <div class="sf-mu-imm-bar">
-                                <div class="sf-mu-imm-meta">
-                                    <div class="sf-mu-imm-t">${track ? track.title : 'Not Playing'}</div>
-                                    <div class="sf-mu-imm-a" id="sf-mu-imm-art"><span>${track ? track.artist : '—'}</span></div>
-                                </div>
-                                <div class="sf-mu-imm-ops">
-                                    <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-play" title="Play/Pause">${playing ? MI.pause(24) : MI.play(24)}</button>
-                                    <button type="button" class="sf-mu-imm-btn${liked ? ' liked' : ''}" id="sf-mu-imm-like" title="Favorite">${liked ? MI.heartF(22) : MI.heartO(22)}</button>
-                                    <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-more" title="More">${MI.more(22)}</button>
-                                </div>
-                            </div>
                         </div>
                         <div class="sf-mu-grab" id="sf-mu-det-close"></div>
                         <div class="sf-mu-det-body">
@@ -3097,7 +3086,7 @@
 
         S.music = {
             render, playNext: playNextTrack, togglePlay,
-            closeDetail: () => { muDetailOpen = false; muQueueOpen = false; qrModalOpen = false; plEditState.open = false; actionMenuState = null; stopQrPoll(); S.setNativeBarColor?.(null); },
+            closeDetail: () => { muDetailOpen = false; muQueueOpen = false; qrModalOpen = false; plEditState.open = false; actionMenuState = null; stopQrPoll(); S.setImmersiveMusicTone?.(null); },
             getState: () => ({ track: getActivePlaylist().tracks[playlistsState.idx] || getActivePlaylist().tracks[0] || null, playing: !!audio.src && !audio.paused, lyric: curLyricText })
         };
         S.mount('music', () => {

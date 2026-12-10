@@ -51,6 +51,7 @@ dialog.sf-sheet button, dialog.sf-sheet input, #wr-hud button, #wr-hud input { o
 
 /* 酒馆原生抽屉与弹窗换肤 */
 #bg1, #bg_custom, #bg2 { opacity: 0 !important; }
+body.sf-reading.sf-tt-native-bg #bg1 { opacity: 1 !important; visibility: visible !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
 .drawer-content, #user-settings-block, #WorldInfo, #rm_api_block, #AdvancedFormatting, #left-nav-panel, #right-nav-panel, #rm_extensions_block, #Backgrounds {
     background: var(--sf-ui-surface) !important; color: var(--sf-ui-fg) !important; border: 1px solid var(--sf-ui-line) !important;
     box-shadow: 0 10px 32px rgba(0,0,0,0.12) !important; text-shadow: none !important; border-radius: 14px !important;
@@ -815,7 +816,9 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 return (selBg && settings.backgroundEnabled && selBg.palette) ? selBg.palette : { top: settings.paper, bot: settings.paper, mid: settings.paper, topInk: settings.ink, botInk: settings.ink };
             },
             _ttBackdropMod: null,
-            _nativeBarOverride: null,
+            _immMusicTone: null,
+            _nativeBgUrlMap: new Map(),
+            _nativeBgUploading: new Map(),
             async _loadTtBackdropMod() {
                 if (this._ttBackdropMod !== null) return this._ttBackdropMod;
                 const candidates = ['/scripts/window-backdrop.js', '../../../../scripts/window-backdrop.js'];
@@ -828,19 +831,56 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 this._ttBackdropMod = false;
                 return false;
             },
-            triggerTtWindowBackdrop(hexColor) {
+            async _ensureNativeBgUrl(selBg) {
+                if (!selBg || !selBg.id || !selBg.blob) return null;
+                if (this._nativeBgUrlMap.has(selBg.id)) return this._nativeBgUrlMap.get(selBg.id);
+                if (this._nativeBgUploading.has(selBg.id)) return this._nativeBgUploading.get(selBg.id);
+                const task = (async () => {
+                    try {
+                        const ctx = S.getCtx();
+                        const headers = (typeof ctx?.getRequestHeaders === 'function')
+                            ? ctx.getRequestHeaders({ omitContentType: true })
+                            : {};
+                        const ext = (selBg.blob.type && selBg.blob.type.includes('png')) ? 'png' : 'jpg';
+                        const safeId = String(selBg.id).replace(/[^a-zA-Z0-9_-]/g, '').slice(-8) || 'bg';
+                        const fname = `sf_folio_bg_${safeId}.${ext}`;
+                        const fd = new FormData();
+                        fd.append('avatar', selBg.blob, fname);
+                        const resp = await fetch('/api/backgrounds/upload', { method: 'POST', headers, body: fd });
+                        if (!resp.ok) return null;
+                        const txt = (await resp.text()).trim();
+                        let saved = txt;
+                        try {
+                            const j = JSON.parse(txt);
+                            saved = j.path || j.name || j.file || j.filename || txt;
+                        } catch {}
+                        saved = String(saved || fname).replace(/^"|"$/g, '').replace(/^\/?backgrounds\//, '');
+                        if (!saved) saved = fname;
+                        const url = `/backgrounds/${encodeURIComponent(saved)}`;
+                        this._nativeBgUrlMap.set(selBg.id, url);
+                        return url;
+                    } catch {
+                        return null;
+                    } finally {
+                        this._nativeBgUploading.delete(selBg.id);
+                    }
+                })();
+                this._nativeBgUploading.set(selBg.id, task);
+                return task;
+            },
+            triggerTtWindowBackdrop(hexColor, imageUrl = null) {
                 const run = async () => {
                     try {
                         const mod = await this._loadTtBackdropMod();
-                        if (mod) {
-                            const fns = ['applyWindowBackdrop', 'publishWindowBackdrop', 'syncWindowBackdrop', 'refreshWindowBackdrop', 'scheduleWindowBackdropPublish', 'notifyWindowBackdropChanged'];
-                            for (const name of fns) {
-                                if (typeof mod[name] === 'function') {
-                                    try { mod[name](); } catch {}
-                                }
+                        if (mod && typeof mod.applyWindowBackdrop === 'function') {
+                            try {
+                                if (imageUrl) mod.applyWindowBackdrop({ image: `url("${imageUrl}")`, fitting: 'cover' });
+                                else mod.applyWindowBackdrop({ image: 'none' });
+                            } catch {
+                                try { mod.applyWindowBackdrop(); } catch {}
                             }
                         }
-                        if (hexColor && window.__TAURI_INTERNALS__?.invoke) {
+                        if (!imageUrl && hexColor && window.__TAURI_INTERNALS__?.invoke) {
                             let rev = 0;
                             try {
                                 const snap = window.__TAURITAVERN__?.api?.layout?.getSnapshot?.();
@@ -858,39 +898,78 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 };
                 requestAnimationFrame(() => requestAnimationFrame(run));
             },
-            async debugTtBackdrop() {
-                const lines = [];
-                try {
-                    const mod = await this._loadTtBackdropMod();
-                    if (mod) {
-                        const keys = Object.keys(mod);
-                        lines.push('backdrop模组: OK (' + keys.join(', ') + ')');
-                        const fn = mod.applyWindowBackdrop || mod[keys.find(k => typeof mod[k] === 'function')];
-                        if (typeof fn === 'function') lines.push('源码片段: ' + fn.toString().replace(/\s+/g, ' ').slice(0, 180));
-                    } else {
-                        lines.push('backdrop模组: 未找到 /scripts/window-backdrop.js');
-                    }
-                } catch (e) { lines.push('backdrop错: ' + e.message); }
-                try {
-                    const tt = window.__TAURITAVERN__;
-                    lines.push('TT API: ' + (tt ? Object.keys(tt.api || tt).join(', ') : '无') + ' | IPC: ' + (!!window.__TAURI_INTERNALS__?.invoke));
-                } catch {}
-                try {
-                    const bbg = getComputedStyle(d.body).backgroundColor;
-                    const bg1 = d.getElementById('bg1');
-                    const bg1c = bg1 ? getComputedStyle(bg1).backgroundColor : '无';
-                    lines.push('body=' + bbg + ' | bg1=' + bg1c);
-                } catch {}
-                return lines.join('\n');
+            setImmersiveMusicTone(color) {
+                this._immMusicTone = color ? String(color).trim() : null;
+                this.refreshNativeBar();
             },
             setNativeBarColor(color) {
-                const next = color ? String(color).trim() : null;
-                if (this._nativeBarOverride === next && next !== null) {
-                    this.triggerTtWindowBackdrop(next);
-                    return;
+                this.refreshNativeBar(color);
+            },
+            refreshNativeBar(explicitOverride) {
+                if (!S.reader?.isEnabled?.() && !d.body.classList.contains('sf-reading') && !d.getElementById('wr-txt-reader')?.classList.contains('open')) return;
+                const hud = d.getElementById('wr-hud');
+                const det = d.getElementById('sf-mu-detail');
+                const muWrap = det?.closest('.sf-mu-wrap');
+                const isImmOpen = !!(det?.classList.contains('open') && muWrap?.classList.contains('sf-mu-immersive') && hud?.classList.contains('sf-mu-full'));
+                const isWhiteOverlay = !!(
+                    hud?.classList.contains('sf-mu-full') ||
+                    d.body.classList.contains('sf-side-open') ||
+                    d.querySelector('dialog.sf-sheet[open]')
+                );
+                if (isImmOpen) {
+                    this._applyNativeBarVisual(this._immMusicTone || '#4a6b82', null);
+                } else if (isWhiteOverlay) {
+                    this._applyNativeBarVisual('#ffffff', null);
+                } else {
+                    const pal = S.getActivePalette();
+                    const selBg = S.backgrounds.find(b => b.id === settings.backgroundId);
+                    if (settings.backgroundEnabled && selBg && selBg.blob) {
+                        const cachedUrl = this._nativeBgUrlMap.get(selBg.id);
+                        if (cachedUrl) {
+                            this._applyNativeBarVisual(pal.top, cachedUrl);
+                        } else {
+                            this._applyNativeBarVisual(pal.top, null);
+                            this._ensureNativeBgUrl(selBg).then(u => {
+                                if (u) this.refreshNativeBar();
+                            });
+                        }
+                    } else {
+                        this._applyNativeBarVisual(explicitOverride || pal.top, null);
+                    }
                 }
-                this._nativeBarOverride = next;
-                this.syncStatusBarColor(!!(S.reader?.isEnabled?.() || next));
+            },
+            _applyNativeBarVisual(color, imageUrl) {
+                const topCol = color || '#ffffff';
+                const metas = [...d.querySelectorAll('meta[name="theme-color"]')];
+                if (origThemeMetas === null) origThemeMetas = metas.map(m => ({ el: m, content: m.getAttribute('content'), media: m.getAttribute('media') }));
+                if (!metas.length) { const m = d.createElement('meta'); m.name = 'theme-color'; m.dataset.sfAdded = '1'; m.setAttribute('content', topCol); d.head.appendChild(m); }
+                else metas.forEach(m => { if (m.hasAttribute('media')) m.removeAttribute('media'); m.setAttribute('content', topCol); });
+                d.documentElement.style.setProperty('background', topCol, 'important');
+                d.documentElement.style.setProperty('background-color', topCol, 'important');
+                d.documentElement.style.setProperty('background-image', 'none', 'important');
+                d.body.style.setProperty('background', topCol, 'important');
+                d.body.style.setProperty('background-color', topCol, 'important');
+                d.body.style.setProperty('background-image', 'none', 'important');
+                const bg1 = d.getElementById('bg1');
+                if (imageUrl && bg1) {
+                    d.body.classList.add('sf-tt-native-bg');
+                    bg1.style.setProperty('background-color', topCol, 'important');
+                    bg1.style.setProperty('background-image', `url("${imageUrl}")`, 'important');
+                    bg1.style.setProperty('background-size', 'cover', 'important');
+                    bg1.style.setProperty('background-position', 'center', 'important');
+                    this.triggerTtWindowBackdrop(topCol, imageUrl);
+                } else {
+                    d.body.classList.remove('sf-tt-native-bg');
+                    ['bg1', 'bg_custom'].forEach(id => {
+                        const el = d.getElementById(id);
+                        if (el) {
+                            el.style.setProperty('background', topCol, 'important');
+                            el.style.setProperty('background-color', topCol, 'important');
+                            el.style.setProperty('background-image', 'none', 'important');
+                        }
+                    });
+                    this.triggerTtWindowBackdrop(topCol, null);
+                }
             },
             syncStatusBarColor(onMode) {
                 const vp = d.querySelector('meta[name="viewport"]');
@@ -899,27 +978,15 @@ dialog.sf-sheet * { box-sizing: border-box; }
                         if (origViewport === null) origViewport = vp.getAttribute('content') || '';
                         if (!/viewport-fit\s*=\s*cover/i.test(origViewport)) vp.setAttribute('content', origViewport ? `${origViewport}, viewport-fit=cover` : 'width=device-width, initial-scale=1.0, viewport-fit=cover');
                     }
-                    const pal = S.getActivePalette();
-                    const topCol = this._nativeBarOverride || pal.top;
-                    const botCol = this._nativeBarOverride || pal.bot;
-                    const metas = [...d.querySelectorAll('meta[name="theme-color"]')];
-                    if (origThemeMetas === null) origThemeMetas = metas.map(m => ({ el: m, content: m.getAttribute('content'), media: m.getAttribute('media') }));
-                    if (!metas.length) { const m = d.createElement('meta'); m.name = 'theme-color'; m.dataset.sfAdded = '1'; m.setAttribute('content', topCol); d.head.appendChild(m); }
-                    else metas.forEach(m => { if (m.hasAttribute('media')) m.removeAttribute('media'); m.setAttribute('content', topCol); });
-                    d.documentElement.style.setProperty('background', topCol, 'important'); d.documentElement.style.setProperty('background-color', topCol, 'important'); d.documentElement.style.setProperty('background-image', 'none', 'important');
-                    d.body.style.setProperty('background', botCol, 'important'); d.body.style.setProperty('background-color', botCol, 'important'); d.body.style.setProperty('background-image', 'none', 'important');
-
-                    ['bg1', 'bg_custom'].forEach(id => { const el = d.getElementById(id); if (el) { el.style.setProperty('background', topCol, 'important'); el.style.setProperty('background-color', topCol, 'important'); el.style.setProperty('background-image', 'none', 'important'); } });
-                    this.triggerTtWindowBackdrop(topCol);
+                    this.refreshNativeBar();
                 } else {
-                    this._nativeBarOverride = null;
+                    this._immMusicTone = null;
+                    d.body.classList.remove('sf-tt-native-bg');
                     if (vp && origViewport !== null) { vp.setAttribute('content', origViewport); origViewport = null; }
                     d.querySelectorAll('meta[name="theme-color"][data-sf-added="1"]').forEach(m => m.remove());
                     if (origThemeMetas !== null) { origThemeMetas.forEach(it => { if (!it.el.isConnected) return; if (it.content === null) it.el.removeAttribute('content'); else it.el.setAttribute('content', it.content); if (it.media === null) it.el.removeAttribute('media'); else it.el.setAttribute('media', it.media); }); origThemeMetas = null; }
                     ['background', 'background-color', 'background-image'].forEach(p => { d.documentElement.style.removeProperty(p); d.body.style.removeProperty(p); ['bg1', 'bg_custom'].forEach(id => d.getElementById(id)?.style.removeProperty(p)); });
-                    d.documentElement.style.removeProperty('--SmartThemeBodyColor');
-                    d.documentElement.style.removeProperty('--SmartThemeBlurTintColor');
-                    this.triggerTtWindowBackdrop(null);
+                    this.triggerTtWindowBackdrop(null, null);
                 }
             },
             applyAppearance() {
@@ -1177,6 +1244,25 @@ dialog.sf-sheet * { box-sizing: border-box; }
 
         w.__SF = S;
         S.applyAppearance();
+        let barSyncRaf = 0;
+        const scheduleBarSync = () => {
+            if (barSyncRaf) return;
+            barSyncRaf = requestAnimationFrame(() => { barSyncRaf = 0; S.refreshNativeBar(); });
+        };
+        const barObs = new MutationObserver(muts => {
+            for (const m of muts) {
+                if (m.target === d.body && m.attributeName === 'class') { scheduleBarSync(); return; }
+                if (m.target?.id === 'wr-hud' && m.attributeName === 'class') { scheduleBarSync(); return; }
+                if (m.target?.matches?.('dialog.sf-sheet') && m.attributeName === 'open') { scheduleBarSync(); return; }
+                if (m.type === 'childList') {
+                    for (const n of [...m.addedNodes, ...m.removedNodes]) {
+                        if (n?.matches?.('dialog.sf-sheet') || n?.id === 'wr-hud') { scheduleBarSync(); return; }
+                    }
+                }
+            }
+        });
+        barObs.observe(d.body, { attributes: true, attributeFilter: ['class', 'open'], subtree: true, childList: true });
+        S.on('destroy', () => barObs.disconnect());
         setTimeout(() => { if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading')) S.syncStatusBarColor(true); }, 650);
         setTimeout(() => { if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading')) S.syncStatusBarColor(true); }, 1800);
     };
