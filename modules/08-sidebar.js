@@ -1069,9 +1069,10 @@
             /* 方形图标/小组件本体：精确像素对齐（1x1=54px，两行+8px间距正好=136px，与2x2大组件顶底完全齐平） */
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box {
                 position: relative !important;
-                width: 54px !important;
-                height: 54px !important;
-                border-radius: 13px !important;
+                width: calc(100% - 10px) !important;
+                aspect-ratio: 1 / 1 !important;
+                height: auto !important;
+                border-radius: 14px !important;
                 background: #f4f4f6 !important;
                 border: var(--sf-tile-border-w, 0px) solid var(--sf-tile-border-c, #e4e4e7) !important;
                 box-shadow: none !important;
@@ -3053,6 +3054,16 @@
                 showToast('已删除小组件');
                 return;
             }
+            const avaMode = e.target.closest('[data-st-ava-mode]')?.dataset.stAvaMode;
+            if (avaMode) {
+                const cfg = readDeskCfg();
+                cfg.personaBarMode = avaMode === 'expanded' ? 'expanded' : 'compact';
+                writeDeskCfg(cfg);
+                applySectionVisibility();
+                renderStudioBody();
+                showToast(cfg.personaBarMode === 'expanded' ? '已切换为常驻大头像' : '已切换为折叠小头像');
+                return;
+            }
             const act = e.target.closest('[data-st-act]')?.dataset.stAct;
             if (!act) return;
             if (act === 'enter-edit') {
@@ -3105,16 +3116,6 @@
                 return;
             }
             if (act === 'imp-file') { jsonFileInput.click(); return; }
-            const avaMode = e.target.closest('[data-st-ava-mode]')?.dataset.stAvaMode;
-            if (avaMode) {
-                const cfg = readDeskCfg();
-                cfg.personaBarMode = avaMode === 'expanded' ? 'expanded' : 'compact';
-                writeDeskCfg(cfg);
-                applySectionVisibility();
-                renderStudioBody();
-                showToast(cfg.personaBarMode === 'expanded' ? '已切换为常驻大头像' : '已切换为折叠小头像');
-                return;
-            }
             if (act === 'reset-bio') {
                 try { w.localStorage.removeItem(BIO_STORAGE_KEY); } catch {}
                 const bioEl = d.querySelector('#top-settings-holder .sf-user-bio');

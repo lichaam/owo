@@ -63,7 +63,6 @@
                         <button type="button" data-wr="edit-mes">编辑</button>
                         <button type="button" data-wr="info">思维链</button>
                         <button type="button" data-wr="mes-menu">消息菜单</button>
-                        <button type="button" data-wr="exit-txt" style="display:none;">退出小说回酒馆</button>
                     </div>
                 </div>
             </div>
@@ -89,10 +88,9 @@
 
         function syncHudMeta() {
             const book = S.txt?.activeBook?.() || null;
-            const exitBtn = hud.querySelector('[data-wr="exit-txt"]');
-            if (exitBtn) exitBtn.style.display = book ? '' : 'none';
-            const editBtn = hud.querySelector('[data-wr="edit-mes"]');
-            if (editBtn) editBtn.style.display = book ? 'none' : '';
+            const moreBtn = hud.querySelector('[data-wr="more"]');
+            if (moreBtn) moreBtn.style.display = book ? 'none' : '';
+            if (book) hud.querySelector('#wr-more-pop')?.classList.remove('open');
 
             const prevBtn = hud.querySelector('[data-wr="ch-prev"]');
             const nextBtn = hud.querySelector('[data-wr="ch-next"]');
@@ -288,7 +286,6 @@
             else if (wr === 'edit-mes') { closeHud(); S.reader?.editActive?.(); }
             else if (wr === 'info') { closeHud(); S.modals?.openInfo?.(); }
             else if (wr === 'mes-menu') { closeHud(); S.modals?.openMesMenu?.(); }
-            else if (wr === 'exit-txt') { closeHud(); S.txt?.closeReader?.(false); }
             else if (wr === 'ch-prev' || wr === 'ch-next') {
                 const dlt = wr === 'ch-prev' ? -1 : 1, book = S.txt?.activeBook?.();
                 if (book) { S.txt?.jumpChapter?.((book.curChapter || 0) + dlt); syncHudMeta(); }

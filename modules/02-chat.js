@@ -49,7 +49,8 @@
         function updateHeaderFooter(cachedTp = 0) {
             if (!active) { heading.textContent = '微信读书（点此打开书架）'; footLeft.textContent = ''; footRight.textContent = ''; return; }
             const ctx = getCtx(), ch = ctx?.characters?.[ctx.characterId], cardName = ch?.name || ch?.data?.name || ctx?.name2 || active.getAttribute('ch_name') || '';
-            heading.textContent = `${active.getAttribute('mesid') || '0'} · ${cardName}`.trim();
+            const chNum = (Number(active.getAttribute('mesid')) || 0) + 1;
+            heading.textContent = `Chapter ${chNum}${cardName ? ' · ' + cardName : ''}`.trim();
             const len = getCachedWordCount(active);
             footLeft.textContent = len ? `${len.toLocaleString()} 字` : '';
             if (settings.flipMode === 'scroll') {
@@ -166,7 +167,7 @@
             if (S.bars?.isOpen?.()) { S.bars.close(); return false; }
             clearFollowNewMessage();
             const list = messages(), curIdx = list.indexOf(active), mode = settings.flipMode;
-            if (mode === 'scroll') { const t = list[curIdx + dir]; if (!t) { if (!interactive) showToast(dir > 0 ? '已是最新一章' : '已是第一章'); return false; } selectMessage(t, false); return true; }
+            if (mode === 'scroll') { chat.scrollBy({ top: dir * Math.round(chat.clientHeight * 0.85), behavior: 'smooth' }); return true; }
             const cw = getExactColWidth(), v = getViewport(), tp = v && cw ? Math.max(1, Math.ceil((v.scrollWidth + 32) / (cw + 40))) : totalPagesOf();
             const sameCh = page + dir >= 0 && page + dir < tp;
             if (!sameCh && !list[curIdx + dir]) { if (!interactive) showToast(dir > 0 ? '已是最新一页' : '已是第一页'); return false; }
@@ -215,6 +216,10 @@
             if (chat.firstElementChild !== header) chat.prepend(header);
             if (chat.lastElementChild !== footer) chat.append(footer);
             const list = messages(); if (!list.length) { active = null; updateHeaderFooter(); return; }
+            for (let i = 0; i < list.length; i++) {
+                const m = list[i], lbl = `Chapter ${(Number(m.getAttribute('mesid')) || i) + 1}`;
+                if (m.dataset.sfCh !== lbl) m.dataset.sfCh = lbl;
+            }
             if (pendingFollowAfterId !== null) {
                 if (Date.now() > pendingFollowUntil) clearFollowNewMessage();
                 else {
