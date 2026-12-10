@@ -118,7 +118,7 @@
 
 /* 加粗角色卡名 + 分类/作者 */
 .sf-ms-name {
-    margin: 10px 0 0; font-size: 23px; font-weight: 800; letter-spacing: -0.025em;
+    margin: 10px 0 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em;
     color: #111111; line-height: 1.25; max-width: 92%;
 }
 .sf-ms-author {
@@ -176,38 +176,39 @@
     padding: 0 18px;
 }
 .sf-ms-track {
-    display: flex; align-items: center; gap: 14px;
-    padding: 12px 0; cursor: pointer;
-    border-bottom: 1px solid #f0f0f2;
+    display: flex; align-items: center; gap: 11px;
+    padding: 8px 0; cursor: pointer;
+    border-bottom: 1px solid #f2f2f4;
     transition: opacity 0.14s ease;
 }
 .sf-ms-track:last-child { border-bottom: 0; }
 .sf-ms-track:active { opacity: 0.65; }
 
 .sf-ms-t-cov {
-    width: 54px; height: 54px; border-radius: 8px; flex: 0 0 54px;
+    width: 40px; height: 40px; border-radius: 6px; flex: 0 0 40px;
     overflow: hidden; background: #f2f2f4;
 }
 .sf-ms-t-cov img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
 
 .sf-ms-t-rank {
-    width: 22px; flex: 0 0 22px; text-align: center;
-    font-size: 16px; font-weight: 800; color: #111111;
+    width: 18px; flex: 0 0 18px; text-align: center;
+    font-size: 13px; font-weight: 500; color: #8e8e93;
     font-variant-numeric: tabular-nums; line-height: 1;
 }
-.sf-ms-track.selected .sf-ms-t-rank { color: #111111; }
+.sf-ms-track.selected .sf-ms-t-rank { color: #111111; font-weight: 600; }
 
-.sf-ms-t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.sf-ms-t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sf-ms-t-name {
-    font-size: 16.5px; font-weight: 800; color: #111111; letter-spacing: -0.015em;
+    font-size: 14.5px; font-weight: 500; color: #111111; letter-spacing: -0.01em;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
 }
+.sf-ms-track.selected .sf-ms-t-name { font-weight: 600; }
 .sf-ms-t-sub {
-    font-size: 13.5px; font-weight: 500; color: #8e8e93;
+    font-size: 12px; font-weight: 400; color: #8e8e93;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
 }
 .sf-ms-t-dot {
-    width: 6px; height: 6px; border-radius: 50%; background: #111111;
+    width: 5px; height: 5px; border-radius: 50%; background: #111111; opacity: 0.7;
     flex-shrink: 0; margin-right: 4px;
 }
 `;
@@ -596,7 +597,9 @@
             });
         }
 
-        S.shelf = { open: openBookshelf, close: () => { if (shelfDlg.open) shelfDlg.close(); }, isOpen: () => shelfDlg.open };
+        shelfDlg.addEventListener('close', () => S.setNativeBarColor?.(null));
+        const openShelfWrapped = (...args) => { S.setNativeBarColor?.('#ffffff'); return openBookshelf(...args); };
+        S.shelf = { open: openShelfWrapped, close: () => { if (shelfDlg.open) shelfDlg.close(); S.setNativeBarColor?.(null); }, isOpen: () => shelfDlg.open };
         S.mount('shelf', () => { shelfDlg.remove(); shStyleEl?.remove(); delete S.shelf; });
     });
 })();

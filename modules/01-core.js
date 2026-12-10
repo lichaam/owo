@@ -816,28 +816,77 @@ dialog.sf-sheet * { box-sizing: border-box; }
             },
             _ttBackdropMod: null,
             _nativeBarOverride: null,
-            triggerTtWindowBackdrop() {
-                const run = () => {
+            async _loadTtBackdropMod() {
+                if (this._ttBackdropMod !== null) return this._ttBackdropMod;
+                const candidates = ['/scripts/window-backdrop.js', '../../../../scripts/window-backdrop.js'];
+                for (const u of candidates) {
                     try {
-                        if (this._ttBackdropMod === null) {
-                            this._ttBackdropMod = import('/scripts/window-backdrop.js').catch(() => false);
+                        const mod = await import(u);
+                        if (mod) { this._ttBackdropMod = mod; return mod; }
+                    } catch {}
+                }
+                this._ttBackdropMod = false;
+                return false;
+            },
+            triggerTtWindowBackdrop(hexColor) {
+                const run = async () => {
+                    try {
+                        const mod = await this._loadTtBackdropMod();
+                        if (mod) {
+                            const fns = ['applyWindowBackdrop', 'publishWindowBackdrop', 'syncWindowBackdrop', 'refreshWindowBackdrop', 'scheduleWindowBackdropPublish', 'notifyWindowBackdropChanged'];
+                            for (const name of fns) {
+                                if (typeof mod[name] === 'function') {
+                                    try { mod[name](); } catch {}
+                                }
+                            }
                         }
-                        Promise.resolve(this._ttBackdropMod).then(mod => {
-                            if (!mod) return;
+                        if (hexColor && window.__TAURI_INTERNALS__?.invoke) {
+                            let rev = 0;
                             try {
-                                if (typeof mod.applyWindowBackdrop === 'function') mod.applyWindowBackdrop();
-                                else if (typeof mod.syncWindowBackdrop === 'function') mod.syncWindowBackdrop();
-                                else if (typeof mod.refreshWindowBackdrop === 'function') mod.refreshWindowBackdrop();
+                                const snap = window.__TAURITAVERN__?.api?.layout?.getSnapshot?.();
+                                if (snap && typeof snap.revision === 'number') rev = snap.revision;
                             } catch {}
-                        });
+                            const tryCmds = [
+                                ['plugin:window-layout|set_window_backdrop', { revision: rev, backgroundColor: hexColor, background_color: hexColor, color: hexColor }],
+                                ['set_window_backdrop', { revision: rev, backgroundColor: hexColor, background_color: hexColor, color: hexColor }],
+                            ];
+                            for (const [cmd, args] of tryCmds) {
+                                try { await window.__TAURI_INTERNALS__.invoke(cmd, args); break; } catch {}
+                            }
+                        }
                     } catch {}
                 };
                 requestAnimationFrame(() => requestAnimationFrame(run));
             },
+            async debugTtBackdrop() {
+                const lines = [];
+                try {
+                    const mod = await this._loadTtBackdropMod();
+                    if (mod) {
+                        const keys = Object.keys(mod);
+                        lines.push('backdrop模组: OK (' + keys.join(', ') + ')');
+                        const fn = mod.applyWindowBackdrop || mod[keys.find(k => typeof mod[k] === 'function')];
+                        if (typeof fn === 'function') lines.push('源码片段: ' + fn.toString().replace(/\s+/g, ' ').slice(0, 180));
+                    } else {
+                        lines.push('backdrop模组: 未找到 /scripts/window-backdrop.js');
+                    }
+                } catch (e) { lines.push('backdrop错: ' + e.message); }
+                try {
+                    const tt = window.__TAURITAVERN__;
+                    lines.push('TT API: ' + (tt ? Object.keys(tt.api || tt).join(', ') : '无') + ' | IPC: ' + (!!window.__TAURI_INTERNALS__?.invoke));
+                } catch {}
+                try {
+                    const bbg = getComputedStyle(d.body).backgroundColor;
+                    const bg1 = d.getElementById('bg1');
+                    const bg1c = bg1 ? getComputedStyle(bg1).backgroundColor : '无';
+                    lines.push('body=' + bbg + ' | bg1=' + bg1c);
+                } catch {}
+                return lines.join('\n');
+            },
             setNativeBarColor(color) {
                 const next = color ? String(color).trim() : null;
                 if (this._nativeBarOverride === next && next !== null) {
-                    this.triggerTtWindowBackdrop();
+                    this.triggerTtWindowBackdrop(next);
                     return;
                 }
                 this._nativeBarOverride = next;
@@ -859,15 +908,24 @@ dialog.sf-sheet * { box-sizing: border-box; }
                     else metas.forEach(m => { if (m.hasAttribute('media')) m.removeAttribute('media'); m.setAttribute('content', topCol); });
                     d.documentElement.style.setProperty('background', topCol, 'important'); d.documentElement.style.setProperty('background-color', topCol, 'important'); d.documentElement.style.setProperty('background-image', 'none', 'important');
                     d.body.style.setProperty('background', botCol, 'important'); d.body.style.setProperty('background-color', botCol, 'important'); d.body.style.setProperty('background-image', 'none', 'important');
+                    if (this._nativeBarOverride) {
+                        d.documentElement.style.setProperty('--SmartThemeBodyColor', topCol, 'important');
+                        d.documentElement.style.setProperty('--SmartThemeBlurTintColor', topCol, 'important');
+                    } else {
+                        d.documentElement.style.removeProperty('--SmartThemeBodyColor');
+                        d.documentElement.style.removeProperty('--SmartThemeBlurTintColor');
+                    }
                     ['bg1', 'bg_custom'].forEach(id => { const el = d.getElementById(id); if (el) { el.style.setProperty('background', topCol, 'important'); el.style.setProperty('background-color', topCol, 'important'); el.style.setProperty('background-image', 'none', 'important'); } });
-                    this.triggerTtWindowBackdrop();
+                    this.triggerTtWindowBackdrop(topCol);
                 } else {
                     this._nativeBarOverride = null;
                     if (vp && origViewport !== null) { vp.setAttribute('content', origViewport); origViewport = null; }
                     d.querySelectorAll('meta[name="theme-color"][data-sf-added="1"]').forEach(m => m.remove());
                     if (origThemeMetas !== null) { origThemeMetas.forEach(it => { if (!it.el.isConnected) return; if (it.content === null) it.el.removeAttribute('content'); else it.el.setAttribute('content', it.content); if (it.media === null) it.el.removeAttribute('media'); else it.el.setAttribute('media', it.media); }); origThemeMetas = null; }
                     ['background', 'background-color', 'background-image'].forEach(p => { d.documentElement.style.removeProperty(p); d.body.style.removeProperty(p); ['bg1', 'bg_custom'].forEach(id => d.getElementById(id)?.style.removeProperty(p)); });
-                    this.triggerTtWindowBackdrop();
+                    d.documentElement.style.removeProperty('--SmartThemeBodyColor');
+                    d.documentElement.style.removeProperty('--SmartThemeBlurTintColor');
+                    this.triggerTtWindowBackdrop(null);
                 }
             },
             applyAppearance() {
