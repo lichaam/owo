@@ -109,7 +109,7 @@ body.sf-reading #chat, body.sf-reading .sf-chat-clone {
     touch-action: none !important; user-select: none !important; -webkit-user-select: none !important;
 }
 body.sf-reading .mes_text, #wr-txt-reader .wr-txt-text { user-select: text !important; -webkit-user-select: text !important; }
-body.sf-reading #chat > :not(.sf-active):not(.sf-preload):not(#sf-header):not(#sf-footer) { display: none !important; }
+body.sf-reading:not(.sf-scroll-mode) #chat > :not(.sf-active):not(.sf-preload):not(#sf-header):not(#sf-footer) { display: none !important; }
 
 #sf-header, #sf-footer { display: none; }
 body.sf-reading #chat > #sf-header, body.sf-reading .sf-chat-clone > .sf-header-clone {
@@ -128,7 +128,6 @@ body.sf-reading #chat > #sf-footer, body.sf-reading .sf-chat-clone > .sf-footer-
     font-size: 11px !important; color: var(--sf-ink, #1a1b1e) !important; opacity: 0.42 !important;
     font-variant-numeric: tabular-nums !important; pointer-events: none !important;
 }
-body.sf-reading:not(.sf-show-words) :is(#sf-footer, .sf-footer-clone) > span:first-child { visibility: hidden !important; }
 
 /* 正文分栏排版 */
 body.sf-reading :is(#chat, .sf-chat-clone) > .mes:is(.sf-active, .sf-preload) {
@@ -198,7 +197,7 @@ body.sf-reading :is(#chat, .sf-chat-clone) .mes_text :is(em, i:not([class*="fa-"
     text-indent: 0 !important; letter-spacing: 0 !important;
     border: 1px solid color-mix(in srgb, var(--sf-ink, #333336) 15%, transparent) !important;
     border-radius: 5px 5px 5px 1px !important;
-    background: color-mix(in srgb, var(--sf-ink, #333336) 2.5%, transparent) !important;
+    background: transparent !important;
     font-size: 10.5px !important; line-height: 1 !important;
     font-variant-numeric: tabular-nums !important;
     color: color-mix(in srgb, var(--sf-ink, #333336) 44%, transparent) !important;
@@ -280,8 +279,8 @@ body.sf-reading.sf-scroll-mode #chat > .mes[mesid] {
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid][data-sf-ch]::before {
     content: attr(data-sf-ch) !important;
     display: block !important;
-    font-size: 24px !important;
-    font-weight: 700 !important;
+    font-size: 26px !important;
+    font-weight: 600 !important;
     letter-spacing: -0.01em !important;
     line-height: 1.35 !important;
     color: var(--sf-ink, #1a1b1e) !important;
@@ -730,7 +729,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
             dir: '<svg viewBox="0 0 24 24"><line x1="4.5" y1="7" x2="19.5" y2="7"/><line x1="4.5" y1="12" x2="19.5" y2="12"/><line x1="4.5" y1="17" x2="13.5" y2="17"/></svg>',
             flip: '<svg viewBox="0 0 24 24"><path d="M3.5 6.5c2.5-1.2 5.5-1.2 8.5 0 3-1.2 6-1.2 8.5 0v11.5c-2.5-1.2-5.5-1.2-8.5 0-3-1.2-6-1.2-8.5 0z"/><line x1="12" y1="6.5" x2="12" y2="18"/></svg>',
             sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M5.99 5.99l1.42 1.42M16.59 16.59l1.42 1.42M3.5 12h2M18.5 12h2M5.99 18.01l1.42-1.42M16.59 7.41l1.42-1.42"/></svg>',
-            book: '<svg viewBox="0 0 24 24"><path d="M15.8 5.2l3 3c.6.6.6 1.6 0 2.2l-7.8 7.8-4.4 1.1 1.1-4.4 6.5-6.5"/><path d="M13.8 7.2l3 3M8.1 15.1l2.8 2.8"/></svg>',
+            book: '<svg viewBox="0 0 24 24"><path d="M16.8 3.8a2.1 2.1 0 0 1 3 3L8.4 18.2l-4.2 1.2 1.2-4.2L16.8 3.8z"/><path d="M14.6 6l3.4 3.4"/></svg>',
             close: '<svg class="sf-svg" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
             play: sv('<polygon points="6 4 20 12 6 20 6 4"/>', 11, 1),
             playOutline: sv('<polygon points="7 4 19 12 7 20 7 4"/>', 16, 0),
@@ -750,7 +749,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
             loop: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
             one: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><path d="M12 9v6"/></svg>',
             shuffle: '<svg class="sf-svg" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
-            note: '<svg viewBox="0 0 24 24"><path d="M9.8 16.8V7.2c0-.7.5-1.2 1.2-1.4l6.8-1.4c.7-.1 1.2.4 1.2 1.1v8.7"/><path d="M9.8 10.3l9.2-1.8"/><path d="M9.6 16.8c0 1.4-1.2 2.4-2.6 2.4s-2.4-.9-2.4-2.1c0-1.3 1.1-2.2 2.5-2.2.8 0 1.5.2 2 .6"/><path d="M18.8 14.9c0 1.3-1.1 2.3-2.5 2.3s-2.3-.9-2.3-2c0-1.2 1.1-2.1 2.4-2.1.7 0 1.4.2 1.8.5"/></svg>'
+            note: '<svg viewBox="0 0 24 24"><path d="M11 16.8V5.6l7.8-1.9v3.1L11 8.7"/><circle cx="8.4" cy="17.1" r="2.7"/></svg>'
         };
 
         const STORAGE_KEY = 'st_folio_reader_v1';
@@ -1116,7 +1115,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
                     return;
                 }
                 if (act === 'mark') {
-                    S.quotes.add({ text: ctx.text, note: '', source: ctx.source, title: ctx.title, meta: ctx.meta, bookId: ctx.bookId, mesId: ctx.mesId });
+                    S.quotes.add({ text: ctx.text, note: '', source: ctx.source, title: ctx.title, meta: ctx.meta, bookId: ctx.bookId, mesId: ctx.mesId, cover: ctx.cover || '' });
                     w.getSelection?.()?.removeAllRanges?.();
                     S.showToast('已标记');
                     return;
@@ -1151,7 +1150,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
                         S.quotes.updateNote(ctx.editId, ctx.source || 'txt', noteVal);
                         S.showToast('已更新想法');
                     } else {
-                        S.quotes.add({ text: ctx.text || '', note: noteVal, source: ctx.source || 'txt', title: ctx.title || '', meta: ctx.meta || '', bookId: ctx.bookId || '', mesId: ctx.mesId || '' });
+                        S.quotes.add({ text: ctx.text || '', note: noteVal, source: ctx.source || 'txt', title: ctx.title || '', meta: ctx.meta || '', bookId: ctx.bookId || '', mesId: ctx.mesId || '', cover: ctx.cover || '' });
                         S.showToast(noteVal ? '已保存想法' : '已标记');
                     }
                     pop.classList.remove('open');
@@ -1176,28 +1175,72 @@ dialog.sf-sheet * { box-sizing: border-box; }
                 const needle = item.text.trim();
                 if (!needle || needle.length < 2) return;
                 const walker = d.createTreeWalker(root, w.NodeFilter?.SHOW_TEXT || 4);
-                let node;
+                const nodes = [];
+                let node, matched = false;
                 while ((node = walker.nextNode())) {
                     if (node.parentElement?.closest?.('.sf-marked, .sf-mark-pin, script, style, textarea')) continue;
-                    const pos = node.nodeValue ? node.nodeValue.indexOf(needle) : -1;
-                    if (pos === -1) continue;
-                    try {
-                        const range = d.createRange();
-                        range.setStart(node, pos);
-                        range.setEnd(node, pos + needle.length);
-                        const span = d.createElement('span');
-                        span.className = 'sf-marked';
-                        span.dataset.sfMarkId = item.id;
-                        span.dataset.sfMarkSrc = source;
-                        range.surroundContents(span);
-                        const pin = d.createElement('span');
-                        pin.className = 'sf-mark-pin';
-                        pin.dataset.sfMarkId = item.id;
-                        pin.dataset.sfMarkSrc = source;
-                        pin.textContent = item.note ? '注' : String(idx + 1);
-                        span.after(pin);
-                    } catch {}
-                    break;
+                    const val = node.nodeValue || '';
+                    if (!val) continue;
+                    nodes.push(node);
+                    const pos = val.indexOf(needle);
+                    if (pos !== -1) {
+                        try {
+                            const range = d.createRange();
+                            range.setStart(node, pos);
+                            range.setEnd(node, pos + needle.length);
+                            const span = d.createElement('span');
+                            span.className = 'sf-marked';
+                            span.dataset.sfMarkId = item.id;
+                            span.dataset.sfMarkSrc = source;
+                            range.surroundContents(span);
+                            const pin = d.createElement('span');
+                            pin.className = 'sf-mark-pin';
+                            pin.dataset.sfMarkId = item.id;
+                            pin.dataset.sfMarkSrc = source;
+                            pin.textContent = item.note ? '注' : String(idx + 1);
+                            span.after(pin);
+                            matched = true;
+                        } catch {}
+                        break;
+                    }
+                }
+                if (!matched && nodes.length) {
+                    const segs = [];
+                    let full = '';
+                    for (const n of nodes) {
+                        const start = full.length;
+                        const v = n.nodeValue || '';
+                        full += v;
+                        segs.push({ node: n, start, end: full.length });
+                    }
+                    let pos = full.indexOf(needle);
+                    let matchLen = needle.length;
+                    if (pos === -1) {
+                        const normNeedle = needle.replace(/\s+/g, '');
+                        if (normNeedle.length >= 4) {
+                            const tail = normNeedle.slice(-Math.min(12, normNeedle.length));
+                            pos = full.indexOf(tail);
+                            matchLen = tail.length;
+                        }
+                    }
+                    if (pos !== -1) {
+                        const endPos = pos + matchLen;
+                        const seg = segs.find(s => endPos > s.start && endPos <= s.end);
+                        if (seg) {
+                            try {
+                                const relEnd = Math.min(seg.node.nodeValue.length, endPos - seg.start);
+                                const range = d.createRange();
+                                range.setStart(seg.node, relEnd);
+                                range.setEnd(seg.node, relEnd);
+                                const pin = d.createElement('span');
+                                pin.className = 'sf-mark-pin';
+                                pin.dataset.sfMarkId = item.id;
+                                pin.dataset.sfMarkSrc = source;
+                                pin.textContent = item.note ? '注' : String(idx + 1);
+                                range.insertNode(pin);
+                            } catch {}
+                        }
+                    }
                 }
             });
         }
@@ -1238,7 +1281,8 @@ dialog.sf-sheet * { box-sizing: border-box; }
                     const ctx = S.getCtx(), ch = ctx?.characters?.[ctx.characterId];
                     const cardName = ch?.name || ch?.data?.name || ctx?.name2 || mes?.getAttribute('ch_name') || '酒馆';
                     const mid = mes?.getAttribute('mesid') || '0';
-                    activeSelCtx = { text: txt, source: 'ai', mesId: mid, title: cardName, meta: `第 ${Number(mid) + 1} 章` };
+                    const cover = ch?.avatar ? `/characters/${encodeURIComponent(ch.avatar)}` : (mes?.querySelector('.avatar img')?.getAttribute('src') || '');
+                    activeSelCtx = { text: txt, source: 'ai', mesId: mid, title: cardName, meta: `第 ${Number(mid) + 1} 章`, cover };
                     ensureSelBar().classList.add('open');
                 } else {
                     activeSelCtx = null;
@@ -1251,7 +1295,7 @@ dialog.sf-sheet * { box-sizing: border-box; }
             add(item) {
                 const src = item?.source === 'ai' ? 'ai' : 'txt';
                 const arr = readQuotes(src);
-                arr.unshift({ id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, text: String(item.text || '').trim(), note: String(item.note || '').trim(), source: src, bookId: item.bookId || '', mesId: item.mesId || '', bookTitle: item.title || '', meta: item.meta || '', at: Date.now() });
+                arr.unshift({ id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, text: String(item.text || '').trim(), note: String(item.note || '').trim(), source: src, bookId: item.bookId || '', mesId: item.mesId || '', bookTitle: item.title || '', meta: item.meta || '', cover: item.cover || '', at: Date.now() });
                 writeQuotes(src, arr);
                 S.emit('quotes:change', src);
             },

@@ -605,7 +605,7 @@
             const ch = activeTxtBook.chapters[idx];
             const { title } = extractBookMeta(activeTxtBook.title);
             txtTitleEl.textContent = `${title} · ${ch.title}`;
-            txtWordsEl.textContent = ch.len ? `${ch.len.toLocaleString()} 字` : '';
+            txtWordsEl.textContent = '';
         }
         function layoutTxt() {
             if (!activeTxtBook || !txtReader.classList.contains('open')) return;
@@ -617,14 +617,14 @@
                     txtTextEl.style.removeProperty('--sf-col-w'); txtVp.scrollLeft = 0;
                     const ms = Math.max(0, txtVp.scrollHeight - txtVp.clientHeight);
                     const pct = ms > 2 ? Math.min(100, Math.max(0, Math.round((txtVp.scrollTop / ms) * 100))) : 100;
-                    txtProgEl.textContent = settings.showPercent ? `${pct}%` : '';
+                    txtWordsEl.textContent = settings.showPercent ? `${pct}%` : ''; txtProgEl.textContent = '';
                 } else {
                     txtTextEl.style.setProperty('--sf-col-w', `${cw}px`);
                     const tp = Math.max(1, Math.ceil((txtVp.scrollWidth + 32) / (cw + 40)));
                     txtPage = Math.max(0, Math.min(txtPage, tp - 1));
                     txtVp.scrollLeft = txtPage * (cw + 40);
                     const pct = Math.min(100, Math.max(1, Math.round(((txtPage + 1) / tp) * 100)));
-                    txtProgEl.textContent = settings.showPercent ? `${txtPage + 1} / ${tp} · ${pct}%` : `${txtPage + 1} / ${tp}`;
+                    txtWordsEl.textContent = settings.showPercent ? `${txtPage + 1} / ${tp} · ${pct}%` : `${txtPage + 1} / ${tp}`; txtProgEl.textContent = '';
                 }
             }
             if (ch) txtTitleEl.textContent = `${extractBookMeta(activeTxtBook.title).title} · ${ch.title}`;
@@ -647,14 +647,14 @@
                 const ch = activeTxtBook.chapters[curIdx];
                 if (ch) {
                     txtTitleEl.textContent = `${extractBookMeta(activeTxtBook.title).title} · ${ch.title}`;
-                    txtWordsEl.textContent = ch.len ? `${ch.len.toLocaleString()} 字` : '';
+                    txtWordsEl.textContent = '';
                 }
                 saveTxtProgress();
                 S.emit('txt:change');
             }
             const totalCh = Math.max(1, activeTxtBook.chapters.length);
             const pct = Math.min(100, Math.max(1, Math.round(((curIdx + 1) / totalCh) * 100)));
-            txtProgEl.textContent = settings.showPercent ? `${pct}%` : '';
+            txtWordsEl.textContent = settings.showPercent ? `${pct}%` : ''; txtProgEl.textContent = '';
             clearTimeout(txtScrollSaveTimer);
             txtScrollSaveTimer = setTimeout(saveCurrentTxtScroll, 220);
         }, { passive: true });
@@ -853,13 +853,20 @@
                 list.forEach((item, idx) => {
                     const bk = quoteSrcTab === 'txt' ? txtBooks.find(b => b.id === item.bookId) : null;
                     const { title, author } = extractBookMeta(bk?.title || item.bookTitle || (quoteSrcTab === 'ai' ? '酒馆' : 'Book'));
+                    let covUrl = bk?.cover || item.cover || '';
+                    if (!covUrl && quoteSrcTab === 'ai') {
+                        const ctx = S.getCtx?.();
+                        const chars = ctx?.characters || [];
+                        const hit = chars.find(c => c && (c.name === item.bookTitle || c.data?.name === item.bookTitle)) || chars[ctx?.characterId];
+                        if (hit?.avatar) covUrl = `/characters/${encodeURIComponent(hit.avatar)}`;
+                    }
                     const card = d.createElement('div'); card.className = 'sf-fav-card'; card.style.position = 'relative';
                     card.innerHTML = `
                         <button type="button" data-q-del="${item.id}" style="position:absolute;top:8px;right:8px;border:0;background:transparent;color:#a1a1aa;font-size:14px;cursor:pointer;padding:2px 4px;">×</button>
                         <div class="sf-fav-quote-ico">“</div>
                         <div class="sf-fav-text">${item.text}</div>${item.note ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.08);font-size:11.5px;color:#6b7280;line-height:1.5;">${item.note}</div>` : ""}
                         <div class="sf-fav-foot">
-                            <div class="sf-fav-mini-cov">${bk?.cover ? `<img src="${bk.cover}" alt="">` : ''}</div>
+                            <div class="sf-fav-mini-cov">${covUrl ? `<img src="${covUrl}" alt="">` : ''}</div>
                             <div class="sf-fav-book">
                                 <div class="sf-fav-bt">${title}</div>
                                 <div class="sf-fav-ba">${item.meta || author || (quoteSrcTab === 'ai' ? 'AI' : 'TXT')}</div>

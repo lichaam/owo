@@ -60,8 +60,7 @@
                     <button type="button" class="wr-top-btn" data-wr="music-tab" title="听歌">${ICONS.note}</button>
                     <button type="button" class="wr-top-btn" data-wr="more" title="更多">${ICONS.more}</button>
                     <div id="wr-more-pop">
-                        <button type="button" data-wr="edit-mes">编辑</button>
-                        <button type="button" data-wr="info">思维链</button>
+                        <button type="button" data-wr="info">Thinking</button>
                         <button type="button" data-wr="mes-menu">消息菜单</button>
                     </div>
                 </div>
@@ -78,7 +77,6 @@
                 </div>
                 <div class="wr-dock">
                     <button type="button" class="wr-dock-btn" data-dock="dir">${ICONS.dir}<span>目录</span></button>
-                    <button type="button" class="wr-dock-btn" data-dock="ver">${VER_ICON}<span>版本</span></button>
                     <button type="button" class="wr-dock-btn" data-dock="bg">${ICONS.sun}<span>背景</span></button>
                     <button type="button" class="wr-dock-btn" data-dock="aa"><span class="wr-dock-aa">Aa</span><span>排版</span></button>
                 </div>
@@ -190,7 +188,6 @@
                     <div class="wr-aa-row"><span class="wr-aa-label">上边距</span><input type="range" class="wr-range" data-aa-range="topSpace" min="0" max="90" step="2" value="${settings.topSpace}"><span class="wr-aa-val" data-aa-out="topSpace">${settings.topSpace}px</span></div>
                     <div class="wr-aa-row"><span class="wr-aa-label">下边距</span><input type="range" class="wr-range" data-aa-range="bottomSpace" min="0" max="90" step="2" value="${settings.bottomSpace}"><span class="wr-aa-val" data-aa-out="bottomSpace">${settings.bottomSpace}px</span></div>
                     <div class="wr-toggle-row"><span>首行缩进</span><input type="checkbox" class="sf-switch" data-aa-chk="paraIndent" ${settings.paraIndent ? 'checked' : ''}></div>
-                    <div class="wr-toggle-row"><span>显示字数</span><input type="checkbox" class="sf-switch" data-aa-chk="showWordCount" ${settings.showWordCount ? 'checked' : ''}></div>
                     <div class="wr-toggle-row"><span>显示进度</span><input type="checkbox" class="sf-switch" data-aa-chk="showPercent" ${settings.showPercent ? 'checked' : ''}></div>
                     <button type="button" class="sf-ghost-btn" data-aa-reset="1" style="margin-top:6px;">重置排版</button>
                 `;
@@ -280,7 +277,7 @@
             const wr = e.target.closest('[data-wr]')?.dataset.wr;
             if (wr === 'shelf') S.shelf?.open?.();
             else if (wr === 'sidebar') { closeHud(); S.bars?.setSide?.(true); }
-            else if (wr === 'txt-hub') S.txt?.openHub?.();
+            else if (wr === 'txt-hub') { if (S.txt?.activeBook?.()) S.txt.openHub(); else { closeHud(); S.reader?.editActive?.(); } }
             else if (wr === 'music-tab') { hudTab = hudTab === 'music' ? '' : 'music'; renderSubpanel(); }
             else if (wr === 'more') hud.querySelector('#wr-more-pop').classList.toggle('open');
             else if (wr === 'edit-mes') { closeHud(); S.reader?.editActive?.(); }

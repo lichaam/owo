@@ -1717,19 +1717,19 @@
                 display: flex !important;
                 align-items: center !important;
                 flex-wrap: wrap !important;
-                gap: 6px !important;
+                gap: 14px !important;
                 margin: -4px 0 12px !important;
-                font-size: 11.5px !important;
+                font-size: 12px !important;
                 color: var(--sf-ui-muted, #8e8e93) !important;
             }
             #sf-info .sf-v2-pill {
                 display: inline-flex !important;
                 align-items: center !important;
-                padding: 2px 8px !important;
-                border-radius: 999px !important;
-                background: var(--sf-ui-surface, #f4f4f6) !important;
-                color: var(--sf-ui-fg2, #52525b) !important;
-                font-size: 11px !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                color: var(--sf-ui-muted, #8e8e93) !important;
+                font-size: 12px !important;
                 font-variant-numeric: tabular-nums !important;
             }
             #sf-info .sf-v2-sec-h {
@@ -1967,9 +1967,9 @@
         infoDlg.id = 'sf-info'; infoDlg.className = 'sf-sheet';
         infoDlg.innerHTML = `
             <div class="sf-handle"></div>
-            <div class="sf-sheet-head"><h2>思维链</h2><button type="button" class="sf-circle-btn" data-close>${ICONS.close}</button></div>
+            <div class="sf-sheet-head"><h2>Thinking</h2><button type="button" class="sf-circle-btn" data-close>${ICONS.close}</button></div>
             <div class="sf-v2-meta">
-                <span class="sf-v2-pill" data-timer>耗时 --</span>
+                <span class="sf-v2-pill" data-timer>Time --</span>
                 <span class="sf-v2-pill" data-tokens>Token --</span>
                 <span class="sf-v2-pill" data-state style="display:none;"></span>
             </div>
@@ -4485,7 +4485,7 @@
             const msg = ctx?.chat?.[mesId];
             let tStr = infoMessage.querySelector('.mes_timer')?.textContent?.trim();
             if (!tStr && msg?.gen_started && msg?.gen_finished) { const ms = new Date(msg.gen_finished) - new Date(msg.gen_started); if (Number.isFinite(ms) && ms >= 0) tStr = `${(ms / 1000).toFixed(1)}s`; }
-            infoDlg.querySelector('[data-timer]').textContent = `耗时 ${tStr || '--'}`;
+            infoDlg.querySelector('[data-timer]').textContent = `Time ${tStr || '--'}`;
             const tok = infoMessage.querySelector('.tokenCounterDisplay')?.textContent?.trim() || (msg?.extra?.token_count != null ? String(msg.extra.token_count) : '');
             infoDlg.querySelector('[data-tokens]').textContent = `Token ${tok || '--'}`;
             const thinking = infoMessage.dataset.reasoningState === 'thinking';

@@ -51,16 +51,15 @@
             const ctx = getCtx(), ch = ctx?.characters?.[ctx.characterId], cardName = ch?.name || ch?.data?.name || ctx?.name2 || active.getAttribute('ch_name') || '';
             const chNum = (Number(active.getAttribute('mesid')) || 0) + 1;
             heading.textContent = `Chapter ${chNum}${cardName ? ' · ' + cardName : ''}`.trim();
-            const len = getCachedWordCount(active);
-            footLeft.textContent = len ? `${len.toLocaleString()} 字` : '';
+            footRight.textContent = '';
             if (settings.flipMode === 'scroll') {
                 const ms = Math.max(0, chat.scrollHeight - chat.clientHeight);
                 const pct = ms > 2 ? Math.min(100, Math.max(0, Math.round((chat.scrollTop / ms) * 100))) : 100;
-                footRight.textContent = settings.showPercent ? `${pct}%` : '';
+                footLeft.textContent = settings.showPercent ? `${pct}%` : '';
             } else {
                 const tp = cachedTp || totalPagesOf(active);
                 const pct = Math.min(100, Math.max(1, Math.round(((page + 1) / tp) * 100)));
-                footRight.textContent = settings.showPercent ? `${page + 1} / ${tp} · ${pct}%` : `${page + 1} / ${tp}`;
+                footLeft.textContent = settings.showPercent ? `${page + 1} / ${tp} · ${pct}%` : `${page + 1} / ${tp}`;
             }
         }
 
@@ -233,6 +232,7 @@
             }
             if (!active || !list.includes(active)) { cancelTurn(); selectMessage(list[Math.min(activeIndex, list.length - 1)] || list[list.length - 1]); }
             else { active.classList.remove('sf-preload'); active.classList.add('sf-active'); layout(); }
+            refreshAiMarks();
         }
         const schedule = () => { if (enabled && !frame && !destroyed) frame = w.requestAnimationFrame(sync); };
 
