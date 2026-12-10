@@ -28,9 +28,9 @@
                     <button type="button" class="wr-top-btn" data-wr="music-tab" title="听歌">${ICONS.note}</button>
                     <button type="button" class="wr-top-btn" data-wr="more" title="更多">${ICONS.more}</button>
                     <div id="wr-more-pop">
-                        <button type="button" data-wr="edit-mes">编辑当前楼层</button>
-                        <button type="button" data-wr="info">查看思维链</button>
-                        <button type="button" data-wr="bot-bar">打开输入栏</button>
+                        <button type="button" data-wr="edit-mes">编辑</button>
+                        <button type="button" data-wr="info">思维链</button>
+                        <button type="button" data-wr="mes-menu">消息菜单</button>
                         <button type="button" data-wr="exit-txt" style="display:none;">退出小说回酒馆</button>
                     </div>
                 </div>
@@ -226,7 +226,7 @@
             else if (wr === 'more') hud.querySelector('#wr-more-pop').classList.toggle('open');
             else if (wr === 'edit-mes') { closeHud(); S.reader?.editActive?.(); }
             else if (wr === 'info') { closeHud(); S.modals?.openInfo?.(); }
-            else if (wr === 'bot-bar') { closeHud(); if (S.txt?.activeBook?.()) S.txt.closeReader(false); S.bars?.setBot?.(true); }
+            else if (wr === 'mes-menu') { closeHud(); S.modals?.openMesMenu?.(); }
             else if (wr === 'exit-txt') { closeHud(); S.txt?.closeReader?.(false); }
             else if (wr === 'ch-prev' || wr === 'ch-next') {
                 const dlt = wr === 'ch-prev' ? -1 : 1, book = S.txt?.activeBook?.();

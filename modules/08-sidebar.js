@@ -20,7 +20,7 @@
         ];
         const DEFAULT_EXT_BANNER = 'https://u.pone.rs/bxlvnlfq.jpeg';
         const EXT_QUOTE_TEXT = '僕は君に会う為に生まれてきたのかもしれない。';
-        const DEFAULT_BIO_TEXT = 'Quiet hours, endless pages — collecting fragments of midnight & ink.';
+        const DEFAULT_BIO_TEXT = 'Quiet hours, endless pages';
 
         /* 严格按用户指定的 9 个超短中文命名（3x3 整齐排列） */
         const EXT_LABEL_MAP = {
@@ -964,9 +964,10 @@
             body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid {
                 display: grid !important;
                 grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                grid-auto-rows: 74px !important;
                 row-gap: 8px !important;
                 column-gap: 10px !important;
-                align-items: center !important;
+                align-items: start !important;
                 width: 100% !important;
                 margin-top: 8px !important;
                 padding: 0 2px !important;
@@ -1054,11 +1055,11 @@
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle > :not(.sf-ext-tile-box):not(.sf-ext-short-lb) {
                 display: none !important;
             }
-            /* 方形图标/小组件本体：默认无描边，支持在工作台开启自定义描边颜色 */
+            /* 方形图标/小组件本体：精确像素对齐（1x1=54px，两行+8px间距正好=136px，与2x2大组件顶底完全齐平） */
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box {
                 position: relative !important;
-                width: 86% !important;
-                aspect-ratio: 1 / 1 !important;
+                width: 54px !important;
+                height: 54px !important;
                 border-radius: 13px !important;
                 background: #f4f4f6 !important;
                 border: var(--sf-tile-border-w, 0px) solid var(--sf-tile-border-c, #e4e4e7) !important;
@@ -1072,7 +1073,17 @@
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext [data-desk-size="2x2"] .sf-ext-tile-box {
                 width: 100% !important;
+                height: 136px !important;
                 border-radius: 18px !important;
+            }
+            #top-settings-holder .sf-ext-grid > [data-desk-size="4x3"] {
+                grid-column: 1 / -1 !important;
+                grid-row: span 3 !important;
+                width: 100% !important;
+            }
+            #top-settings-holder .sf-ext-grid.is-editing > .sf-ext-promo {
+                outline: 1.5px dashed rgba(17, 17, 17, 0.28) !important;
+                outline-offset: 2px !important;
             }
             /* 文件夹九宫格微缩预览 */
             #top-settings-holder .sf-fld-mini {
@@ -1765,6 +1776,149 @@
                 border-color: rgba(220, 38, 38, 0.2) !important;
             }
             #sf-info .sf-v2-op:disabled { opacity: 0.35 !important; }
+
+            /* 章节底部：作者有话说风格卡片（点击展开原生风版本切换条） */
+            .sf-author-note {
+                margin: 26px 0 8px !important;
+                padding: 14px 2px 6px !important;
+                border-top: 1px solid var(--sf-ui-line, rgba(0,0,0,0.07)) !important;
+                break-inside: avoid !important;
+                -webkit-column-break-inside: avoid !important;
+                user-select: none !important;
+                -webkit-user-select: none !important;
+                font-family: -apple-system, "SF Pro Text", "PingFang SC", sans-serif !important;
+            }
+            .sf-an-card {
+                cursor: pointer !important;
+                padding: 4px 2px !important;
+            }
+            .sf-an-card:active { opacity: 0.7 !important; }
+            .sf-an-head {
+                display: flex !important;
+                align-items: center !important;
+                gap: 9px !important;
+                margin-bottom: 8px !important;
+            }
+            .sf-an-ava {
+                width: 30px !important;
+                height: 30px !important;
+                border-radius: 50% !important;
+                overflow: hidden !important;
+                background: #f4f4f6 !important;
+                flex: 0 0 30px !important;
+                display: grid !important;
+                place-items: center !important;
+                font-size: 12px !important;
+                font-weight: 700 !important;
+                color: #71717a !important;
+            }
+            .sf-an-ava img {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
+                display: none !important;
+            }
+            .sf-an-ava img.is-loaded { display: block !important; }
+            .sf-an-name {
+                font-size: 13.5px !important;
+                font-weight: 600 !important;
+                color: var(--sf-ink, #1a1b1e) !important;
+                opacity: 0.85 !important;
+            }
+            .sf-an-quote {
+                font-size: 13px !important;
+                line-height: 1.65 !important;
+                color: var(--sf-ink, #1a1b1e) !important;
+                opacity: 0.72 !important;
+                letter-spacing: 0.01em !important;
+            }
+            .sf-an-swbar {
+                display: none !important;
+                flex-direction: column !important;
+                gap: 8px !important;
+                margin-top: 12px !important;
+                padding: 9px 10px !important;
+                border-radius: 12px !important;
+                background: var(--sf-ui-surface, rgba(0,0,0,0.04)) !important;
+            }
+            .sf-an-swbar.open { display: flex !important; }
+            .sf-an-swrow {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 6px !important;
+            }
+            .sf-an-btn {
+                border: 1px solid var(--sf-ui-line, rgba(0,0,0,0.08)) !important;
+                background: var(--sf-ui-bg, #ffffff) !important;
+                color: var(--sf-ui-fg, #1a1b1e) !important;
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                padding: 6px 11px !important;
+                border-radius: 999px !important;
+                cursor: pointer !important;
+                line-height: 1.2 !important;
+            }
+            .sf-an-btn:disabled { opacity: 0.35 !important; }
+            .sf-an-btn.danger { color: #dc2626 !important; border-color: rgba(220,38,38,0.2) !important; }
+            .sf-an-cnt {
+                font-size: 12px !important;
+                font-weight: 600 !important;
+                color: var(--sf-ui-fg2, #52525b) !important;
+                font-variant-numeric: tabular-nums !important;
+                padding: 4px 8px !important;
+                cursor: pointer !important;
+            }
+            .sf-an-pills {
+                display: none !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+                padding-top: 4px !important;
+                border-top: 1px solid var(--sf-ui-line, rgba(0,0,0,0.06)) !important;
+            }
+            .sf-an-pills.open { display: flex !important; }
+            .sf-an-pill {
+                border: 1px solid var(--sf-ui-line, rgba(0,0,0,0.08)) !important;
+                background: var(--sf-ui-bg, #ffffff) !important;
+                color: var(--sf-ui-fg2, #52525b) !important;
+                font-size: 11px !important;
+                font-weight: 600 !important;
+                min-width: 28px !important;
+                padding: 4px 8px !important;
+                border-radius: 8px !important;
+                cursor: pointer !important;
+            }
+            .sf-an-pill.is-cur {
+                background: var(--sf-ui-fg, #111111) !important;
+                color: var(--sf-ui-bg, #ffffff) !important;
+                border-color: var(--sf-ui-fg, #111111) !important;
+            }
+            /* 酒馆原生消息扩展菜单抽屉 (#sf-mes-menu) */
+            #sf-mes-menu .sf-mm-grid {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 9px !important;
+                margin-top: 6px !important;
+            }
+            #sf-mes-menu .sf-mm-btn {
+                border: 1px solid var(--sf-ui-line, rgba(0,0,0,0.08)) !important;
+                background: var(--sf-ui-surface, #f8f8fa) !important;
+                color: var(--sf-ui-fg, #111111) !important;
+                border-radius: 12px !important;
+                padding: 12px 8px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px !important;
+                font-size: 11.5px !important;
+                font-weight: 600 !important;
+                cursor: pointer !important;
+                text-align: center !important;
+            }
+            #sf-mes-menu .sf-mm-btn:active { opacity: 0.7 !important; transform: scale(0.97) !important; }
+            #sf-mes-menu .sf-mm-btn i { font-size: 15px !important; color: var(--sf-ui-fg2, #52525b) !important; }
+            #sf-mes-menu .sf-mm-btn.danger, #sf-mes-menu .sf-mm-btn.danger i { color: #dc2626 !important; }
         `;
 
         let sideTab = 'home', stripOpen = false, bioOpen = false, bioOpenFile = '', cachedServerAvatars = null, extEditMode = false;
@@ -1838,27 +1992,26 @@
         infoDlg.id = 'sf-info'; infoDlg.className = 'sf-sheet';
         infoDlg.innerHTML = `
             <div class="sf-handle"></div>
-            <div class="sf-sheet-head"><h2 data-v2-title>楼层与版本</h2><button type="button" class="sf-circle-btn" data-close>${ICONS.close}</button></div>
+            <div class="sf-sheet-head"><h2>思维链</h2><button type="button" class="sf-circle-btn" data-close>${ICONS.close}</button></div>
             <div class="sf-v2-meta">
                 <span class="sf-v2-pill" data-timer>耗时 --</span>
                 <span class="sf-v2-pill" data-tokens>Token --</span>
-                <span class="sf-v2-pill" data-swipe>1 / 1</span>
+                <span class="sf-v2-pill" data-state style="display:none;"></span>
             </div>
-            <div class="sf-v2-sec-h">
-                <span data-v2-sw-label>全部版本</span>
-                <button type="button" class="sf-v2-add-btn" data-v2-act="gen-swipe">+ 新生成一条</button>
-            </div>
-            <div class="sf-v2-swipes" data-v2-swipes></div>
-            <details class="sf-v2-cot" data-v2-cot>
-                <summary><span>思维链</span><small data-state style="font-weight:400;color:var(--sf-ui-muted);"></small></summary>
-                <div class="sf-v2-cot-body sf-reasoning-box" tabindex="0"></div>
-            </details>
-            <div class="sf-v2-ops">
-                <button type="button" class="sf-v2-op" data-v2-act="edit-floor">编辑正文</button>
-                <button type="button" class="sf-v2-op" data-v2-act="regen-floor">重新生成</button>
-                <button type="button" class="sf-v2-op danger" data-v2-act="del-floor">删除此楼层</button>
-            </div>
+            <div class="sf-reasoning-box" tabindex="0" style="min-height:110px;max-height:46dvh;"></div>
         `;
+        const mesMenuDlg = d.createElement('dialog');
+        mesMenuDlg.id = 'sf-mes-menu'; mesMenuDlg.className = 'sf-sheet';
+        mesMenuDlg.innerHTML = `
+            <div class="sf-handle"></div>
+            <div class="sf-sheet-head"><h2>消息菜单</h2><button type="button" class="sf-circle-btn" data-close>${ICONS.close}</button></div>
+            <div class="sf-mm-grid" data-mm-grid></div>
+        `;
+        d.body.appendChild(mesMenuDlg);
+        mesMenuDlg.addEventListener('click', e => {
+            if (e.target === mesMenuDlg) { const r = mesMenuDlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) mesMenuDlg.close(); }
+            if (e.target.closest('[data-close]')) mesMenuDlg.close();
+        });
         d.body.appendChild(infoDlg);
 
         const dirDlg = d.createElement('dialog');
@@ -2597,6 +2750,7 @@
             grid.replaceChildren();
             const customImgs = readJsonMap(EXT_TILE_IMGS_KEY);
             const customNames = readJsonMap(EXT_TILE_NAMES_KEY);
+            const bannerEl = holder.querySelector('#sf-ext-promo');
             const drawers = getAllDrawers(holder);
             const byId = new Map(drawers.map(dr => [dr.dataset.sfSlotKey || dr.id, dr]));
 
@@ -3205,6 +3359,7 @@
             const cfg = readDeskCfg();
             const customImgs = readJsonMap(EXT_TILE_IMGS_KEY);
             const customNames = readJsonMap(EXT_TILE_NAMES_KEY);
+            const bannerEl = holder.querySelector('#sf-ext-promo');
             const drawers = getAllDrawers(holder);
             const hiddenSet = new Set(cfg.hidden || []);
             const folderItemSet = new Set((cfg.folders || []).flatMap(f => f.items || []));
@@ -3345,6 +3500,15 @@
             nodeMap.set('deco', deco);
             const insertAt = Math.min(7, defaultOrder.length);
             defaultOrder.splice(insertAt, 0, 'deco');
+            if (bannerEl && cfg.sections?.extBanner !== false) {
+                bannerEl.dataset.deskKey = 'banner';
+                bannerEl.dataset.deskSize = '4x3';
+                nodeMap.set('banner', bannerEl);
+                defaultOrder.unshift('banner');
+            } else if (bannerEl) {
+                const extBox = holder.querySelector('.sf-side-ext-box');
+                if (extBox && bannerEl.parentElement !== extBox) extBox.prepend(bannerEl);
+            }
 
             /* 合并用户自定义排序 + 新增项 */
             const finalOrder = [];
@@ -3884,6 +4048,7 @@
                     }
 
                     if (e.target.closest('[data-ep-img-pick]')) {
+                        if (extEditMode) return;
                         openImgPicker({ kind: 'ext' });
                         return;
                     }
@@ -4133,133 +4298,247 @@
             if (!infoDlg.open || !S.reader?.isEnabled?.() || !infoMessage?.isConnected) { try { infoDlg.close(); } catch {} return; }
             const ctx = getCtx();
             const mesId = Number(infoMessage.getAttribute('mesid'));
-            const chatArr = ctx?.chat || [];
-            const msg = chatArr[mesId];
-            const speaker = msg?.name || (msg?.is_user ? '我' : '角色');
-            const titleEl = infoDlg.querySelector('[data-v2-title]');
-            if (titleEl) titleEl.textContent = `楼层 #${mesId} · ${speaker}`;
-
+            const msg = ctx?.chat?.[mesId];
             let tStr = infoMessage.querySelector('.mes_timer')?.textContent?.trim();
             if (!tStr && msg?.gen_started && msg?.gen_finished) { const ms = new Date(msg.gen_finished) - new Date(msg.gen_started); if (Number.isFinite(ms) && ms >= 0) tStr = `${(ms / 1000).toFixed(1)}s`; }
             infoDlg.querySelector('[data-timer]').textContent = `耗时 ${tStr || '--'}`;
             const tok = infoMessage.querySelector('.tokenCounterDisplay')?.textContent?.trim() || (msg?.extra?.token_count != null ? String(msg.extra.token_count) : '');
             infoDlg.querySelector('[data-tokens]').textContent = `Token ${tok || '--'}`;
-
-            const swipes = (Array.isArray(msg?.swipes) && msg.swipes.length) ? msg.swipes : [msg?.mes ?? infoMessage.querySelector('.mes_text')?.textContent ?? ''];
-            const swIdx = Math.max(0, Math.min(swipes.length - 1, msg?.swipe_id ?? 0));
-            const swTot = swipes.length;
-            infoDlg.querySelector('[data-swipe]').textContent = `版本 ${swIdx + 1} / ${swTot}`;
-            const swLb = infoDlg.querySelector('[data-v2-sw-label]');
-            if (swLb) swLb.textContent = mesId === 0 ? `开场白版本 (${swIdx + 1} / ${swTot})` : `全部版本 (${swIdx + 1} / ${swTot})`;
-
-            const isLast = mesId === chatArr.length - 1;
-            const addBtn = infoDlg.querySelector('[data-v2-act="gen-swipe"]');
-            if (addBtn) addBtn.disabled = !infoMessage.querySelector('.swipe_right') || (!isLast && mesId !== 0);
-            const regenBtn = infoDlg.querySelector('[data-v2-act="regen-floor"]');
-            if (regenBtn) regenBtn.disabled = !isLast || !!msg?.is_user;
-
-            const sig = `${mesId}|${swIdx}|${swTot}|${swipes.map(s => String(s || '').slice(0, 36)).join('§')}`;
-            if (infoDlg.dataset.swSig !== sig) {
-                infoDlg.dataset.swSig = sig;
-                const listEl = infoDlg.querySelector('[data-v2-swipes]');
-                listEl.replaceChildren();
-                swipes.forEach((raw, idx) => {
-                    const card = d.createElement('div');
-                    card.className = 'sf-v2-sw-card' + (idx === swIdx ? ' is-cur' : '');
-                    card.dataset.pickSwipe = String(idx);
-                    card.innerHTML = `
-                        <div class="sf-v2-sw-top">
-                            <span class="sf-v2-sw-idx">#${idx + 1}${idx === swIdx ? '<span class="sf-v2-sw-cur">当前</span>' : ''}</span>
-                            ${swTot > 1 ? `<button type="button" class="sf-v2-sw-del" data-del-swipe="${idx}">删除</button>` : ''}
-                        </div>
-                        <div class="sf-v2-sw-txt"></div>
-                    `;
-                    card.querySelector('.sf-v2-sw-txt').textContent = stripSwipePreview(raw);
-                    listEl.appendChild(card);
-                });
-            }
-
             const thinking = infoMessage.dataset.reasoningState === 'thinking';
-            const reasoning = infoMessage.querySelector('.mes_reasoning')?.textContent?.trim() || msg?.extra?.reasoning || '';
-            const cot = infoDlg.querySelector('[data-v2-cot]');
             const stEl = infoDlg.querySelector('[data-state]');
+            if (stEl) { stEl.style.display = thinking ? '' : 'none'; stEl.textContent = thinking ? '思考中…' : ''; }
+            const reasoning = infoMessage.querySelector('.mes_reasoning')?.textContent?.trim() || msg?.extra?.reasoning || '';
             const box = infoDlg.querySelector('.sf-reasoning-box');
-            if (reasoning || thinking) {
-                if (stEl) stEl.textContent = thinking ? '思考中…' : `${reasoning.length} 字 · 点击展开`;
-                const follow = box.scrollHeight - box.clientHeight - box.scrollTop < 32;
-                const txt = String(reasoning || '等待思维链输出…');
-                if (box.textContent !== txt) box.textContent = txt;
-                if (follow) box.scrollTop = box.scrollHeight;
-                if (thinking && cot && !cot.open) cot.open = true;
-            } else {
-                if (stEl) stEl.textContent = '暂无思维链';
-                if (box.textContent !== '此楼层暂无思维链内容。') box.textContent = '此楼层暂无思维链内容。';
-                if (cot && cot.open) cot.open = false;
-            }
+            const follow = box.scrollHeight - box.clientHeight - box.scrollTop < 32;
+            const txt = String(reasoning || (thinking ? '等待思维链输出…' : '此楼层暂无思维链内容。'));
+            if (box.textContent !== txt) box.textContent = txt;
+            if (follow) box.scrollTop = box.scrollHeight;
         }
+
         function openInfo() {
             if (S.txt?.activeBook?.()) { showToast('当前为 TXT 小说阅读器'); return; }
             const cur = S.reader?.active?.(); if (!cur) return;
             S.reader.cancelTurn(); infoMessage = cur;
-            infoDlg.dataset.swSig = '';
             if (!infoDlg.open) infoDlg.showModal();
             infoDlg.querySelector('.sf-reasoning-box').scrollTop = 0; refreshInfo();
             clearInterval(infoTimer); infoTimer = setInterval(refreshInfo, 300);
         }
         infoDlg.querySelector('[data-close]').addEventListener('click', () => infoDlg.close());
         infoDlg.addEventListener('close', () => { clearInterval(infoTimer); infoTimer = null; infoMessage = null; });
-        infoDlg.addEventListener('click', e => {
-            if (!infoMessage) return;
-            const mesId = Number(infoMessage.getAttribute('mesid'));
-            const delSw = e.target.closest('[data-del-swipe]');
-            if (delSw) {
-                e.stopPropagation();
-                deleteSwipeAt(mesId, Number(delSw.dataset.delSwipe));
-                return;
+
+        /* 酒馆原生消息扩展菜单（.extraMesButtons 一排功能） */
+        function openMesMenu() {
+            if (S.txt?.activeBook?.()) { showToast('当前为 TXT 小说阅读器'); return; }
+            const cur = S.reader?.active?.(); if (!cur) return;
+            const mesId = Number(cur.getAttribute('mesid'));
+            const grid = mesMenuDlg.querySelector('[data-mm-grid]');
+            grid.replaceChildren();
+
+            const LABEL_MAP = {
+                'mes_edit_copy': '复制',
+                'mes_copy': '复制',
+                'mes_edit_delete': '删除楼层',
+                'mes_bookmark': '设检查点',
+                'mes_create_bookmark': '创建分支',
+                'mes_hide': '隐藏楼层',
+                'mes_unhide': '取消隐藏',
+                'mes_tts': '朗读',
+                'mes_translate': '翻译',
+                'mes_impersonate': '代写'
+            };
+
+            const seen = new Set();
+            const nativeBtns = [...cur.querySelectorAll('.extraMesButtons > div, .extraMesButtons > button, .extraMesButtons .mes_button')];
+            nativeBtns.forEach(nb => {
+                const st = w.getComputedStyle(nb);
+                if (st.display === 'none' && !nb.classList.contains('mes_button')) return;
+                const clsKey = [...nb.classList].find(c => LABEL_MAP[c]) || '';
+                const rawTitle = (nb.getAttribute('title') || nb.getAttribute('data-i18n') || nb.textContent || '').trim();
+                const label = LABEL_MAP[clsKey] || rawTitle.replace(/^\[.*?\]/, '').slice(0, 8) || '操作';
+                const uniq = clsKey || label;
+                if (seen.has(uniq)) return;
+                seen.add(uniq);
+
+                const btn = d.createElement('button');
+                btn.type = 'button';
+                btn.className = 'sf-mm-btn' + (/delete|删除/i.test(clsKey + label) ? ' danger' : '');
+                const iconCls = [...nb.classList].filter(c => c.startsWith('fa')).join(' ');
+                btn.innerHTML = `${iconCls ? `<i class="${iconCls}"></i>` : ''}<span></span>`;
+                btn.querySelector('span').textContent = label;
+                btn.addEventListener('click', () => {
+                    mesMenuDlg.close();
+                    nb.click();
+                    setTimeout(() => S.reader?.schedule?.(), 180);
+                });
+                grid.appendChild(btn);
+            });
+
+            /* 兜底确保核心原生操作始终存在（复制 / 重新生成 / 删除此楼层） */
+            if (!seen.has('mes_copy') && !seen.has('mes_edit_copy')) {
+                const cp = d.createElement('button');
+                cp.type = 'button'; cp.className = 'sf-mm-btn';
+                cp.innerHTML = '<i class="fa-solid fa-copy"></i><span>复制正文</span>';
+                cp.addEventListener('click', () => {
+                    mesMenuDlg.close();
+                    const raw = getCtx()?.chat?.[mesId]?.mes || cur.querySelector('.mes_text')?.textContent || '';
+                    if (w.navigator?.clipboard?.writeText) w.navigator.clipboard.writeText(raw).then(() => showToast('已复制正文')).catch(() => showToast('复制失败'));
+                });
+                grid.prepend(cp);
             }
-            const pickSw = e.target.closest('[data-pick-swipe]');
-            if (pickSw) {
-                const idx = Number(pickSw.dataset.pickSwipe);
-                switchToSwipeIndex(mesId, idx).then(() => infoDlg.close());
-                return;
-            }
-            const act = e.target.closest('[data-v2-act]')?.dataset.v2Act;
-            if (!act) return;
-            if (act === 'gen-swipe') {
-                const ctx = getCtx(), msg = ctx?.chat?.[mesId];
-                const lastIdx = (msg?.swipes?.length || 1) - 1;
-                if (msg && (msg.swipe_id ?? 0) < lastIdx) {
-                    switchToSwipeIndex(mesId, lastIdx).then(() => {
-                        const native = infoMessage?.querySelector('.swipe_right');
-                        infoDlg.close();
-                        native?.click();
-                    });
-                } else {
-                    const native = infoMessage.querySelector('.swipe_right');
-                    infoDlg.close();
-                    if (native) { S.reader?.cancelTurn?.(); S.reader?.resetPage?.(); native.click(); S.reader?.schedule?.(); }
-                }
-                return;
-            }
-            if (act === 'edit-floor') {
-                infoDlg.close();
-                if (typeof S.openFloorEditor === 'function') S.openFloorEditor(infoMessage);
-                else infoMessage.querySelector('.mes_edit')?.click?.();
-                return;
-            }
-            if (act === 'regen-floor') {
-                infoDlg.close();
+            const regen = d.createElement('button');
+            regen.type = 'button'; regen.className = 'sf-mm-btn';
+            regen.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>重新生成</span>';
+            regen.addEventListener('click', () => {
+                mesMenuDlg.close();
                 S.reader?.cancelTurn?.(); S.reader?.resetPage?.();
-                const regen = d.getElementById('option_regenerate');
-                if (regen) regen.click();
-                else infoMessage.querySelector('.swipe_right')?.click?.();
+                const rBtn = d.getElementById('option_regenerate');
+                if (rBtn) rBtn.click();
+                else cur.querySelector('.swipe_right')?.click?.();
                 S.reader?.schedule?.();
-                return;
+            });
+            grid.appendChild(regen);
+
+            if (!seen.has('mes_edit_delete')) {
+                const del = d.createElement('button');
+                del.type = 'button'; del.className = 'sf-mm-btn danger';
+                del.innerHTML = '<i class="fa-solid fa-trash-can"></i><span>删除此楼层</span>';
+                del.addEventListener('click', () => {
+                    mesMenuDlg.close();
+                    deleteCurrentFloor(mesId);
+                });
+                grid.appendChild(del);
             }
-            if (act === 'del-floor') {
-                deleteCurrentFloor(mesId);
+
+            if (!mesMenuDlg.open) mesMenuDlg.showModal();
+        }
+
+        /* 章节末尾：作者有话说风格卡片（user头像 + user名 + 流动的河流台词，点击展开原生风版本切换条） */
+        const AUTHOR_NOTE_QUOTE = '爱是一种流动的感受，而人类永远不可能截停一条河流。';
+        function syncAuthorNoteOnActive() {
+            if (!S.reader?.isEnabled?.() || S.txt?.activeBook?.()) return;
+            const cur = S.reader?.active?.();
+            if (!cur || !cur.isConnected) return;
+            const textEl = cur.querySelector('.mes_text');
+            if (!textEl) return;
+            /* 移除其他楼层的卡片避免多余占用 */
+            chat.querySelectorAll('.sf-author-note').forEach(el => {
+                if (el.parentElement !== textEl) el.remove();
+            });
+            const mesId = Number(cur.getAttribute('mesid'));
+            const ctx = getCtx();
+            const msg = ctx?.chat?.[mesId];
+            if (!msg) return;
+
+            let note = textEl.querySelector(':scope > .sf-author-note');
+            if (!note) {
+                note = d.createElement('div');
+                note.className = 'sf-author-note';
+                note.setAttribute('contenteditable', 'false');
+                note.innerHTML = `
+                    <div class="sf-an-card" data-an-toggle>
+                        <div class="sf-an-head">
+                            <span class="sf-an-ava"><img alt=""><span></span></span>
+                            <span class="sf-an-name"></span>
+                        </div>
+                        <div class="sf-an-quote">${AUTHOR_NOTE_QUOTE}</div>
+                    </div>
+                    <div class="sf-an-swbar" data-an-bar>
+                        <div class="sf-an-swrow">
+                            <button type="button" class="sf-an-btn" data-an-sw="prev">‹ 上一条</button>
+                            <span class="sf-an-cnt" data-an-cnt title="展开全部版本编号">1 / 1</span>
+                            <button type="button" class="sf-an-btn" data-an-sw="next">下一条 ›</button>
+                        </div>
+                        <div class="sf-an-swrow">
+                            <button type="button" class="sf-an-btn" data-an-sw="gen">+ 新生成</button>
+                            <button type="button" class="sf-an-btn danger" data-an-sw="del">删除此版本</button>
+                        </div>
+                        <div class="sf-an-pills" data-an-pills></div>
+                    </div>
+                `;
+                note.addEventListener('pointerdown', ev => ev.stopPropagation());
+                note.addEventListener('touchstart', ev => ev.stopPropagation(), { passive: true });
+                note.addEventListener('click', ev => {
+                    ev.stopPropagation();
+                    const curMesId = Number(cur.getAttribute('mesid'));
+                    if (ev.target.closest('[data-an-toggle]')) {
+                        note.querySelector('[data-an-bar]')?.classList.toggle('open');
+                        return;
+                    }
+                    if (ev.target.closest('[data-an-cnt]')) {
+                        note.querySelector('[data-an-pills]')?.classList.toggle('open');
+                        return;
+                    }
+                    const pill = ev.target.closest('[data-an-pill]');
+                    if (pill) {
+                        switchToSwipeIndex(curMesId, Number(pill.dataset.anPill)).then(() => syncAuthorNoteOnActive());
+                        return;
+                    }
+                    const sw = ev.target.closest('[data-an-sw]')?.dataset.anSw;
+                    if (!sw) return;
+                    const c2 = getCtx(), m2 = c2?.chat?.[curMesId];
+                    const tot = Math.max(1, m2?.swipes?.length || 1);
+                    const idx = m2?.swipe_id ?? 0;
+                    if (sw === 'prev' && idx > 0) {
+                        switchToSwipeIndex(curMesId, idx - 1).then(() => syncAuthorNoteOnActive());
+                    } else if (sw === 'next') {
+                        if (idx + 1 < tot) switchToSwipeIndex(curMesId, idx + 1).then(() => syncAuthorNoteOnActive());
+                        else {
+                            const nat = cur.querySelector('.swipe_right');
+                            if (nat) { S.reader?.cancelTurn?.(); S.reader?.resetPage?.(); nat.click(); S.reader?.schedule?.(); }
+                        }
+                    } else if (sw === 'gen') {
+                        if (idx < tot - 1) {
+                            switchToSwipeIndex(curMesId, tot - 1).then(() => {
+                                const nat = cur.querySelector('.swipe_right');
+                                if (nat) { S.reader?.cancelTurn?.(); S.reader?.resetPage?.(); nat.click(); S.reader?.schedule?.(); }
+                            });
+                        } else {
+                            const nat = cur.querySelector('.swipe_right');
+                            if (nat) { S.reader?.cancelTurn?.(); S.reader?.resetPage?.(); nat.click(); S.reader?.schedule?.(); }
+                        }
+                    } else if (sw === 'del') {
+                        deleteSwipeAt(curMesId, idx).then(() => syncAuthorNoteOnActive());
+                    }
+                });
+                textEl.appendChild(note);
+            } else if (note !== textEl.lastElementChild) {
+                textEl.appendChild(note);
             }
-        });
+
+            const uInfo = getUserInfo();
+            note.querySelector('.sf-an-name').textContent = uInfo.name || 'User';
+            const avaImg = note.querySelector('.sf-an-ava img');
+            const avaInit = note.querySelector('.sf-an-ava span');
+            avaInit.textContent = (uInfo.name || 'U').slice(0, 1);
+            applyImgWithFallbacks(avaImg, uInfo.candidates || [], () => { avaInit.style.display = 'none'; }, () => { avaInit.style.display = ''; });
+
+            const swipes = (Array.isArray(msg.swipes) && msg.swipes.length) ? msg.swipes : [msg.mes || ''];
+            const swIdx = Math.max(0, Math.min(swipes.length - 1, msg.swipe_id ?? 0));
+            const swTot = swipes.length;
+            note.querySelector('[data-an-cnt]').textContent = `${swIdx + 1} / ${swTot}`;
+            note.querySelector('[data-an-sw="prev"]').disabled = swIdx <= 0;
+            const isLast = mesId === (ctx?.chat?.length || 1) - 1;
+            note.querySelector('[data-an-sw="next"]').disabled = swIdx + 1 >= swTot && !cur.querySelector('.swipe_right');
+            note.querySelector('[data-an-sw="gen"]').disabled = (!isLast && mesId !== 0) || !cur.querySelector('.swipe_right');
+            note.querySelector('[data-an-sw="del"]').style.display = swTot > 1 ? '' : 'none';
+
+            const pills = note.querySelector('[data-an-pills]');
+            const pSig = `${swIdx}|${swTot}`;
+            if (pills.dataset.sig !== pSig) {
+                pills.dataset.sig = pSig;
+                pills.replaceChildren();
+                for (let i = 0; i < swTot; i++) {
+                    const p = d.createElement('button');
+                    p.type = 'button';
+                    p.className = 'sf-an-pill' + (i === swIdx ? ' is-cur' : '');
+                    p.dataset.anPill = String(i);
+                    p.textContent = `#${i + 1}`;
+                    pills.appendChild(p);
+                }
+            }
+        }
+
+        const authorNoteTimer = setInterval(syncAuthorNoteOnActive, 800);
 
         function updateLoadBtn() {
             const btn = dirDlg.querySelector('[data-load-earlier]');
@@ -4348,7 +4627,7 @@
             isOpen: () => isSideOpen() || isBotOpen(), isBotOpen, isHeightLocked: () => !!lockedSheldH,
             lastCloseTime: () => lastBarCloseTime, syncBottomPos, getUserInfo
         };
-        S.modals = { openInfo, openDir: openDirectory, closeAll: () => { if (infoDlg.open) infoDlg.close(); if (dirDlg.open) dirDlg.close(); } };
+        S.modals = { openInfo, openMesMenu, openDir: openDirectory, closeAll: () => { if (infoDlg.open) infoDlg.close(); if (mesMenuDlg.open) mesMenuDlg.close(); if (dirDlg.open) dirDlg.close(); } };
 
         S.mount('barsModals', () => {
             clearInterval(infoTimer); clearTimeout(unlockTimer); if (vpRaf) w.cancelAnimationFrame(vpRaf);
@@ -4365,7 +4644,7 @@
                 holder.querySelector('.sf-side-shell')?.remove();
             }
             styleEl?.remove();
-            sideBackdrop.remove(); imgFileInput.remove(); imgPickMask.remove(); folderMask.remove(); studioMask.remove(); jsonFileInput.remove(); widImgInput.remove(); infoDlg.remove(); dirDlg.remove();
+            sideBackdrop.remove(); imgFileInput.remove(); imgPickMask.remove(); folderMask.remove(); studioMask.remove(); jsonFileInput.remove(); widImgInput.remove(); clearInterval(authorNoteTimer); chat.querySelectorAll('.sf-author-note').forEach(el => el.remove()); infoDlg.remove(); mesMenuDlg.remove(); dirDlg.remove();
             delete S.bars; delete S.modals;
         });
 
