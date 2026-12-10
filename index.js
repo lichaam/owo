@@ -133,7 +133,7 @@ const MODULE_FILES = [
     if (btn) btn.addEventListener("click", () => runOneClickUpdate(btn, statusEl));
     const ttBtn = document.getElementById("folio-ext-ttbar-btn");
     if (ttBtn) ttBtn.addEventListener("click", async () => {
-      const S = window.__ST_FOLIO_SHARED__;
+      const S = window.__SF;
       if (!S) { if (statusEl) statusEl.textContent = "未就绪"; return; }
       S.setNativeBarColor?.("#111114");
       const info = await (S.debugTtBackdrop?.() || Promise.resolve("无诊断函数"));
