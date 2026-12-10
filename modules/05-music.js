@@ -431,8 +431,12 @@
         plCoverInput.type = 'file'; plCoverInput.accept = 'image/*'; plCoverInput.hidden = true;
         d.body.appendChild(plCoverInput);
 
-        const audio = new w.Audio();
+        const audio = d.createElement('audio');
         audio.preload = 'metadata';
+        audio.setAttribute('playsinline', '');
+        audio.setAttribute('webkit-playsinline', '');
+        audio.style.display = 'none';
+        d.body.appendChild(audio);
         const initVol = playlistsState.volume ?? 0.8;
         try { audio.volume = initVol; audio.muted = initVol <= 0.005; } catch {}
 
@@ -907,7 +911,83 @@
             } catch {}
         }
 
+        let mediaSessionHandlersReady = false;
+        function normalizeArtworkUrl(raw) {
+            const u = String(raw || '').trim();
+            if (!u) return '';
+            if (/^https?:\/\//i.test(u)) return u.replace(/^http:/i, 'https:');
+            if (/^(data:|blob:)/i.test(u)) return u;
+            return '';
+        }
+        function syncMediaSessionPosition() {
+            if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+            try {
+                const dur = Number(audio.duration);
+                if (Number.isFinite(dur) && dur > 0) {
+                    const pos = Math.max(0, Math.min(Number(audio.currentTime) || 0, dur));
+                    navigator.mediaSession.setPositionState({
+                        duration: dur,
+                        playbackRate: Number(audio.playbackRate) || 1,
+                        position: pos
+                    });
+                }
+            } catch {}
+        }
+        function initMediaSessionHandlers() {
+            if (mediaSessionHandlersReady || !('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') return;
+            mediaSessionHandlersReady = true;
+            const bind = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch {} };
+            bind('play', () => {
+                if (!audio.src) playTrackAt(playlistsState.idx, true);
+                else audio.play().catch(() => {});
+            });
+            bind('pause', () => { audio.pause(); });
+            bind('previoustrack', () => { playNextTrack(-1); });
+            bind('nexttrack', () => { playNextTrack(1); });
+            bind('seekto', details => {
+                if (!details || typeof details.seekTime !== 'number') return;
+                if (details.fastSeek && typeof audio.fastSeek === 'function') audio.fastSeek(details.seekTime);
+                else audio.currentTime = details.seekTime;
+                syncMediaSessionPosition();
+            });
+            bind('seekbackward', details => {
+                const step = (details && details.seekOffset) || 10;
+                audio.currentTime = Math.max(0, (audio.currentTime || 0) - step);
+                syncMediaSessionPosition();
+            });
+            bind('seekforward', details => {
+                const step = (details && details.seekOffset) || 10;
+                const dur = Number.isFinite(audio.duration) ? audio.duration : (audio.currentTime || 0) + step;
+                audio.currentTime = Math.min(dur, (audio.currentTime || 0) + step);
+                syncMediaSessionPosition();
+            });
+        }
+        function syncMediaSession(trackOverride = null) {
+            if (!('mediaSession' in navigator)) return;
+            initMediaSessionHandlers();
+            const pl = getActivePlaylist();
+            const track = trackOverride || pl.tracks[playlistsState.idx] || pl.tracks[0] || null;
+            try {
+                if (track && typeof w.MediaMetadata === 'function') {
+                    const pic = normalizeArtworkUrl(track.pic || track.cover || pl.cover || '');
+                    const artwork = pic ? [
+                        { src: pic, sizes: '96x96' },
+                        { src: pic, sizes: '192x192' },
+                        { src: pic, sizes: '512x512' }
+                    ] : [];
+                    navigator.mediaSession.metadata = new w.MediaMetadata({
+                        title: track.title || 'Unknown Track',
+                        artist: track.artist || 'Folio Music',
+                        album: track.album || pl.name || 'Folio Reader',
+                        artwork
+                    });
+                }
+                navigator.mediaSession.playbackState = (!audio.paused && !!audio.src) ? 'playing' : 'paused';
+            } catch {}
+            syncMediaSessionPosition();
+        }
         function syncPlayIcons() {
+            syncMediaSession();
             if (!curPanel) return;
             const playing = !audio.paused && !!audio.src, track = getActivePlaylist().tracks[playlistsState.idx] || getActivePlaylist().tracks[0] || null;
             const mBtn = curPanel.querySelector('#sf-mu-mini-play'); if (mBtn) mBtn.innerHTML = playing ? MI.pause(20) : MI.play(20);
@@ -921,6 +1001,7 @@
             const track = list[playlistsState.idx];
             const myGen = ++playSessionGen;
             pushRecent(track.id); bumpPlayCount(track); saveMusic(); retryStep = 0; trialSwapCount = 0;
+            syncMediaSession(track);
             if (currentAudioBlobUrl) { w.URL.revokeObjectURL(currentAudioBlobUrl); currentAudioBlobUrl = null; }
 
             if (track.localKey) {
@@ -2732,8 +2813,12 @@
             if (sk && !isSeekingMusic && dur > 0) { sk.max = String(dur); sk.value = String(cur); updateRangeFill(sk); }
             renderLyricsAt(cur);
         });
-        audio.addEventListener('play', () => { syncPlayIcons(); S.emit('music:update'); });
-        audio.addEventListener('pause', () => { syncPlayIcons(); S.emit('music:update'); });
+        audio.addEventListener('play', () => { syncPlayIcons(); syncMediaSession(); S.emit('music:update'); });
+        audio.addEventListener('playing', () => { syncMediaSession(); });
+        audio.addEventListener('pause', () => { syncPlayIcons(); syncMediaSession(); S.emit('music:update'); });
+        audio.addEventListener('durationchange', () => { syncMediaSessionPosition(); });
+        audio.addEventListener('ratechange', () => { syncMediaSessionPosition(); });
+        audio.addEventListener('seeked', () => { syncMediaSessionPosition(); });
         audio.addEventListener('ended', () => {
             if (playlistsState.mode === 'one') { audio.currentTime = 0; audio.play().catch(() => {}); }
             else playNextTrack(1);

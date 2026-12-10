@@ -226,24 +226,33 @@
                     <div class="sf-bg-grid" id="wr-bg-grid"></div>
                     ${settings.backgroundEnabled ? `
                     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--sf-ui-line);display:flex;flex-direction:column;gap:8px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;">
-                            <span style="font-size:12px;color:var(--sf-ui-muted);">底图位置微调（对齐状态栏）</span>
-                            <button type="button" class="wr-chip" id="wr-bg-pos-reset" style="padding:3px 9px;font-size:11px;">重置</button>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span style="font-size:12px;color:var(--sf-ui-muted);">底图对齐微调</span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="wr-chip" id="wr-bg-pos-copy" style="padding:3px 9px;font-size:11px;">复制参数</button>
+                                <button type="button" class="wr-chip" id="wr-bg-pos-reset" style="padding:3px 9px;font-size:11px;">重置</button>
+                            </div>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
-                            <span style="width:32px;color:var(--sf-ui-muted);">缩放</span>
-                            <input type="range" class="wr-range" id="wr-bg-scale" min="80" max="150" step="1" value="${settings.bgScale || 100}" style="flex:1;">
-                            <span id="wr-bg-scale-v" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgScale || 100}%</span>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                            <span style="width:28px;color:var(--sf-ui-muted);">缩放</span>
+                            <button type="button" class="wr-chip" data-bg-nudge="bgScale:-1" style="padding:2px 7px;font-size:12px;min-width:24px;">-</button>
+                            <input type="range" class="wr-range" id="wr-bg-scale" min="50" max="200" step="1" value="${settings.bgScale ?? 100}" style="flex:1;">
+                            <button type="button" class="wr-chip" data-bg-nudge="bgScale:1" style="padding:2px 7px;font-size:12px;min-width:24px;">+</button>
+                            <span id="wr-bg-scale-v" style="width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgScale ?? 100}%</span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
-                            <span style="width:32px;color:var(--sf-ui-muted);">上下</span>
-                            <input type="range" class="wr-range" id="wr-bg-y" min="-120" max="120" step="1" value="${settings.bgY || 0}" style="flex:1;">
-                            <span id="wr-bg-y-v" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgY || 0}px</span>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                            <span style="width:28px;color:var(--sf-ui-muted);">上下</span>
+                            <button type="button" class="wr-chip" data-bg-nudge="bgY:-1" style="padding:2px 7px;font-size:12px;min-width:24px;">-</button>
+                            <input type="range" class="wr-range" id="wr-bg-y" min="-200" max="200" step="1" value="${settings.bgY ?? 0}" style="flex:1;">
+                            <button type="button" class="wr-chip" data-bg-nudge="bgY:1" style="padding:2px 7px;font-size:12px;min-width:24px;">+</button>
+                            <span id="wr-bg-y-v" style="width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgY ?? 0}px</span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;font-size:12px;">
-                            <span style="width:32px;color:var(--sf-ui-muted);">左右</span>
-                            <input type="range" class="wr-range" id="wr-bg-x" min="-120" max="120" step="1" value="${settings.bgX || 0}" style="flex:1;">
-                            <span id="wr-bg-x-v" style="width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgX || 0}px</span>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                            <span style="width:28px;color:var(--sf-ui-muted);">左右</span>
+                            <button type="button" class="wr-chip" data-bg-nudge="bgX:-1" style="padding:2px 7px;font-size:12px;min-width:24px;">-</button>
+                            <input type="range" class="wr-range" id="wr-bg-x" min="-200" max="200" step="1" value="${settings.bgX ?? 0}" style="flex:1;">
+                            <button type="button" class="wr-chip" data-bg-nudge="bgX:1" style="padding:2px 7px;font-size:12px;min-width:24px;">+</button>
+                            <span id="wr-bg-x-v" style="width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--sf-ui-muted);">${settings.bgX ?? 0}px</span>
                         </div>
                     </div>` : ''}
                 `;
@@ -276,6 +285,28 @@
                 bindBgRange('#wr-bg-scale', 'bgScale', '%');
                 bindBgRange('#wr-bg-y', 'bgY', 'px');
                 bindBgRange('#wr-bg-x', 'bgX', 'px');
+                const bgMap = {
+                    bgScale: { id: '#wr-bg-scale', unit: '%', min: 50, max: 200 },
+                    bgY: { id: '#wr-bg-y', unit: 'px', min: -200, max: 200 },
+                    bgX: { id: '#wr-bg-x', unit: 'px', min: -200, max: 200 },
+                };
+                panel.querySelectorAll('[data-bg-nudge]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const [key, deltaStr] = (btn.dataset.bgNudge || '').split(':');
+                        const cfg = bgMap[key]; if (!cfg) return;
+                        const cur = Number(settings[key] ?? (key === 'bgScale' ? 100 : 0));
+                        const nxt = Math.max(cfg.min, Math.min(cfg.max, cur + Number(deltaStr || 0)));
+                        settings[key] = nxt;
+                        const inp = panel.querySelector(cfg.id), lbl = panel.querySelector(cfg.id + '-v');
+                        if (inp) { inp.value = String(nxt); updateRangeFill(inp); }
+                        if (lbl) lbl.textContent = nxt + cfg.unit;
+                        saveSettings(); S.applyAppearance();
+                    });
+                });
+                panel.querySelector('#wr-bg-pos-copy')?.addEventListener('click', () => {
+                    const txt = `缩放 ${settings.bgScale ?? 100}% · 上下 ${settings.bgY ?? 0}px · 左右 ${settings.bgX ?? 0}px`;
+                    navigator.clipboard?.writeText?.(txt).then(() => showToast('已复制：' + txt)).catch(() => showToast(txt));
+                });
                 panel.querySelector('#wr-bg-pos-reset')?.addEventListener('click', () => {
                     settings.bgScale = 100; settings.bgX = 0; settings.bgY = 0;
                     saveSettings(); S.applyAppearance(); renderSubpanel();

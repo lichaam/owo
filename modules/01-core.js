@@ -877,23 +877,23 @@ body.sf-reading #chat .welcomePanel .recentChat .menu_button {
     min-width: auto !important;
 }
 
-/* 唯一全屏固定背景图层（iOS Safari 100% 零错位、绝不切开背景图） */
-body.sf-reading.sf-bg-on::before {
-    content: "" !important;
+/* 唯一全屏固定背景图层（真实 DOM 层 + 直接内联 transform，iOS 实时响应缩放与位移） */
+#sf-bg-layer {
+    display: none;
     position: fixed !important;
     inset: 0 !important;
     width: 100vw !important;
     height: 100dvh !important;
     background-color: var(--sf-curl-bg, var(--sf-paper, #ffffff)) !important;
-    background-image: var(--sf-bg-img, none) !important;
     background-position: center center !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;
-    transform: translate3d(var(--sf-bg-x, 0px), var(--sf-bg-y, 0px), 0) scale(var(--sf-bg-scale, 1)) !important;
     transform-origin: center center !important;
+    will-change: transform !important;
     z-index: 0 !important;
     pointer-events: none !important;
 }
+body.sf-reading.sf-bg-on #sf-bg-layer { display: block !important; }
 body.sf-reading:has(#wr-txt-reader.open) #sheld {
     visibility: hidden !important;
     pointer-events: none !important;
@@ -1204,6 +1204,9 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                     bg1.style.setProperty('background-image', `url("${imageUrl}")`, 'important');
                     bg1.style.setProperty('background-size', 'cover', 'important');
                     bg1.style.setProperty('background-position', 'center', 'important');
+                    const bgTf = `translate3d(${Number(settings.bgX || 0)}px, ${Number(settings.bgY || 0)}px, 0) scale(${(Number(settings.bgScale || 100) / 100).toFixed(3)})`;
+                    bg1.style.setProperty('transform', bgTf, 'important');
+                    bg1.style.setProperty('transform-origin', 'center center', 'important');
                     this.triggerTtWindowBackdrop(topCol, imageUrl);
                 } else {
                     d.body.classList.remove('sf-tt-native-bg');
@@ -1214,6 +1217,8 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                             el.style.setProperty('background', topCol, 'important');
                             el.style.setProperty('background-color', topCol, 'important');
                             el.style.setProperty('background-image', 'none', 'important');
+                            el.style.removeProperty('transform');
+                            el.style.removeProperty('transform-origin');
                         }
                     });
                     this.triggerTtWindowBackdrop(topCol, null);
@@ -1275,13 +1280,42 @@ body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
                 const selBg = S.backgrounds.find(b => b.id === settings.backgroundId);
                 const hasBgImg = !!(selBg && settings.backgroundEnabled);
                 d.body.classList.toggle('sf-bg-on', hasBgImg);
+                let bgLayer = d.getElementById('sf-bg-layer');
+                if (!bgLayer && hasBgImg) {
+                    bgLayer = d.createElement('div');
+                    bgLayer.id = 'sf-bg-layer';
+                    d.body.prepend(bgLayer);
+                }
+                const bg1El = d.getElementById('bg1');
                 if (hasBgImg) {
+                    const bgScaleNum = Number(settings.bgScale || 100) / 100;
+                    const bgXNum = Number(settings.bgX || 0);
+                    const bgYNum = Number(settings.bgY || 0);
+                    const bgTf = `translate3d(${bgXNum}px, ${bgYNum}px, 0) scale(${bgScaleNum.toFixed(3)})`;
                     s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
-                    s.setProperty('--sf-bg-scale', (Number(settings.bgScale || 100) / 100).toFixed(3));
-                    s.setProperty('--sf-bg-x', `${Number(settings.bgX || 0)}px`);
-                    s.setProperty('--sf-bg-y', `${Number(settings.bgY || 0)}px`);
+                    s.setProperty('--sf-bg-scale', bgScaleNum.toFixed(3));
+                    s.setProperty('--sf-bg-x', `${bgXNum}px`);
+                    s.setProperty('--sf-bg-y', `${bgYNum}px`);
+                    if (bgLayer) {
+                        bgLayer.style.display = 'block';
+                        bgLayer.style.backgroundImage = `url("${selBg.url}")`;
+                        bgLayer.style.transform = bgTf;
+                    }
+                    if (bg1El) {
+                        bg1El.style.setProperty('transform', bgTf, 'important');
+                        bg1El.style.setProperty('transform-origin', 'center center', 'important');
+                    }
                 } else {
                     s.removeProperty('--sf-bg-img');
+                    if (bgLayer) {
+                        bgLayer.style.display = 'none';
+                        bgLayer.style.backgroundImage = 'none';
+                        bgLayer.style.transform = 'none';
+                    }
+                    if (bg1El) {
+                        bg1El.style.removeProperty('transform');
+                        bg1El.style.removeProperty('transform-origin');
+                    }
                 }
 
                 if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading') || d.getElementById('wr-txt-reader')?.classList.contains('open')) { S.syncStatusBarColor(true); S.reader?.layout?.(); S.txt?.layout?.(); }
