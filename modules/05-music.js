@@ -945,9 +945,11 @@
             } catch {}
         }
         function initMediaSessionHandlers() {
-            if (mediaSessionHandlersReady || !('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') return;
-            mediaSessionHandlersReady = true;
+            if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') return;
             const bind = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch {} };
+            // 显式清空 ±10s 快进/快退，让 iOS 灵动岛与锁屏强制显示「上一首 / 下一首」切歌按钮
+            bind('seekbackward', null);
+            bind('seekforward', null);
             bind('play', () => {
                 if (!audio.src) playTrackAt(playlistsState.idx, true);
                 else audio.play().catch(() => {});
