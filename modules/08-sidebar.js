@@ -60,7 +60,8 @@
             border: { enabled: false, color: '#e4e4e7' },
             personaBarMode: 'compact',
             sections: { trio: true, charCard: true, quoteCard: true, extBanner: true, musicBar: true },
-            sectionOrder: { home: ['trio', 'charCard', 'quoteCard'], ext: ['extBanner', 'grid'] },
+            tabNames: { home: 'HOME', ext: 'INDEX' },
+            sectionOrder: { home: ['trio', 'charCard', 'quoteCard', 'homeGrid'], ext: ['extBanner', 'grid'] },
             order: [],
             homeKeys: [],
             sizes: {},
@@ -78,8 +79,14 @@
                     border: { enabled: !!raw.border?.enabled, color: raw.border?.color || '#e4e4e7' },
                     personaBarMode: raw.personaBarMode === 'expanded' ? 'expanded' : 'compact',
                     sections: Object.assign({}, def.sections, raw.sections || {}),
+                    tabNames: {
+                        home: String(raw.tabNames?.home || 'HOME').trim() || 'HOME',
+                        ext: String(raw.tabNames?.ext || 'INDEX').trim() || 'INDEX'
+                    },
                     sectionOrder: {
-                        home: Array.isArray(raw.sectionOrder?.home) && raw.sectionOrder.home.length ? raw.sectionOrder.home : def.sectionOrder.home,
+                        home: Array.isArray(raw.sectionOrder?.home) && raw.sectionOrder.home.length
+                            ? (raw.sectionOrder.home.includes('homeGrid') ? raw.sectionOrder.home : [...raw.sectionOrder.home, 'homeGrid'])
+                            : def.sectionOrder.home,
                         ext: Array.isArray(raw.sectionOrder?.ext) && raw.sectionOrder.ext.length ? raw.sectionOrder.ext : def.sectionOrder.ext
                     },
                     order: Array.isArray(raw.order) ? raw.order.filter(Boolean) : [],
@@ -471,8 +478,8 @@
             }
             #top-settings-holder.sf-ava-always-open .sf-ava-strip {
                 display: flex !important;
-                margin-top: -6px !important;
-                padding-top: 0 !important;
+                margin-top: -2px !important;
+                padding: 6px 2px 4px !important;
             }
             #top-settings-holder .sf-ava-strip::-webkit-scrollbar {
                 display: none !important;
@@ -611,12 +618,62 @@
             #top-settings-holder .sf-side-tabs {
                 display: flex !important;
                 align-items: center !important;
-                gap: 28px !important;
+                gap: 24px !important;
                 border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
                 margin: 2px 0 0 !important;
                 padding: 0 !important;
                 background: transparent !important;
                 border-radius: 0 !important;
+            }
+            #top-settings-holder .sf-tab-tools {
+                margin-left: auto !important;
+                display: flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                padding-bottom: 6px !important;
+            }
+            #top-settings-holder .sf-tab-tool-btn {
+                border: none !important;
+                background: #f4f4f5 !important;
+                color: #3f3f46 !important;
+                height: 24px !important;
+                min-width: 24px !important;
+                padding: 0 8px !important;
+                border-radius: 999px !important;
+                font-size: 11px !important;
+                font-weight: 600 !important;
+                cursor: pointer !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            #top-settings-holder .sf-tab-tool-btn[data-tab-done] {
+                display: none !important;
+                background: #111111 !important;
+                color: #ffffff !important;
+            }
+            #top-settings-holder.sf-is-editing .sf-tab-tool-btn[data-tab-done] {
+                display: inline-flex !important;
+            }
+            #top-settings-holder .sf-ext-grid.is-editing [data-desk-key],
+            #top-settings-holder.sf-is-editing [data-home-sec] {
+                touch-action: none !important;
+                user-select: none !important;
+                -webkit-user-select: none !important;
+            }
+            #top-settings-holder.sf-is-editing [data-home-sec] {
+                animation: sfJiggle 0.28s ease-in-out infinite alternate !important;
+                outline: 1.2px dashed rgba(0, 0, 0, 0.16) !important;
+                outline-offset: 2px !important;
+                border-radius: 12px !important;
+            }
+            #top-settings-holder [data-home-sec].sf-drag-src {
+                opacity: 0.28 !important;
+                animation: none !important;
+            }
+            #top-settings-holder [data-home-sec].sf-drag-over {
+                outline: 2px solid #111111 !important;
+                outline-offset: 2px !important;
             }
             #top-settings-holder .sf-side-tab {
                 position: relative !important;
@@ -2671,13 +2728,22 @@
             extBanner?.classList.toggle('sf-sec-hidden', sec.extBanner === false);
             musicBar?.classList.toggle('sf-sec-hidden', sec.musicBar === false);
 
-            /* 按自定义顺序重排 HOME 模块 */
+            /* 同步自定义标签名（HOME / INDEX） */
+            const tHome = holder.querySelector('.sf-side-tab[data-st="home"]');
+            const tExt = holder.querySelector('.sf-side-tab[data-st="ext"]');
+            if (tHome) tHome.textContent = cfg.tabNames?.home || 'HOME';
+            if (tExt) tExt.textContent = cfg.tabNames?.ext || 'INDEX';
+
+            /* 按自定义顺序重排 HOME 模块（含 HOME 小组件区） */
             const homeBox = holder.querySelector('.sf-side-home-box');
-            const homeMap = { trio, charCard, quoteCard };
+            const homeGrid = homeBox?.querySelector('.sf-home-grid') || null;
+            const homeMap = { trio, charCard, quoteCard, homeGrid };
+            Object.entries(homeMap).forEach(([k, el]) => { if (el) el.dataset.homeSec = k; });
             if (homeBox) {
-                (cfg.sectionOrder?.home || ['trio', 'charCard', 'quoteCard']).forEach(k => {
+                (cfg.sectionOrder?.home || ['trio', 'charCard', 'quoteCard', 'homeGrid']).forEach(k => {
                     if (homeMap[k]) homeBox.appendChild(homeMap[k]);
                 });
+                bindHomeSectionDrag(homeBox, holder);
             }
             /* 按自定义顺序重排 INDEX 模块（图签横幅在网格上方或下方） */
             const extBox = holder.querySelector('.sf-side-ext-box');
@@ -2856,10 +2922,9 @@
                     <button type="button" class="sf-st-close" data-st-close>×</button>
                 </div>
                 <div class="sf-st-tabs">
-                    <button type="button" class="sf-st-tab active" data-st-tab="layout">排版</button>
-                    <button type="button" class="sf-st-tab" data-st-tab="folder">收纳</button>
+                    <button type="button" class="sf-st-tab active" data-st-tab="layout">桌面</button>
                     <button type="button" class="sf-st-tab" data-st-tab="widget">组件</button>
-                    <button type="button" class="sf-st-tab" data-st-tab="io">导入导出</button>
+                    <button type="button" class="sf-st-tab" data-st-tab="io">导入</button>
                 </div>
                 <div class="sf-st-body" data-st-body></div>
             </div>
@@ -2980,137 +3045,123 @@
                 const dr = drawers.find(x => (x.dataset.sfSlotKey || x.id) === did);
                 return dr?.dataset.sfDefName || EXT_LABEL_MAP[did] || did;
             };
+            const tabH = cfg.tabNames?.home || 'HOME';
+            const tabE = cfg.tabNames?.ext || 'INDEX';
 
             if (deskStudioTab === 'layout') {
+                const sec = cfg.sections || {};
+                const secRow = (k, label) => `
+                    <div class="sf-st-row">
+                        <span>${label}</span>
+                        <input type="checkbox" data-st-sec="${k}" ${sec[k] !== false ? 'checked' : ''} style="width:18px;height:18px;accent-color:#111;">
+                    </div>`;
                 body.innerHTML = `
                     <div class="sf-st-card">
-                        <div class="sf-st-sub">进入编辑模式后：长按拖动任意图标/组件可自由换位；点击任意项可换图、改名、切换 1×1/2×2、收进文件夹或隐藏删除。</div>
-                        <button type="button" class="sf-st-btn" data-st-act="enter-edit">进入桌面自由排版模式</button>
-                        <button type="button" class="sf-st-btn ghost" data-st-act="swap-deco">更换本工作台小组件封面图</button>
-                    </div>
-                    <div class="sf-st-card">
-                        <div class="sf-st-row">
-                            <span>显示图标描边</span>
-                            <input type="checkbox" data-st-border-on ${cfg.border.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#111;">
-                        </div>
-                        <div class="sf-st-row">
-                            <span>描边颜色</span>
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <input type="color" data-st-border-col value="${cfg.border.color || '#e4e4e7'}" style="width:30px;height:26px;border:none;background:none;padding:0;cursor:pointer;">
-                                <span style="font-size:11.5px;color:#71717a;font-family:monospace;">${cfg.border.color || '#e4e4e7'}</span>
-                            </div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" class="sf-st-btn" style="flex:1;" data-st-act="enter-edit">自由排版</button>
+                            <button type="button" class="sf-st-btn ghost" style="flex:1;" data-st-act="swap-deco">更换封面</button>
                         </div>
                     </div>
                     <div class="sf-st-card">
                         <div class="sf-st-row">
-                            <span>头像切换栏样式</span>
+                            <span>头像栏</span>
                             <div style="display:flex;gap:6px;">
-                                <button type="button" class="sf-st-btn ${cfg.personaBarMode !== 'expanded' ? '' : 'ghost'} sm" data-st-ava-mode="compact">折叠小头像</button>
-                                <button type="button" class="sf-st-btn ${cfg.personaBarMode === 'expanded' ? '' : 'ghost'} sm" data-st-ava-mode="expanded">常驻大头像</button>
+                                <button type="button" class="sf-st-btn ${cfg.personaBarMode !== 'expanded' ? '' : 'ghost'} sm" data-st-ava-mode="compact">折叠</button>
+                                <button type="button" class="sf-st-btn ${cfg.personaBarMode === 'expanded' ? '' : 'ghost'} sm" data-st-ava-mode="expanded">常驻</button>
                             </div>
                         </div>
-                        <button type="button" class="sf-st-btn ghost" data-st-act="reset-bio">恢复默认英文签名 (Quiet hours, endless pages)</button>
+                        <div class="sf-st-row">
+                            <span>图标描边</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="color" data-st-border-col value="${cfg.border.color || '#e4e4e7'}" style="width:24px;height:22px;border:none;background:none;padding:0;cursor:pointer;">
+                                <input type="checkbox" data-st-border-on ${cfg.border.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#111;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sf-st-card">
+                        <div class="sf-st-row"><b>模块开关</b></div>
+                        ${secRow('trio', '三图墙')}
+                        ${secRow('charCard', '角色卡')}
+                        ${secRow('quoteCard', '书摘卡')}
+                        ${secRow('extBanner', '图签')}
+                        ${secRow('musicBar', '音乐条')}
                     </div>
                 `;
-            } else if (deskStudioTab === 'folder') {
-                const inFolders = new Set(cfg.folders.flatMap(f => f.items));
-                const avail = drawers.map(dr => dr.dataset.sfSlotKey || dr.id).filter(id => id && !cfg.hidden.includes(id) && !inFolders.has(id));
+            } else if (deskStudioTab === 'widget') {
+                const homeSet = new Set(cfg.homeKeys || []);
+                const widList = cfg.widgets.length
+                    ? cfg.widgets.map(wd => {
+                        const inHome = homeSet.has('wid:' + wd.id);
+                        return `
+                        <div class="sf-st-row" style="border-top:1px solid rgba(0,0,0,0.05);padding-top:8px;">
+                            <span>${wd.name || wd.text || '图片组件'} <small style="color:#71717a;">${wd.size} · ${inHome ? tabH : tabE}</small></span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="sf-st-btn ghost sm" data-st-wid-page="${wd.id}">${inHome ? '移到' + tabE : '移到' + tabH}</button>
+                                <button type="button" class="sf-st-btn ghost sm" data-st-wid-del="${wd.id}">删除</button>
+                            </div>
+                        </div>`;
+                    }).join('')
+                    : '';
                 const fldHtml = cfg.folders.length
                     ? cfg.folders.map(f => `
                         <div class="sf-st-row" style="border-top:1px solid rgba(0,0,0,0.05);padding-top:8px;">
-                            <span><b>${f.name}</b> <small style="color:#71717a;">(${f.items.length}项)</small></span>
+                            <span>${f.name} <small style="color:#71717a;">(${f.items.length})</small></span>
                             <div style="display:flex;gap:6px;">
                                 <button type="button" class="sf-st-btn ghost sm" data-st-fld-open="${f.id}">打开</button>
                                 <button type="button" class="sf-st-btn ghost sm" data-st-fld-del="${f.id}">解散</button>
                             </div>
                         </div>`).join('')
-                    : `<div class="sf-st-sub">暂无文件夹。点击下方可将不常用的图标收进一个苹果小文件夹。</div>`;
+                    : '';
                 const hidHtml = cfg.hidden.length
                     ? cfg.hidden.map(did => `
-                        <div class="sf-st-row">
-                            <span>${labelOf(did)}</span>
-                            <button type="button" class="sf-st-btn ghost sm" data-st-restore="${did}">恢复显示</button>
-                        </div>`).join('')
-                    : `<div class="sf-st-sub">没有已删除/隐藏的图标。</div>`;
-                body.innerHTML = `
-                    <div class="sf-st-card">
-                        <div class="sf-st-row"><b>新建文件夹</b></div>
-                        <input type="text" class="sf-st-inp" data-st-fld-name placeholder="文件夹名称（如：工具）" value="收纳">
-                        <div class="sf-st-chips" data-st-fld-pick>
-                            ${avail.map(id => `<button type="button" class="sf-st-chip" data-pick-id="${id}">${labelOf(id)}</button>`).join('')}
-                        </div>
-                        <button type="button" class="sf-st-btn" data-st-act="create-folder">创建并收纳选中图标</button>
-                    </div>
-                    <div class="sf-st-card">
-                        <div class="sf-st-row"><b>已有文件夹</b></div>
-                        ${fldHtml}
-                    </div>
-                    <div class="sf-st-card">
-                        <div class="sf-st-row"><b>已删除 / 隐藏找回</b></div>
-                        ${hidHtml}
-                    </div>
-                `;
-            } else if (deskStudioTab === 'widget') {
-                const sec = cfg.sections || {};
-                const secRow = (k, label, group = '') => `
-                    <div class="sf-st-row">
-                        <span>${label}</span>
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            ${group ? `<button type="button" class="sf-st-btn ghost sm" data-st-secmv="${group}:${k}:-1">↑</button><button type="button" class="sf-st-btn ghost sm" data-st-secmv="${group}:${k}:1">↓</button>` : ''}
-                            <input type="checkbox" data-st-sec="${k}" ${sec[k] !== false ? 'checked' : ''} style="width:18px;height:18px;accent-color:#111;">
-                        </div>
-                    </div>`;
-                const widList = cfg.widgets.length
-                    ? cfg.widgets.map(wd => `
                         <div class="sf-st-row" style="border-top:1px solid rgba(0,0,0,0.05);padding-top:8px;">
-                            <span>${wd.name || wd.text || '纯图小组件'} <small style="color:#71717a;">(${wd.size})</small></span>
-                            <button type="button" class="sf-st-btn ghost sm" data-st-wid-del="${wd.id}">删除</button>
+                            <span>${labelOf(did)}</span>
+                            <button type="button" class="sf-st-btn ghost sm" data-st-restore="${did}">恢复</button>
                         </div>`).join('')
-                    : `<div class="sf-st-sub">暂无自定义小组件。</div>`;
+                    : '';
                 body.innerHTML = `
                     <div class="sf-st-card">
-                        <div class="sf-st-row"><b>新建自定义小组件</b></div>
+                        <div class="sf-st-row"><b>新建小组件</b></div>
+                        <div class="sf-st-row">
+                            <span style="font-size:12px;">位置</span>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="sf-st-chip ${sideTab === 'home' ? 'on' : ''}" data-wid-page="home">${tabH}</button>
+                                <button type="button" class="sf-st-chip ${sideTab !== 'home' ? 'on' : ''}" data-wid-page="ext">${tabE}</button>
+                            </div>
+                        </div>
                         <div class="sf-st-row">
                             <span style="font-size:12px;">尺寸</span>
                             <div style="display:flex;gap:6px;">
-                                <button type="button" class="sf-st-chip on" data-wid-sz="2x2">2×2 大组件</button>
-                                <button type="button" class="sf-st-chip" data-wid-sz="1x1">1×1 小方格</button>
+                                <button type="button" class="sf-st-chip on" data-wid-sz="2x2">2×2</button>
+                                <button type="button" class="sf-st-chip" data-wid-sz="1x1">1×1</button>
                             </div>
                         </div>
-                        <input type="text" class="sf-st-inp" data-wid-name placeholder="底部名称（留空则纯图）">
-                        <input type="text" class="sf-st-inp" data-wid-text placeholder="组件内文案（留空则纯图）">
+                        <input type="text" class="sf-st-inp" data-wid-name placeholder="名称（选填）">
+                        <input type="text" class="sf-st-inp" data-wid-text placeholder="文案（选填）">
                         <div style="display:flex;gap:8px;">
-                            <button type="button" class="sf-st-btn ghost" data-st-act="wid-pick-img">${pendingWidImg ? '已选图片（重选）' : '选择组件图片'}</button>
-                            <button type="button" class="sf-st-btn" data-st-act="create-widget">添加到桌面</button>
+                            <button type="button" class="sf-st-btn ghost" style="flex:1;" data-st-act="wid-pick-img">${pendingWidImg ? '已选图片' : '选图片'}</button>
+                            <button type="button" class="sf-st-btn" style="flex:1;" data-st-act="create-widget">添加</button>
                         </div>
                         ${widList}
                     </div>
-                    <div class="sf-st-card">
-                        <div class="sf-st-row"><b>侧边栏模块显示（不需要的可关掉）</b></div>
-                        ${secRow('trio', 'HOME · 顶部三图墙', 'home')}
-                        ${secRow('charCard', 'HOME · 当前角色卡', 'home')}
-                        ${secRow('quoteCard', 'HOME · 书摘卡片', 'home')}
-                        ${secRow('extBanner', 'INDEX · 顶部图签随手记', 'ext')}
-                        ${secRow('musicBar', '底部悬浮音乐条')}
-                    </div>
+                    ${fldHtml ? `<div class="sf-st-card"><div class="sf-st-row"><b>文件夹</b></div>${fldHtml}</div>` : ''}
+                    ${hidHtml ? `<div class="sf-st-card"><div class="sf-st-row"><b>已隐藏</b></div>${hidHtml}</div>` : ''}
                 `;
             } else if (deskStudioTab === 'io') {
                 body.innerHTML = `
                     <div class="sf-st-card">
-                        <div class="sf-st-row"><b>导出配置（发给别人用）</b></div>
-                        <div class="sf-st-sub">包含当前图标图片、命名、排版顺序、文件夹、描边、自定义小组件与侧边栏模块开关。</div>
+                        <div class="sf-st-row"><b>导出</b></div>
                         <div style="display:flex;gap:8px;">
-                            <button type="button" class="sf-st-btn" data-st-act="exp-full">导出整套 .json</button>
-                            <button type="button" class="sf-st-btn ghost" data-st-act="copy-full">复制 JSON</button>
+                            <button type="button" class="sf-st-btn" style="flex:1;" data-st-act="exp-full">导出配置</button>
+                            <button type="button" class="sf-st-btn ghost" style="flex:1;" data-st-act="copy-full">复制 JSON</button>
                         </div>
-                        <button type="button" class="sf-st-btn ghost" data-st-act="exp-wid">仅导出自定义小组件 .json</button>
+                        <button type="button" class="sf-st-btn ghost" data-st-act="exp-wid">仅导出小组件</button>
                     </div>
                     <div class="sf-st-card">
-                        <div class="sf-st-row"><b>导入桌面 / 小组件</b></div>
-                        <div class="sf-st-sub">支持导入别人的整套桌面 JSON，或单独的小组件 JSON。</div>
-                        <button type="button" class="sf-st-btn" data-st-act="imp-file">选择 .json 文件导入</button>
-                        <textarea class="sf-st-inp" data-st-imp-txt rows="3" placeholder="或直接粘贴 JSON 内容到这里..."></textarea>
-                        <button type="button" class="sf-st-btn ghost" data-st-act="imp-paste">解析粘贴的 JSON</button>
+                        <div class="sf-st-row"><b>导入</b></div>
+                        <button type="button" class="sf-st-btn" data-st-act="imp-file">选择 .json 文件</button>
+                        <textarea class="sf-st-inp" data-st-imp-txt rows="3" placeholder="粘贴 JSON..."></textarea>
+                        <button type="button" class="sf-st-btn ghost" data-st-act="imp-paste">解析粘贴</button>
                     </div>
                 `;
             }
@@ -3130,6 +3181,23 @@
             }
             const pickChip = e.target.closest('[data-pick-id]');
             if (pickChip) { pickChip.classList.toggle('on'); return; }
+            const pgBtn = e.target.closest('[data-wid-page]');
+            if (pgBtn) {
+                studioMask.querySelectorAll('[data-wid-page]').forEach(x => x.classList.remove('on'));
+                pgBtn.classList.add('on');
+                return;
+            }
+            const widPg = e.target.closest('[data-st-wid-page]')?.dataset.stWidPage;
+            if (widPg) {
+                const cfg = readDeskCfg();
+                const key = 'wid:' + widPg;
+                const s = new Set(cfg.homeKeys || []);
+                if (s.has(key)) s.delete(key); else s.add(key);
+                cfg.homeKeys = [...s];
+                writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
+                showToast(s.has(key) ? '已移至 ' + (cfg.tabNames?.home || 'HOME') : '已移至 ' + (cfg.tabNames?.ext || 'INDEX'));
+                return;
+            }
             const szChip = e.target.closest('[data-wid-sz]');
             if (szChip) {
                 studioMask.querySelectorAll('[data-wid-sz]').forEach(b => b.classList.toggle('on', b === szChip));
@@ -3228,9 +3296,13 @@
                 if (!pendingWidImg && !text) return showToast('请先选图片或填一点文字');
                 const cfg = readDeskCfg();
                 const wid = 'w_' + Date.now().toString(36);
+                const targetPage = studioMask.querySelector('[data-wid-page].on')?.dataset.widPage || 'ext';
                 cfg.widgets.push({ id: wid, name, size: sz, img: pendingWidImg, text });
                 cfg.sizes['wid:' + wid] = sz;
                 cfg.order.push('wid:' + wid);
+                if (targetPage === 'home') {
+                    cfg.homeKeys = Array.from(new Set([...(cfg.homeKeys || []), 'wid:' + wid]));
+                }
                 pendingWidImg = '';
                 writeDeskCfg(cfg); syncSidebarLabels(); renderStudioBody();
                 showToast('已添加到桌面');
@@ -3286,6 +3358,107 @@
         });
 
         /* 触摸/指针自由拖拽换位（编辑模式生效） */
+        /* HOME 页大模块（三图墙 / 角色卡 / 书摘 / 小组件区）长按自由拖拽排序 */
+        function bindHomeSectionDrag(homeBox, holder) {
+            if (!homeBox || homeBox.dataset.homeDragBound === '1') return;
+            homeBox.dataset.homeDragBound = '1';
+            let hDrag = null;
+            let suppressUntil = 0;
+
+            const startHDrag = (st, cy) => {
+                if (st.dragging) return;
+                st.dragging = true;
+                st.el.classList.add('sf-drag-src');
+                const rect = st.el.getBoundingClientRect();
+                const gh = d.createElement('div');
+                gh.id = 'sf-drag-ghost';
+                gh.style.width = rect.width + 'px';
+                gh.style.height = Math.min(rect.height, 140) + 'px';
+                gh.style.overflow = 'hidden';
+                gh.style.transform = `translate3d(${Math.round(rect.left)}px, ${Math.round(cy - Math.min(rect.height, 140) / 2)}px, 0) scale(1.03)`;
+                gh.appendChild(st.el.cloneNode(true));
+                d.body.appendChild(gh);
+                st.ghost = gh;
+                st.rectLeft = rect.left;
+                st.gh = Math.min(rect.height, 140);
+                try { homeBox.setPointerCapture(st.pid); } catch {}
+            };
+
+            homeBox.addEventListener('pointerdown', ev => {
+                if (ev.target.closest('[data-desk-key]')) return;
+                const sec = ev.target.closest('[data-home-sec]');
+                if (!sec || sec.parentElement !== homeBox) return;
+                const st = { key: sec.dataset.homeSec, el: sec, x0: ev.clientX, y0: ev.clientY, dragging: false, ghost: null, overKey: null, pid: ev.pointerId, lpTimer: 0 };
+                if (!extEditMode) {
+                    st.lpTimer = setTimeout(() => {
+                        if (hDrag !== st) return;
+                        extEditMode = true;
+                        suppressUntil = Date.now() + 360;
+                        holder.classList.add('sf-is-editing');
+                        holder.querySelectorAll('.sf-ext-grid').forEach(g => g.classList.add('is-editing'));
+                        startHDrag(st, st.y0);
+                    }, 420);
+                }
+                hDrag = st;
+            });
+
+            homeBox.addEventListener('pointermove', ev => {
+                if (!hDrag) return;
+                const dx = ev.clientX - hDrag.x0, dy = ev.clientY - hDrag.y0;
+                if (!extEditMode) {
+                    if (Math.hypot(dx, dy) > 9) { clearTimeout(hDrag.lpTimer); hDrag = null; }
+                    return;
+                }
+                if (!hDrag.dragging && Math.hypot(dx, dy) > 8) {
+                    clearTimeout(hDrag.lpTimer);
+                    startHDrag(hDrag, ev.clientY);
+                }
+                if (hDrag.dragging && hDrag.ghost) {
+                    ev.preventDefault();
+                    hDrag.ghost.style.transform = `translate3d(${Math.round(hDrag.rectLeft)}px, ${Math.round(ev.clientY - hDrag.gh / 2)}px, 0) scale(1.03)`;
+                    const hits = d.elementsFromPoint(ev.clientX, ev.clientY);
+                    let overEl = null;
+                    for (const h of hits) {
+                        const cand = h.closest?.('[data-home-sec]');
+                        if (cand && cand.parentElement === homeBox && cand.dataset.homeSec !== hDrag.key) { overEl = cand; break; }
+                    }
+                    homeBox.querySelectorAll('.sf-drag-over').forEach(x => x.classList.remove('sf-drag-over'));
+                    if (overEl) { overEl.classList.add('sf-drag-over'); hDrag.overKey = overEl.dataset.homeSec; }
+                    else hDrag.overKey = null;
+                }
+            }, { passive: false });
+
+            const endHDrag = () => {
+                if (!hDrag) return;
+                const st = hDrag;
+                clearTimeout(st.lpTimer);
+                hDrag = null;
+                st.el.classList.remove('sf-drag-src');
+                homeBox.querySelectorAll('.sf-drag-over').forEach(x => x.classList.remove('sf-drag-over'));
+                st.ghost?.remove();
+                if (st.dragging) {
+                    suppressUntil = Date.now() + 260;
+                    if (st.overKey && st.overKey !== st.key) {
+                        const cfg = readDeskCfg();
+                        const arr = [...(cfg.sectionOrder?.home || ['trio', 'charCard', 'quoteCard', 'homeGrid'])];
+                        const i1 = arr.indexOf(st.key), i2 = arr.indexOf(st.overKey);
+                        if (i1 >= 0 && i2 >= 0) {
+                            arr.splice(i1, 1);
+                            arr.splice(i2, 0, st.key);
+                            cfg.sectionOrder.home = arr;
+                            writeDeskCfg(cfg);
+                            applySectionVisibility();
+                        }
+                    }
+                }
+            };
+            homeBox.addEventListener('pointerup', endHDrag);
+            homeBox.addEventListener('pointercancel', endHDrag);
+            homeBox.addEventListener('click', ev => {
+                if (Date.now() < suppressUntil) { ev.preventDefault(); ev.stopPropagation(); }
+            }, true);
+        }
+
         function bindDesktopInteractions(extGrid, holder) {
             if (extGrid.dataset.deskBound === '1') return;
             extGrid.dataset.deskBound = '1';
@@ -3304,7 +3477,7 @@
                 gh.style.width = rect.width + 'px';
                 gh.style.height = rect.height + 'px';
                 gh.style.transform = `translate3d(${Math.round(cx - rect.width / 2)}px, ${Math.round(cy - rect.height / 2)}px, 0) scale(1.06)`;
-                if (box) gh.appendChild(box.cloneNode(true));
+                gh.appendChild((box || st.el).cloneNode(true));
                 d.body.appendChild(gh);
                 st.ghost = gh;
                 st.gw = rect.width;
@@ -3360,7 +3533,11 @@
                     ev.preventDefault();
                     dragState.ghost.style.transform = `translate3d(${Math.round(ev.clientX - dragState.gw / 2)}px, ${Math.round(ev.clientY - dragState.gh / 2)}px, 0) scale(1.06)`;
                     const hits = d.elementsFromPoint(ev.clientX, ev.clientY);
-                    const overEl = hits.find(el => el.dataset?.deskKey && el.parentElement === extGrid && el.dataset.deskKey !== dragState.key);
+                    let overEl = null;
+                    for (const h of hits) {
+                        const cand = h.closest?.('[data-desk-key]');
+                        if (cand && cand.parentElement === extGrid && cand.dataset.deskKey !== dragState.key) { overEl = cand; break; }
+                    }
                     extGrid.querySelectorAll('.sf-drag-over, .sf-drag-merge').forEach(x => x.classList.remove('sf-drag-over', 'sf-drag-merge'));
                     if (overEl) {
                         const targetKey = overEl.dataset.deskKey;
@@ -3962,6 +4139,10 @@
                     <div class="sf-side-tabs">
                         <button type="button" class="sf-side-tab active" data-st="home">HOME</button>
                         <button type="button" class="sf-side-tab" data-st="ext">INDEX</button>
+                        <div class="sf-tab-tools">
+                            <button type="button" class="sf-tab-tool-btn" data-tab-add title="添加小组件">+</button>
+                            <button type="button" class="sf-tab-tool-btn" data-tab-done>完成</button>
+                        </div>
                     </div>
                     <div class="sf-side-home-box">
                         <div class="sf-trio-grid" id="sf-trio-grid"></div>
@@ -4170,8 +4351,35 @@
                         return;
                     }
 
-                    const st = e.target.closest('[data-st]')?.dataset.st;
+                    if (e.target.closest('[data-tab-add]')) {
+                        openStudio('widget');
+                        return;
+                    }
+                    if (e.target.closest('[data-tab-done]')) {
+                        extEditMode = false;
+                        holder.classList.remove('sf-is-editing');
+                        holder.querySelectorAll('.sf-ext-grid').forEach(g => g.classList.remove('is-editing'));
+                        const hint = holder.querySelector('.sf-ext-bar-hint');
+                        if (hint) hint.textContent = 'Setting';
+                        syncSidebarLabels();
+                        return;
+                    }
+                    const stBtn = e.target.closest('[data-st]');
+                    const st = stBtn?.dataset.st;
                     if (st) {
+                        if (st === sideTab) {
+                            const cfg = readDeskCfg();
+                            const defNm = st === 'home' ? 'HOME' : 'INDEX';
+                            const curNm = cfg.tabNames?.[st] || defNm;
+                            const nextNm = w.prompt('修改标签名称（留空恢复默认）：', curNm);
+                            if (nextNm !== null) {
+                                cfg.tabNames = Object.assign({ home: 'HOME', ext: 'INDEX' }, cfg.tabNames || {});
+                                cfg.tabNames[st] = nextNm.trim() || defNm;
+                                writeDeskCfg(cfg);
+                                applySectionVisibility();
+                            }
+                            return;
+                        }
                         sideTab = st;
                         holder.classList.toggle('sf-tab-home', st === 'home');
                         holder.classList.toggle('sf-tab-ext', st === 'ext');

@@ -56,7 +56,7 @@
                 </div>
                 <div class="wr-top-title" id="wr-top-title">微信读书</div>
                 <div class="wr-top-right">
-                    <button type="button" class="wr-top-btn" data-wr="txt-hub" title="书屋">${ICONS.book}</button>
+                    <button type="button" class="wr-top-btn" data-wr="txt-hub" title="编辑">${ICONS.edit || ICONS.book}</button>
                     <button type="button" class="wr-top-btn" data-wr="music-tab" title="听歌">${ICONS.note}</button>
                     <button type="button" class="wr-top-btn" data-wr="more" title="更多">${ICONS.more}</button>
                     <div id="wr-more-pop">
@@ -88,6 +88,11 @@
             const book = S.txt?.activeBook?.() || null;
             const moreBtn = hud.querySelector('[data-wr="more"]');
             if (moreBtn) moreBtn.style.display = book ? 'none' : '';
+            const hubBtn = hud.querySelector('[data-wr="txt-hub"]');
+            if (hubBtn) {
+                hubBtn.innerHTML = book ? ICONS.book : (ICONS.edit || ICONS.book);
+                hubBtn.title = book ? '书屋' : '编辑';
+            }
             if (book) hud.querySelector('#wr-more-pop')?.classList.remove('open');
 
             const prevBtn = hud.querySelector('[data-wr="ch-prev"]');

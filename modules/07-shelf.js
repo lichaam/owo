@@ -23,6 +23,11 @@
                         <button type="button" class="active" data-shelf-filter="all">全部</button>
                         <button type="button" data-shelf-filter="fav">收藏</button>
                     </div>
+                    <button type="button" class="sf-circle-btn" data-shelf-more title="更多">${ICONS.more}</button>
+                    <div class="pod-more-pop" data-shelf-pop>
+                        <button type="button" data-pop-act="read">进入最新单集</button>
+                        <button type="button" data-pop-act="refresh">刷新存档列表</button>
+                    </div>
                 </div>
             </div>
             <div id="sf-pod-body"></div>
@@ -181,7 +186,7 @@
             const hMeta = d.createElement('div'); hMeta.className = 'pod-hero-meta';
             const mParts = [heroCard.fav ? '已收藏' : '角色卡'];
             if (heroRec?.count) mParts.push(`${heroRec.count} 章`); if (heroAgo) mParts.push(heroAgo); if (heroCard.tags.length) mParts.push(heroCard.tags.slice(0, 2).join(' · '));
-            hMeta.innerHTML = ICONS.star; const hMetaTxt = d.createElement('span'); hMetaTxt.textContent = mParts.join(' · '); hMeta.appendChild(hMetaTxt);
+            hMeta.innerHTML = heroCard.fav ? (ICONS.bookmarkF || ICONS.bookmark) : (ICONS.bookmark || ''); const hMetaTxt = d.createElement('span'); hMetaTxt.textContent = mParts.join(' · '); hMeta.appendChild(hMetaTxt);
             hero.append(hCov, hTitle, hAuthor, playBtn, hDesc, hMeta);
 
             const archRows = archiveCache.get(heroCard.avatar);
@@ -216,6 +221,21 @@
             if (!shelfDlg.open) try { shelfDlg.showModal(); } catch { try { shelfDlg.show(); } catch {} }
         }
         shelfDlg.querySelector('[data-shelf-close]').addEventListener('click', () => shelfDlg.close());
+        const podPop = shelfDlg.querySelector('[data-shelf-pop]');
+        shelfDlg.querySelector('[data-shelf-more]')?.addEventListener('click', e => {
+            e.stopPropagation();
+            podPop?.classList.toggle('open');
+        });
+        shelfDlg.addEventListener('click', e => {
+            if (!e.target.closest('[data-shelf-more]') && !e.target.closest('[data-shelf-pop]')) podPop?.classList.remove('open');
+            const act = e.target.closest('[data-pop-act]')?.dataset.popAct;
+            if (!act) return;
+            podPop?.classList.remove('open');
+            const allCards = getWorks();
+            const curCard = allCards.find(c => c.avatar === shelfSelectedAvatar) || allCards[0];
+            if (act === 'read' && curCard) readWork(curCard);
+            if (act === 'refresh') { archiveCache.clear(); renderShelfBody(); showToast('已刷新存档'); }
+        });
         shelfDlg.querySelectorAll('[data-shelf-filter]').forEach(btn => btn.addEventListener('click', () => {
             shelfFilter = btn.dataset.shelfFilter;
             shelfDlg.querySelectorAll('[data-shelf-filter]').forEach(b => b.classList.toggle('active', b === btn));
