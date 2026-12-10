@@ -210,6 +210,103 @@
 .sf-pledit-cov { width: 126px; height: 126px; border-radius: 16px; background: rgba(118,118,128,0.08); border: 1.5px dashed #d1d1d6; overflow: hidden; display: grid; place-items: center; color: #8e8e93; cursor: pointer; font-size: 12px; text-align: center; }
 .sf-pledit-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+
+/* ==================== 沉浸大图播放页（全出血封面融合 + 实时歌词） ==================== */
+.sf-mu-imm-top, .sf-mu-imm-bg { display: none; }
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail {
+    padding: 0 !important;
+    background: #0d0d0f !important;
+    color: #ffffff !important;
+    justify-content: flex-start !important;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-grab,
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-cover-mode,
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-lrc-top,
+.sf-mu-wrap.sf-mu-immersive .sf-mu-detail .sf-mu-det-ctrl {
+    display: none !important;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bg {
+    display: block; position: absolute; inset: -16%; z-index: 0; pointer-events: none;
+    background-size: cover; background-position: center;
+    filter: blur(58px) saturate(165%) brightness(0.56);
+    transform: scale(1.18);
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.22) 52%, rgba(0,0,0,0.52) 100%);
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-top {
+    display: block; position: relative; z-index: 2; width: 100%; height: 53dvh; flex: 0 0 auto;
+    overflow: hidden;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,0.55) 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,0.55) 80%, transparent 100%);
+    cursor: pointer;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-cov img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar {
+    position: absolute; left: 0; right: 0; bottom: 4px; z-index: 4;
+    padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-meta { flex: 1; min-width: 0; }
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-t {
+    font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.28);
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-a {
+    margin-top: 2px; font-size: 14.5px; font-weight: 500; color: rgba(255,255,255,0.78);
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-ops {
+    display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn {
+    border: 0; background: transparent; color: #ffffff; padding: 4px; cursor: pointer;
+    display: grid; place-items: center; opacity: 0.96;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.28));
+    transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn:active { transform: scale(0.88); opacity: 0.72; }
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-btn.liked { color: #ffffff; }
+
+.sf-mu-wrap.sf-mu-immersive .sf-mu-det-body {
+    flex: 1 !important; min-height: 0 !important; width: 100%; position: relative; z-index: 3;
+    padding: 0 22px calc(18px + var(--sf-sab, 0px)); box-sizing: border-box;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-mode {
+    display: flex !important; height: 100%;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-scroll {
+    padding: 18px 2px 46% !important;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 78%, transparent 100%) !important;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 78%, transparent 100%) !important;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-line {
+    font-size: 25px !important; line-height: 1.32 !important; font-weight: 800 !important;
+    color: #ffffff !important; padding: 12px 0 !important;
+    opacity: 0.34 !important; filter: blur(1.3px) !important;
+    transform-origin: left center; transform: scale(0.96);
+    text-shadow: 0 2px 14px rgba(0,0,0,0.18);
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-lrc-line.active {
+    opacity: 1 !important; filter: blur(0px) !important; transform: scale(1) !important;
+    color: #ffffff !important;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar-prog {
+    position: absolute; left: 22px; right: 22px; bottom: calc(8px + var(--sf-sab, 0px)); z-index: 5;
+    display: flex; align-items: center; gap: 10px;
+}
+.sf-mu-wrap.sf-mu-immersive .sf-mu-imm-bar-prog input[type="range"].wr-range::-webkit-slider-runnable-track {
+    height: 3.5px !important;
+    background: linear-gradient(to right, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.88) var(--p, 0%), rgba(255,255,255,0.22) var(--p, 0%), rgba(255,255,255,0.22) 100%) !important;
+}
+
 /* ==================== iOS 26 液态玻璃（Liquid Glass）可切换主题 ==================== */
 .sf-mu-theme-seg {
     display: inline-flex; align-items: center; gap: 2px; padding: 3px;
@@ -395,7 +492,7 @@
         const NCM_USER_PLS_KEY = 'st_folio_ncm_user_pls_v1';
         const NCM_PL_TRACKS_KEY = 'st_folio_ncm_pl_tracks_v1';
         const MU_THEME_KEY = 'st_folio_music_theme_v1';
-        let muGlassTheme = (w.localStorage.getItem(MU_THEME_KEY) || 'classic') === 'liquid' ? 'liquid' : 'classic';
+        let muGlassTheme = ['classic', 'liquid', 'immersive'].includes(w.localStorage.getItem(MU_THEME_KEY)) ? w.localStorage.getItem(MU_THEME_KEY) : 'classic';
 
         const GD_API = 'https://music.gdstudio.org/api.php';
         const GD_AUDIO_API = 'https://music-api.gdstudio.xyz/api.php';
@@ -939,7 +1036,7 @@
                 const box = curPanel?.querySelector('#sf-mu-lrc-scroll');
                 if (box && !parsedLyrics[0]?.plain) {
                     box.querySelectorAll('.sf-mu-lrc-line').forEach((el, i) => el.classList.toggle('active', i === activeLrcIdx));
-                    if (muDetailOpen && muLyricsMode) box.querySelector('.sf-mu-lrc-line.active')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (muDetailOpen && (muLyricsMode || muGlassTheme === 'immersive')) box.querySelector('.sf-mu-lrc-line.active')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }
             S.emit('music:update');
@@ -1046,6 +1143,7 @@
             const playing = !audio.paused && !!audio.src, track = getActivePlaylist().tracks[playlistsState.idx] || getActivePlaylist().tracks[0] || null;
             const mBtn = curPanel.querySelector('#sf-mu-mini-play'); if (mBtn) mBtn.innerHTML = playing ? MI.pause(20) : MI.play(20);
             const dBtn = curPanel.querySelector('#sf-mu-det-play'); if (dBtn) dBtn.innerHTML = playing ? MI.pause(42) : MI.play(42);
+            const immBtn = curPanel.querySelector('#sf-mu-imm-play'); if (immBtn) immBtn.innerHTML = playing ? MI.pause(24) : MI.play(24);
             curPanel.querySelectorAll('.sf-mu-row[data-tid]').forEach(r => r.classList.toggle('is-active', !!(track && r.dataset.tid === track.id)));
         }
         function playTrackAt(index, autoplay = true, targetPlaylistId = '') {
@@ -2018,7 +2116,7 @@
             const curVol = playlistsState.volume ?? 0.8;
 
             panel.innerHTML = `
-                <div class="sf-mu-wrap${muGlassTheme === 'liquid' ? ' sf-mu-liquid' : ''}">
+                <div class="sf-mu-wrap${muGlassTheme === 'liquid' ? ' sf-mu-liquid' : muGlassTheme === 'immersive' ? ' sf-mu-immersive' : ''}">
                     <div class="sf-mu-ptr" id="sf-mu-ptr">Pull to refresh</div>
                     <div id="sf-mu-view-body"></div>
                     <div class="sf-mu-float-area">
@@ -2043,6 +2141,21 @@
 
                     <div class="sf-mu-detail${muDetailOpen ? ' open' : ''}${muLyricsMode ? ' lrc-open' : ''}" id="sf-mu-detail">
                         <div class="sf-mu-det-aura" style="${coverPic ? `background-image:url('${coverPic.replace(/'/g, '%27')}')` : ''}"></div>
+                        <div class="sf-mu-imm-bg" style="${coverPic ? `background-image:url('${coverPic.replace(/'/g, '%27')}')` : ''}"></div>
+                        <div class="sf-mu-imm-top">
+                            <div class="sf-mu-imm-cov" id="sf-mu-imm-cov">${imgTag(coverPic)}</div>
+                            <div class="sf-mu-imm-bar">
+                                <div class="sf-mu-imm-meta">
+                                    <div class="sf-mu-imm-t">${track ? track.title : 'Not Playing'}</div>
+                                    <div class="sf-mu-imm-a" id="sf-mu-imm-art"><span>${track ? track.artist : '—'}</span></div>
+                                </div>
+                                <div class="sf-mu-imm-ops">
+                                    <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-play" title="Play/Pause">${playing ? MI.pause(24) : MI.play(24)}</button>
+                                    <button type="button" class="sf-mu-imm-btn${liked ? ' liked' : ''}" id="sf-mu-imm-like" title="Favorite">${liked ? MI.heartF(22) : MI.heartO(22)}</button>
+                                    <button type="button" class="sf-mu-imm-btn" id="sf-mu-imm-more" title="More">${MI.more(22)}</button>
+                                </div>
+                            </div>
+                        </div>
                         <div class="sf-mu-grab" id="sf-mu-det-close"></div>
                         <div class="sf-mu-det-body">
                             <div class="sf-mu-det-cover-mode">
@@ -2474,6 +2587,7 @@
                         <div class="sf-mu-theme-seg" id="sf-mu-theme-seg">
                             <button type="button" data-mu-theme="classic" class="${muGlassTheme === 'classic' ? 'active' : ''}">经典</button>
                             <button type="button" data-mu-theme="liquid" class="${muGlassTheme === 'liquid' ? 'active' : ''}">液态玻璃</button>
+                            <button type="button" data-mu-theme="immersive" class="${muGlassTheme === 'immersive' ? 'active' : ''}">沉浸大图</button>
                         </div>
                     </div>
                     <div class="sf-mu-p3-page">
@@ -2490,11 +2604,12 @@
                 `;
 
                 viewBody.querySelectorAll('[data-mu-theme]').forEach(btn => btn.addEventListener('click', () => {
-                    const next = btn.dataset.muTheme === 'liquid' ? 'liquid' : 'classic';
+                    const next = ['classic', 'liquid', 'immersive'].includes(btn.dataset.muTheme) ? btn.dataset.muTheme : 'classic';
                     if (next === muGlassTheme) return;
                     muGlassTheme = next;
                     try { w.localStorage.setItem(MU_THEME_KEY, muGlassTheme); } catch {}
-                    showToast(muGlassTheme === 'liquid' ? '已切换为 iOS 26 液态玻璃质感' : '已切换为经典极简质感');
+                    const labels = { classic: '已切换为经典极简质感', liquid: '已切换为 iOS 26 液态玻璃质感', immersive: '已切换为沉浸大图歌词页' };
+                    showToast(labels[muGlassTheme]);
                     render(panel, closeHud);
                 }));
                 const p3ArtRow = viewBody.querySelector('#sf-p3-art-row');
@@ -2790,6 +2905,21 @@
             panel.querySelector('#sf-mu-imp-c').addEventListener('click', openCurOpt);
             panel.querySelector('#sf-mu-imp-l').addEventListener('click', openCurOpt);
             panel.querySelector('#sf-mu-det-play').addEventListener('click', togglePlay);
+            panel.querySelector('#sf-mu-imm-play')?.addEventListener('click', togglePlay);
+            panel.querySelector('#sf-mu-imm-like')?.addEventListener('click', doLike);
+            panel.querySelector('#sf-mu-imm-more')?.addEventListener('click', openCurOpt);
+            panel.querySelector('#sf-mu-imm-art')?.addEventListener('click', () => { if (track?.artist) handleArtistClick(track.artist); });
+            const immCov = panel.querySelector('#sf-mu-imm-cov');
+            if (immCov) {
+                let sx = 0, sy = 0;
+                immCov.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+                immCov.addEventListener('touchend', e => {
+                    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+                    if (Math.abs(dy) > 54 && dy > 0 && Math.abs(dy) > Math.abs(dx)) { muDetailOpen = false; panel.querySelector('#sf-mu-detail')?.classList.remove('open'); }
+                    else if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) playDelta(1); else playDelta(-1); }
+                }, { passive: true });
+                immCov.addEventListener('click', () => { muDetailOpen = false; panel.querySelector('#sf-mu-detail')?.classList.remove('open'); });
+            }
             panel.querySelector('#sf-mu-prev').addEventListener('click', () => playNextTrack(-1));
             panel.querySelector('#sf-mu-next').addEventListener('click', () => playNextTrack(1));
             panel.querySelector('#sf-mu-airplay').addEventListener('click', () => showToast('Speaker / Headphones'));

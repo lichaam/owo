@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    // ==================== 【SF-07 音乐专辑风角色书架 · iOS 26 Liquid Glass】 ====================
+    // ==================== 【SF-07 音乐专辑杂志风角色书架（大图无阴影 + Replay 榜单列表）】 ====================
     const waitSF = cb => {
         let w = window; try { while (w !== w.parent && !w.document.getElementById('chat')) w = w.parent; } catch {}
         const go = () => w.__SF?.ready ? w.__SF.ready(cb) : setTimeout(go, 40);
@@ -16,35 +16,34 @@
 #sf-bookshelf.sf-shelf-dlg {
     position: fixed !important; inset: 0 !important; width: 100vw !important; max-width: none !important;
     height: 100dvh !important; max-height: 100dvh !important; margin: 0 !important; padding: 0 !important;
-    border: 0 !important; border-radius: 0 !important; background: #fafafa !important; color: #111 !important;
+    border: 0 !important; border-radius: 0 !important; background: #ffffff !important; color: #111111 !important;
     overflow: hidden !important; box-shadow: none !important;
 }
 #sf-bookshelf.sf-shelf-dlg::backdrop { background: rgba(0,0,0,0.28); }
 #sf-bookshelf[open] { display: flex !important; flex-direction: column !important; }
 
-/* 顶部悬浮液态玻璃导航（复刻 iOS 26 Apple Music 专辑页） */
+/* 顶部悬浮液态玻璃按钮（轻叠在大图左上/右上角，完全复刻 P2） */
 .sf-ms-top {
     position: absolute; top: 0; left: 0; right: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between;
-    padding: calc(10px + var(--sf-sat, 0px)) 16px 10px;
+    padding: calc(10px + var(--sf-sat, 0px)) 16px 8px;
     pointer-events: none;
 }
 .sf-ms-glass-btn, .sf-ms-glass-pill {
     pointer-events: auto;
-    background: linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.44) 55%, rgba(255,255,255,0.62) 100%);
-    backdrop-filter: blur(26px) saturate(210%) brightness(1.03);
-    -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.03);
-    border: 1px solid rgba(255,255,255,0.88);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04),
-                inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05);
+    background: linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.52) 55%, rgba(255,255,255,0.72) 100%);
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.96);
     color: #111;
-    transition: transform 0.16s cubic-bezier(.2,.8,.2,1), filter 0.16s ease;
+    transition: transform 0.15s ease;
 }
 .sf-ms-glass-btn {
     width: 40px; height: 40px; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer; padding: 0;
 }
-.sf-ms-glass-btn:active { transform: scale(0.92); filter: brightness(1.05); }
+.sf-ms-glass-btn:active { transform: scale(0.92); }
 .sf-ms-glass-btn svg { width: 19px; height: 19px; stroke-width: 2; }
 
 .sf-ms-glass-pill {
@@ -53,188 +52,173 @@
 }
 .sf-ms-seg-btn {
     border: 0; background: transparent; color: #71717a; font-size: 12.5px; font-weight: 600;
-    padding: 6px 12px; border-radius: 999px; cursor: pointer; line-height: 1;
-    transition: background 0.18s ease, color 0.18s ease;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer; line-height: 1;
 }
-.sf-ms-seg-btn.active {
-    background: rgba(17,17,17,0.08); color: #111; font-weight: 700;
-}
+.sf-ms-seg-btn.active { background: rgba(17,17,17,0.08); color: #111; font-weight: 700; }
 .sf-ms-ico-in-pill {
     width: 32px; height: 32px; border: 0; background: transparent; color: #111;
     border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
 }
 .sf-ms-ico-in-pill.active { background: rgba(17,17,17,0.08); }
-.sf-ms-ico-in-pill svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.sf-ms-ico-in-pill svg { width: 16px; height: 16px; stroke-width: 1.9; }
 
-/* 主滚动体 */
+/* 主滚动区：纯白极简杂志画布 */
 #sf-pod-body {
     flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: calc(64px + var(--sf-sat, 0px)) 0 calc(40px + var(--sf-sab, 0px));
-    background: linear-gradient(180deg, #f6f6f7 0%, #fafafa 34%, #ffffff 68%);
+    padding: calc(18px + var(--sf-sat, 0px)) 0 calc(44px + var(--sf-sab, 0px));
+    background: #ffffff;
     position: relative;
 }
 
-/* 可展开极简搜索栏 */
+/* 搜索栏（点搜索图标展开） */
 .sf-ms-search-wrap {
-    max-width: 560px; margin: 0 auto 10px; padding: 0 20px;
-    display: none;
+    max-width: 560px; margin: 44px auto 8px; padding: 0 20px; display: none;
 }
 .sf-ms-search-wrap.open { display: block; }
 .sf-ms-search-box {
-    display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
-    background: rgba(255,255,255,0.78); backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(0,0,0,0.07);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.9);
+    display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px;
+    background: #f4f4f6; border: 0;
 }
 .sf-ms-search-box svg { width: 15px; height: 15px; color: #8e8e93; flex-shrink: 0; }
 .sf-ms-search-box input {
-    flex: 1; border: 0; outline: none; background: transparent; font-size: 13.5px; color: #111;
+    flex: 1; border: 0; outline: none; background: transparent; font-size: 14px; color: #111;
 }
 
-/* 专辑杂志风 Hero 区 */
+/* 顶部专辑杂志 Hero 区 */
 .sf-ms-hero {
-    position: relative; max-width: 560px; margin: 0 auto;
-    padding: 8px 24px 22px; display: flex; flex-direction: column; align-items: center; text-align: center;
+    max-width: 560px; margin: 0 auto;
+    padding: 0 20px 22px; display: flex; flex-direction: column; align-items: center; text-align: center;
 }
-.sf-ms-cover-stage {
-    position: relative; display: flex; align-items: center; justify-content: center;
-    margin-bottom: 14px;
-}
-/* 直角杂志封面（绝不用圆角） */
+/* 超大纯直角平贴封面：零阴影！零圆角！贴近顶部与按钮交叠 */
 .sf-ms-cover {
-    width: min(66vw, 256px); height: min(66vw, 256px);
-    border-radius: 0 !important; overflow: hidden; background: #ececee;
-    box-shadow: 0 22px 48px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
-    position: relative; z-index: 2; cursor: pointer;
-    transition: transform 0.22s cubic-bezier(.2,.8,.2,1);
+    width: min(78vw, 316px); height: min(78vw, 316px);
+    border-radius: 0 !important; overflow: hidden; background: #f2f2f4;
+    box-shadow: none !important; border: 0 !important;
+    cursor: pointer; margin-bottom: 14px;
+    transition: opacity 0.16s ease;
 }
-.sf-ms-cover:active { transform: scale(0.985); }
+.sf-ms-cover:active { opacity: 0.9; }
 .sf-ms-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; border-radius: 0 !important; }
 
-/* 杂志风英文细字排版 */
+/* 杂志风英文细字 */
 .sf-ms-ed-kicker {
     font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
-    font-size: 10px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase;
-    color: #27272a; margin-top: 2px; line-height: 1.3;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase;
+    color: #18181b; line-height: 1.3;
 }
 .sf-ms-ed-rule {
-    width: 18px; height: 1px; background: rgba(0,0,0,0.22); margin: 5px auto 5px;
+    width: 16px; height: 1px; background: rgba(0,0,0,0.25); margin: 5px auto 5px;
 }
 .sf-ms-ed-micro {
     font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
-    font-size: 8.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
-    color: #a1a1aa; line-height: 1.45; max-width: 260px;
+    font-size: 8px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #a1a1aa; line-height: 1.45; max-width: 280px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-/* 角色名（加粗）+ 分类/标签 */
+/* 加粗角色卡名 + 分类/作者 */
 .sf-ms-name {
-    margin: 12px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.025em;
+    margin: 10px 0 0; font-size: 23px; font-weight: 800; letter-spacing: -0.025em;
     color: #111111; line-height: 1.25; max-width: 92%;
 }
 .sf-ms-author {
-    margin-top: 4px; font-size: 14px; font-weight: 500; color: #52525b; line-height: 1.3;
+    margin-top: 3px; font-size: 15px; font-weight: 400; color: #3f3f46; line-height: 1.3;
 }
 .sf-ms-cat {
-    margin-top: 5px; font-size: 12px; font-weight: 500; color: #8e8e93;
-    letter-spacing: 0.01em; display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;
+    margin-top: 5px; font-size: 12.5px; font-weight: 500; color: #8e8e93;
+    letter-spacing: 0.01em;
 }
 
-/* 三键操作区：左液态圆钮（随机）+ 中黑大胶囊（播放进入聊天）+ 右液态圆钮（存档） */
+/* 三键操作区：干净扁平无阴影（完全对齐 P2 比例） */
 .sf-ms-actions {
-    display: flex; align-items: center; justify-content: center; gap: 18px;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
     margin-top: 18px; width: 100%;
 }
 .sf-ms-act-circle {
-    width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0;
-    display: grid; place-items: center; color: #111;
-    background: linear-gradient(145deg, rgba(255,255,255,0.82) 0%, rgba(242,242,245,0.62) 100%);
-    backdrop-filter: blur(22px) saturate(200%); -webkit-backdrop-filter: blur(22px) saturate(200%);
-    border: 1px solid rgba(255,255,255,0.9);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.06), inset 0 1.5px 1px rgba(255,255,255,0.96), inset 0 -1px 2px rgba(0,0,0,0.05);
-    transition: transform 0.16s ease, background 0.16s ease;
+    width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+    display: grid; place-items: center; color: #111111;
+    background: #ededf0; box-shadow: none !important;
+    transition: transform 0.14s ease, background 0.14s ease;
 }
-.sf-ms-act-circle:active { transform: scale(0.92); }
-.sf-ms-act-circle.active { background: #111; color: #fff; border-color: #111; }
-.sf-ms-act-circle svg { width: 18px; height: 18px; }
+.sf-ms-act-circle:active { transform: scale(0.92); background: #e2e2e6; }
+.sf-ms-act-circle.active { background: #111111; color: #ffffff; }
+.sf-ms-act-circle svg { width: 19px; height: 19px; }
 
 .sf-ms-play-pill {
-    min-width: 148px; height: 46px; padding: 0 28px; border-radius: 999px; border: 0;
-    background: #111111; color: #ffffff;
-    font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
+    min-width: 156px; height: 46px; padding: 0 30px; border-radius: 999px; border: 0;
+    background: #0a0a0a; color: #ffffff;
+    font-size: 15.5px; font-weight: 700; letter-spacing: 0.02em;
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    cursor: pointer;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.22);
-    transition: transform 0.16s cubic-bezier(.2,.8,.2,1), opacity 0.16s ease;
+    cursor: pointer; box-shadow: none !important;
+    transition: transform 0.14s ease, opacity 0.14s ease;
 }
-.sf-ms-play-pill:active { transform: scale(0.95); opacity: 0.9; }
+.sf-ms-play-pill:active { transform: scale(0.95); opacity: 0.85; }
 .sf-ms-play-pill svg { width: 15px; height: 15px; fill: currentColor; }
 
-/* 可折叠历史存档芯片条 */
+/* 历史存档芯片条 */
 .sf-ms-archives {
     display: none; flex-wrap: wrap; justify-content: center; gap: 7px;
     margin-top: 14px; max-width: 100%;
 }
 .sf-ms-archives.open { display: flex; }
 .sf-ms-arch-chip {
-    border: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.85); color: #3f3f46;
-    font-size: 11.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 0; background: #f2f2f5; color: #3f3f46;
+    font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer;
     max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .sf-ms-arch-chip:active { background: #111; color: #fff; }
 
-/* 专辑曲目列表（每张角色卡 = 一首歌） */
+/* 底部 Replay 榜单风角色列表（完全复刻最后一张图：小方图 + 粗数字 + 粗名 + 灰副标题） */
 .sf-ms-tracklist-wrap {
-    max-width: 600px; margin: 4px auto 0;
-    border-top: 1px solid rgba(0,0,0,0.06);
-    background: rgba(255,255,255,0.72);
+    max-width: 600px; margin: 2px auto 0;
+    border-top: 1px solid #f0f0f2;
+    background: #ffffff;
+    padding: 0 18px;
 }
 .sf-ms-track {
-    display: flex; align-items: center; gap: 12px;
-    padding: 13px 18px 13px 12px; cursor: pointer; position: relative;
-    transition: background 0.15s ease;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0; cursor: pointer;
+    border-bottom: 1px solid #f0f0f2;
+    transition: opacity 0.14s ease;
 }
-.sf-ms-track::after {
-    content: ""; position: absolute; left: 46px; right: 0; bottom: 0;
-    height: 1px; background: rgba(0,0,0,0.055);
-}
-.sf-ms-track:last-child::after { display: none; }
-.sf-ms-track:active { background: rgba(0,0,0,0.035); }
-.sf-ms-track.selected { background: rgba(0,0,0,0.03); }
+.sf-ms-track:last-child { border-bottom: 0; }
+.sf-ms-track:active { opacity: 0.65; }
 
-.sf-ms-t-lead {
-    width: 30px; flex: 0 0 30px; display: flex; align-items: center; justify-content: flex-end; gap: 4px;
-    font-size: 13.5px; font-weight: 500; color: #8e8e93; font-variant-numeric: tabular-nums;
+.sf-ms-t-cov {
+    width: 54px; height: 54px; border-radius: 8px; flex: 0 0 54px;
+    overflow: hidden; background: #f2f2f4;
 }
-.sf-ms-t-star { font-size: 9px; color: #71717a; line-height: 1; }
-.sf-ms-track.selected .sf-ms-t-lead { color: #111; font-weight: 700; }
+.sf-ms-t-cov img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
 
-.sf-ms-t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sf-ms-t-rank {
+    width: 22px; flex: 0 0 22px; text-align: center;
+    font-size: 16px; font-weight: 800; color: #111111;
+    font-variant-numeric: tabular-nums; line-height: 1;
+}
+.sf-ms-track.selected .sf-ms-t-rank { color: #111111; }
+
+.sf-ms-t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .sf-ms-t-name {
-    font-size: 15.5px; font-weight: 500; color: #111111;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3;
-}
-.sf-ms-track.selected .sf-ms-t-name { font-weight: 700; }
-.sf-ms-t-sub {
-    font-size: 11.5px; color: #8e8e93;
+    font-size: 16.5px; font-weight: 800; color: #111111; letter-spacing: -0.015em;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
 }
-.sf-ms-t-more {
-    width: 32px; height: 32px; border: 0; background: transparent; color: #a1a1aa;
-    display: grid; place-items: center; cursor: pointer; padding: 0; flex-shrink: 0; border-radius: 50%;
+.sf-ms-t-sub {
+    font-size: 13.5px; font-weight: 500; color: #8e8e93;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25;
 }
-.sf-ms-t-more:active { background: rgba(0,0,0,0.05); color: #111; }
-.sf-ms-t-more svg { width: 17px; height: 17px; }
+.sf-ms-t-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #111111;
+    flex-shrink: 0; margin-right: 4px;
+}
 `;
         let shStyleEl = d.getElementById('sf-shelf-album-css');
         if (!shStyleEl) { shStyleEl = d.createElement('style'); shStyleEl.id = 'sf-shelf-album-css'; d.head.appendChild(shStyleEl); }
         shStyleEl.textContent = SHELF_CSS;
 
         const SH_ICO = {
-            shuffle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
-            archive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>`,
-            search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>`,
+            shuffle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
+            archive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>`,
+            search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>`,
             playSolid: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6.5 4.5 19.5 12 6.5 19.5 6.5 4.5"/></svg>`
         };
 
@@ -369,23 +353,25 @@
                 const rec = recentChatMap.get(card.avatar);
                 const ago = fmtAgo(rec?.time || card.fallbackTime);
                 const isSel = card.avatar === shelfSelectedAvatar;
-                const isCur = card.avatar === curAvatar;
 
                 const row = d.createElement('div');
                 row.className = 'sf-ms-track' + (isSel ? ' selected' : '');
 
-                const lead = d.createElement('div');
-                lead.className = 'sf-ms-t-lead';
-                if (card.fav || isCur) {
-                    const st = d.createElement('span');
-                    st.className = 'sf-ms-t-star';
-                    st.textContent = '★';
-                    lead.appendChild(st);
-                }
-                const num = d.createElement('span');
-                num.textContent = String(idx + 1);
-                lead.appendChild(num);
+                // 左侧小方图
+                const cov = d.createElement('div');
+                cov.className = 'sf-ms-t-cov';
+                const im = d.createElement('img');
+                im.loading = 'lazy'; im.alt = card.name;
+                im.src = 'characters/' + encodeURIComponent(card.avatar);
+                im.onerror = () => im.remove();
+                cov.appendChild(im);
 
+                // 粗体数字序号
+                const rank = d.createElement('div');
+                rank.className = 'sf-ms-t-rank';
+                rank.textContent = String(idx + 1);
+
+                // 粗体角色名 + 灰副标题（分类 · 对话 N 次）
                 const main = d.createElement('div');
                 main.className = 'sf-ms-t-main';
                 const nameEl = d.createElement('div');
@@ -394,28 +380,22 @@
                 main.appendChild(nameEl);
 
                 const subParts = [];
-                if (card.tags.length) subParts.push(card.tags.slice(0, 2).join(' · '));
+                if (card.tags.length) subParts.push(card.tags.slice(0, 2).join(' / '));
                 else if (card.author) subParts.push(card.author);
-                if (rec?.count) subParts.push(`${rec.count} 条`);
-                if (ago) subParts.push(ago);
-                if (subParts.length) {
-                    const subEl = d.createElement('div');
-                    subEl.className = 'sf-ms-t-sub';
-                    subEl.textContent = subParts.join(' · ');
-                    main.appendChild(subEl);
+                if (rec?.count) subParts.push(`对话 ${rec.count} 条`);
+                else if (ago) subParts.push(ago);
+                const subEl = d.createElement('div');
+                subEl.className = 'sf-ms-t-sub';
+                subEl.textContent = subParts.join(' · ') || '角色卡';
+                main.appendChild(subEl);
+
+                row.append(cov, rank, main);
+                if (isSel) {
+                    const dot = d.createElement('span');
+                    dot.className = 'sf-ms-t-dot';
+                    row.appendChild(dot);
                 }
 
-                const moreBtn = d.createElement('button');
-                moreBtn.type = 'button';
-                moreBtn.className = 'sf-ms-t-more';
-                moreBtn.title = '直接进入';
-                moreBtn.innerHTML = ICONS.more;
-                moreBtn.addEventListener('click', e => {
-                    e.stopPropagation();
-                    readWork(card);
-                });
-
-                row.append(lead, main, moreBtn);
                 row.addEventListener('click', () => {
                     shelfSelectedAvatar = card.avatar;
                     shelfArchivesOpen = false;
@@ -438,7 +418,7 @@
             );
             if (!sortedAll.length) {
                 const empty = d.createElement('p');
-                empty.style.cssText = 'text-align:center;color:#8e8e93;margin-top:60px;font-size:14px;';
+                empty.style.cssText = 'text-align:center;color:#8e8e93;margin-top:80px;font-size:14px;';
                 empty.textContent = '暂无角色卡';
                 bodyEl.appendChild(empty);
                 return;
@@ -450,7 +430,6 @@
             const heroRec = recentChatMap.get(heroCard.avatar);
             const heroAgo = fmtAgo(heroRec?.time || heroCard.fallbackTime);
 
-            // 可展开搜索栏
             const sWrap = d.createElement('div');
             sWrap.className = 'sf-ms-search-wrap' + (shelfSearchOpen ? ' open' : '');
             const sBox = d.createElement('div');
@@ -464,12 +443,9 @@
             sWrap.appendChild(sBox);
             bodyEl.appendChild(sWrap);
 
-            // 杂志风专辑 Hero 区
             const hero = d.createElement('div');
             hero.className = 'sf-ms-hero';
 
-            const stage = d.createElement('div');
-            stage.className = 'sf-ms-cover-stage';
             const cov = d.createElement('div');
             cov.className = 'sf-ms-cover';
             const img = d.createElement('img');
@@ -478,9 +454,7 @@
             img.onerror = () => img.remove();
             cov.appendChild(img);
             cov.addEventListener('click', () => readWork(heroCard));
-            stage.appendChild(cov);
 
-            // 封面下方杂志风英文细字
             const kicker = d.createElement('div');
             kicker.className = 'sf-ms-ed-kicker';
             kicker.textContent = (heroCard.author && /^[A-Za-z0-9\s._-]+$/.test(heroCard.author))
@@ -491,16 +465,14 @@
             const micro = d.createElement('div');
             micro.className = 'sf-ms-ed-micro';
             const trackNum = Math.max(1, sortedAll.findIndex(c => c.avatar === heroCard.avatar) + 1);
-            micro.textContent = `EDITION NO.${String(trackNum).padStart(2, '0')} · CHARACTER COLLECTION · SILENT READING`;
+            micro.textContent = `EDITION NO.${String(trackNum).padStart(2, '0')} · CHARACTER ARCHIVE · FOLIO PRESS`;
 
-            // 加粗角色名
             const nameEl = d.createElement('h2');
             nameEl.className = 'sf-ms-name';
             nameEl.textContent = heroCard.name;
 
-            hero.append(stage, kicker, rule, micro, nameEl);
+            hero.append(cov, kicker, rule, micro, nameEl);
 
-            // 作者（若非纯英文且存在）
             if (heroCard.author && !/^[A-Za-z0-9\s._-]+$/.test(heroCard.author)) {
                 const au = d.createElement('div');
                 au.className = 'sf-ms-author';
@@ -508,7 +480,6 @@
                 hero.appendChild(au);
             }
 
-            // 分类 / 标签行（有分类显示分类）
             const catParts = [];
             if (heroCard.tags.length) catParts.push(heroCard.tags.slice(0, 3).join(' · '));
             if (heroRec?.count) catParts.push(`${heroRec.count} 条记录`);
@@ -520,7 +491,6 @@
                 hero.appendChild(catEl);
             }
 
-            // 三键操作区
             const acts = d.createElement('div');
             acts.className = 'sf-ms-actions';
 
@@ -560,7 +530,6 @@
             acts.append(shufBtn, playBtn, archBtn);
             hero.appendChild(acts);
 
-            // 存档芯片条（点右圆按钮展开）
             const archRows = archiveCache.get(heroCard.avatar);
             if (!archRows) {
                 fetchArchivesForCard(heroCard.avatar).then(() => {
@@ -590,7 +559,6 @@
 
             bodyEl.appendChild(hero);
 
-            // 曲目列表
             const listWrap = d.createElement('div');
             listWrap.className = 'sf-ms-tracklist-wrap';
             bodyEl.appendChild(listWrap);
