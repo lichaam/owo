@@ -24,7 +24,7 @@
 
         /* 严格按用户指定的 9 个超短中文命名（3x3 整齐排列） */
         const EXT_LABEL_MAP = {
-            'ai-config-button': '响应',
+            'ai-config-button': '预设',
             'sys-settings-button': 'API',
             'API-button': 'API',
             'AdvancedFormatting': 'AI回复',
@@ -335,12 +335,13 @@
                 padding: 1px 0 !important;
             }
 
-            /* 叠放 4 个小圆圈：无描边 */
+            /* 叠放 4 个小圆圈：靠最右、无描边、展开时隐藏并仅显示极简收起箭头 */
             #top-settings-holder .sf-ava-stack {
                 display: flex !important;
                 align-items: center !important;
-                justify-content: space-between !important;
+                justify-content: flex-end !important;
                 width: 100% !important;
+                min-height: 24px !important;
                 margin-top: 8px !important;
                 padding: 0 !important;
                 cursor: pointer !important;
@@ -357,6 +358,18 @@
             }
             #top-settings-holder .sf-ava-stack.is-open .sf-stack-circles {
                 display: none !important;
+            }
+            #top-settings-holder .sf-stack-collapse {
+                display: none !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 24px !important;
+                height: 24px !important;
+                color: #a1a1aa !important;
+                margin-left: auto !important;
+            }
+            #top-settings-holder .sf-ava-stack.is-open .sf-stack-collapse {
+                display: inline-flex !important;
             }
             #top-settings-holder .sf-stack-item {
                 position: relative !important;
@@ -388,12 +401,7 @@
                 display: block !important;
             }
             #top-settings-holder .sf-stack-label {
-                margin-left: 0 !important;
-                margin-right: auto !important;
-                font-size: 10.5px !important;
-                font-weight: 500 !important;
-                color: #a1a1aa !important;
-                letter-spacing: 0.04em !important;
+                display: none !important;
             }
 
             /* 头像切换条（默认隐藏） */
@@ -901,27 +909,11 @@
                 padding: 2px 2px 0 !important;
             }
             #top-settings-holder .sf-ext-bar-hint {
-                font-size: 10.5px !important;
-                font-weight: 600 !important;
-                letter-spacing: 0.08em !important;
-                color: #a1a1aa !important;
-                text-transform: uppercase !important;
-            }
-            #top-settings-holder .sf-ext-edit-btn {
-                border: 1px solid rgba(0, 0, 0, 0.08) !important;
-                background: #f5f5f7 !important;
-                color: #52525b !important;
                 font-size: 11px !important;
                 font-weight: 600 !important;
-                padding: 3px 10px !important;
-                border-radius: 999px !important;
-                cursor: pointer !important;
-                line-height: 1.4 !important;
-            }
-            #top-settings-holder .sf-ext-edit-btn.is-editing {
-                background: #111111 !important;
-                color: #ffffff !important;
-                border-color: #111111 !important;
+                letter-spacing: 0.03em !important;
+                color: #a1a1aa !important;
+                text-transform: none !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext {
                 display: flex !important;
@@ -930,7 +922,8 @@
             body.sf-reading.sf-side-open #top-settings-holder .sf-ext-grid {
                 display: grid !important;
                 grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-                gap: 12px 10px !important;
+                row-gap: 6px !important;
+                column-gap: 10px !important;
                 align-items: start !important;
                 width: 100% !important;
                 margin-top: 8px !important;
@@ -969,7 +962,7 @@
                 flex-direction: column !important;
                 align-items: center !important;
                 justify-content: flex-start !important;
-                gap: 5px !important;
+                gap: 4px !important;
                 width: 100% !important;
                 padding: 0 !important;
                 border: none !important;
@@ -985,15 +978,15 @@
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid > .drawer > .drawer-toggle > :not(.sf-ext-tile-box):not(.sf-ext-short-lb) {
                 display: none !important;
             }
-            /* 方形图标/小组件本体 */
+            /* 方形图标/小组件本体：无描边、小图标缩小至 78% 与 2x2 大组件严格齐平 */
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-box {
                 position: relative !important;
-                width: 100% !important;
+                width: 78% !important;
                 aspect-ratio: 1 / 1 !important;
-                border-radius: 14px !important;
+                border-radius: 12px !important;
                 background: #f4f4f6 !important;
-                border: 1px solid rgba(0, 0, 0, 0.06) !important;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
+                border: none !important;
+                box-shadow: none !important;
                 overflow: hidden !important;
                 display: flex !important;
                 align-items: center !important;
@@ -1002,12 +995,31 @@
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-slot-0 .sf-ext-tile-box,
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-deco .sf-ext-tile-box {
-                border-radius: 20px !important;
-                box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04) !important;
+                width: 100% !important;
+                border-radius: 18px !important;
+                border: none !important;
+                box-shadow: none !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing .sf-ext-tile-box {
-                outline: 1.5px dashed rgba(17, 17, 17, 0.35) !important;
+                outline: 1.5px dashed rgba(17, 17, 17, 0.28) !important;
                 outline-offset: 2px !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-deco-swap {
+                display: none !important;
+                position: absolute !important;
+                right: 7px !important;
+                bottom: 7px !important;
+                z-index: 3 !important;
+                padding: 3px 8px !important;
+                border-radius: 999px !important;
+                background: rgba(17, 17, 17, 0.72) !important;
+                color: #ffffff !important;
+                font-size: 10px !important;
+                font-weight: 600 !important;
+                line-height: 1.3 !important;
+            }
+            body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid.is-editing .sf-ext-deco-swap {
+                display: inline-block !important;
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-tile-img {
                 position: absolute !important;
@@ -1069,7 +1081,7 @@
             }
             body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext .sf-ext-grid .sf-ext-short-lb {
                 font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif !important;
-                font-size: 10.5px !important;
+                font-size: 10px !important;
                 font-weight: 500 !important;
                 color: #3f3f46 !important;
                 white-space: nowrap !important;
@@ -1281,7 +1293,7 @@
             const btn = imgPickMask.querySelector('[data-ip="gray"]');
             if (btn) btn.textContent = `黑白滤镜：${on ? '开' : '关'}`;
             const rnBtn = imgPickMask.querySelector('[data-ip="rename"]');
-            if (rnBtn) rnBtn.style.display = (target.kind === 'extTile' || target.kind === 'extDeco') ? '' : 'none';
+            if (rnBtn) rnBtn.style.display = (target.kind === 'extTile') ? '' : 'none';
             imgPickMask.classList.add('open');
         }
 
@@ -1807,11 +1819,20 @@
                 extGrid = d.createElement('div');
                 extGrid.className = 'sf-ext-grid';
                 extGrid.addEventListener('click', ev => {
+                    if (ev.target.closest('[data-deco-swap]')) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        openImgPicker({ kind: 'extDeco', slotKey: 'deco', defaultName: '' });
+                        return;
+                    }
                     const deco = ev.target.closest('.sf-ext-deco');
                     if (deco) {
                         ev.preventDefault();
                         ev.stopPropagation();
-                        openImgPicker({ kind: 'extDeco', slotKey: 'deco', defaultName: '' });
+                        extEditMode = !extEditMode;
+                        const hint = holder.querySelector('.sf-ext-bar-hint');
+                        if (hint) hint.textContent = extEditMode ? 'Setting · 编辑中' : 'Setting';
+                        syncSidebarLabels();
                         return;
                     }
                     if (!extEditMode) return;
@@ -1879,18 +1900,18 @@
                 lb.textContent = displayName;
             });
 
-            /* 第 10 个位置：右下角 2x2 纯装饰小组件 */
+            /* 第 10 个位置：右下角 2x2 编辑图标开关小组件（底部无命名，编辑态可点右下角「换图」改自身图片） */
             let deco = extGrid.querySelector(':scope > .sf-ext-deco');
             if (!deco) {
                 deco = d.createElement('div');
                 deco.className = 'sf-ext-deco';
                 deco.innerHTML = `
-                    <button type="button" class="sf-ext-deco-btn" title="点击自定义装饰图">
+                    <button type="button" class="sf-ext-deco-btn" title="点击切换编辑模式">
                         <span class="sf-ext-tile-box">
                             <img class="sf-ext-tile-img" alt="">
-                            <span class="sf-ext-deco-hint">+ 装饰小组件</span>
+                            <span class="sf-ext-deco-hint">编辑图标</span>
+                            <span class="sf-ext-deco-swap" data-deco-swap>换图</span>
                         </span>
-                        <span class="sf-ext-short-lb"></span>
                     </button>
                 `;
                 extGrid.appendChild(deco);
@@ -1899,8 +1920,9 @@
             }
             const decoBox = deco.querySelector('.sf-ext-tile-box');
             const decoImg = deco.querySelector('.sf-ext-tile-img');
-            const decoLb = deco.querySelector('.sf-ext-short-lb');
+            const decoHint = deco.querySelector('.sf-ext-deco-hint');
             const decoUrl = customImgs.deco || '';
+            if (decoHint) decoHint.textContent = extEditMode ? '完成编辑' : '编辑图标';
             if (decoUrl) {
                 if (decoImg.src !== decoUrl) decoImg.src = decoUrl;
                 decoImg.classList.toggle('sf-is-gray', isGrayOn('extTile_deco', false));
@@ -1909,7 +1931,6 @@
                 decoImg.removeAttribute('src');
                 decoBox.classList.remove('has-img');
             }
-            decoLb.textContent = ('deco' in customNames) ? customNames.deco : '';
         }
 
         function syncSidebarMusicState() {
@@ -2059,17 +2080,17 @@
             nameEl.textContent = item.name;
             dtEl.textContent = fmtLockDate(item.time);
             fieldsEl.replaceChildren();
-            if (item.fields && item.fields.length) {
-                fieldsEl.style.display = '';
-                item.fields.forEach(line => {
-                    const row = d.createElement('div');
-                    row.className = 'sf-id-row';
-                    row.textContent = line;
-                    fieldsEl.appendChild(row);
-                });
-            } else {
-                fieldsEl.style.display = 'none';
-            }
+            const displayFields = (item.fields && item.fields.length)
+                ? item.fields
+                : ['纸页留白 · 故事待续', '点击翻开当前章节'];
+            fieldsEl.style.display = '';
+            displayFields.forEach((line, idx) => {
+                const row = d.createElement('div');
+                row.className = 'sf-id-row';
+                if (!item.fields?.length && idx === 1) row.style.color = '#a1a1aa';
+                row.textContent = line;
+                fieldsEl.appendChild(row);
+            });
 
             avaInit.textContent = (item.name || '?').slice(0, 1);
             const enc = encodeURIComponent(item.avatar);
@@ -2182,8 +2203,7 @@
                 );
                 circles.appendChild(dot);
             });
-            const lb = stack.querySelector('.sf-stack-label');
-            if (lb) lb.textContent = stripOpen ? 'Collapse' : 'Switch cast';
+            stack.classList.toggle('is-open', stripOpen);
         }
 
         function renderSideShell() {
@@ -2207,8 +2227,8 @@
                             <div class="sf-ins-name" title="点击修改名字"></div>
                             <div class="sf-ins-bio" title="点击修改签名"></div>
                             <button type="button" class="sf-ava-stack" data-toggle-strip title="展开/收起常用人设">
-                                <span class="sf-stack-label"></span>
                                 <span class="sf-stack-circles"></span>
+                                <span class="sf-stack-collapse" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></span>
                             </button>
                         </div>
                     </div>
@@ -2271,8 +2291,7 @@
                             </div>
                         </div>
                         <div class="sf-ext-bar">
-                            <span class="sf-ext-bar-hint">WIDGETS</span>
-                            <button type="button" class="sf-ext-edit-btn" data-ext-edit-toggle>编辑图标</button>
+                            <span class="sf-ext-bar-hint">Setting</span>
                         </div>
                     </div>
                     <div class="sf-side-float-music">
@@ -2402,8 +2421,7 @@
                         if (!stripOpen) bioOpen = false;
                         sh.querySelector('.sf-ava-strip')?.classList.toggle('open', stripOpen);
                         sh.querySelector('.sf-ava-stack')?.classList.toggle('is-open', stripOpen);
-                        const lb = sh.querySelector('.sf-stack-label');
-                        if (lb) lb.textContent = stripOpen ? 'Collapse' : 'Switch cast';
+
                         if (!stripOpen) renderPersonaBioBox(sh, collectPersonaAvatars());
                         return;
                     }
@@ -2567,8 +2585,8 @@
             if (show) { syncSidebarLabels(); renderSideShell(); setBotBar(false); }
             else if (was) {
                 stripOpen = false; bioOpen = false; extEditMode = false; lastBarCloseTime = Date.now();
-                const eb = d.querySelector('#top-settings-holder [data-ext-edit-toggle]');
-                if (eb) { eb.classList.remove('is-editing'); eb.textContent = '编辑图标'; }
+                const hint = d.querySelector('#top-settings-holder .sf-ext-bar-hint');
+                if (hint) hint.textContent = 'Setting';
                 d.querySelector('#top-settings-holder .sf-ext-grid')?.classList.remove('is-editing');
             }
             d.body.classList.toggle('sf-side-open', show);
