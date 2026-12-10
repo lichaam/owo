@@ -300,9 +300,10 @@
                 height: 50px !important;
                 flex: 0 0 50px !important;
                 border-radius: 50% !important;
-                background: #f4f4f6 !important;
+                background: transparent !important;
                 border: none !important;
-                box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.18) !important;
+                box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 3.5px rgba(0, 0, 0, 0.16) !important;
+                overflow: visible !important;
                 cursor: pointer !important;
             }
             #top-settings-holder .sf-ins-ava {
@@ -317,14 +318,15 @@
             }
             #top-settings-holder .sf-ins-ava-dot {
                 position: absolute !important;
-                right: 1px !important;
-                bottom: 1px !important;
+                right: -3px !important;
+                bottom: -3px !important;
                 width: 11px !important;
                 height: 11px !important;
                 border-radius: 50% !important;
                 background: #27272a !important;
                 border: 2px solid #ffffff !important;
                 box-sizing: border-box !important;
+                z-index: 2 !important;
             }
             #top-settings-holder .sf-ins-meta {
                 flex: 1 !important;
@@ -1999,7 +2001,7 @@
             }
             #sf-mes-menu .sf-mm-btn {
                 border: 1px solid var(--sf-ui-line, rgba(0,0,0,0.08)) !important;
-                background: var(--sf-ui-surface, #f8f8fa) !important;
+                background: transparent !important;
                 color: var(--sf-ui-fg, #111111) !important;
                 border-radius: 12px !important;
                 padding: 12px 8px !important;

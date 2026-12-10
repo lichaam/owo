@@ -367,7 +367,8 @@ body.sf-reading.sf-scroll-mode #chat > #sf-footer { position: fixed !important; 
 .wr-gen-close { border: 0; background: transparent; color: var(--sf-ui-muted); font-size: 15px; line-height: 1; padding: 0 0 0 4px; cursor: pointer; }
 
 /* Ins 风左侧边栏 & 底栏输入框 */
-body.sf-reading #top-bar { position: fixed !important; top: 0 !important; left: 0 !important; width: 0 !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; pointer-events: none !important; z-index: 9660 !important; }
+body.sf-reading:not(.sf-show-native-topbar) #top-bar { position: fixed !important; top: 0 !important; left: 0 !important; width: 0 !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: transparent !important; pointer-events: none !important; z-index: 9660 !important; }
+body.sf-reading.sf-show-native-topbar #top-bar { z-index: 9660 !important; }
 body.sf-reading:not(.sf-side-open) #top-settings-holder { position: fixed !important; top: 0 !important; left: 0 !important; width: 0 !important; height: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; }
 body.sf-reading:not(.sf-side-open) #top-settings-holder > .drawer > .drawer-toggle { display: none !important; }
 body.sf-reading.sf-side-open #top-settings-holder {
@@ -474,7 +475,7 @@ body.sf-reading.sf-bot-open #send_textarea { background: transparent !important;
 .wr-top-btn { border: 0; background: transparent; color: var(--sf-ui-muted); width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: opacity 0.15s, transform 0.15s; }
 .wr-top-btn:active { opacity: 0.45; transform: scale(0.92); }
 .wr-top-btn svg { width: 19px; height: 19px; display: block; stroke: currentColor; fill: none; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.wr-top-title { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); max-width: calc(100% - 210px); text-align: center; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--sf-ui-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.wr-top-title { display: none !important;  position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); max-width: calc(100% - 210px); text-align: center; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: var(--sf-ui-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .wr-top-right { display: flex; align-items: center; gap: 2px; position: relative; flex-shrink: 0; z-index: 2; }
 #wr-more-pop { position: absolute; top: calc(100% + 10px); right: 2px; width: 156px; padding: 5px; border-radius: 14px; background: var(--sf-ui-bg); border: 1px solid var(--sf-ui-line); box-shadow: 0 12px 32px rgba(0,0,0,0.10); display: none; flex-direction: column; gap: 1px; z-index: 20; }
 #wr-more-pop.open { display: flex; }
@@ -828,6 +829,23 @@ body.sf-reading #chat .welcomePanel .recentChat .menu_button {
     color: color-mix(in srgb, var(--sf-ink, #1a1b1e) 40%, transparent) !important;
     padding: 4px 6px !important;
     min-width: auto !important;
+}
+
+/* 背景图全屏无缝对齐（彻底消除酒馆顶部横条 & 小说阅读器背景错位） */
+body.sf-reading.sf-bg-on #chat,
+body.sf-reading.sf-bg-on #wr-txt-reader {
+    background-attachment: fixed !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+}
+body.sf-reading.sf-scroll-mode.sf-bg-on #chat > #sf-header {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body.sf-reading.sf-bg-on #wr-txt-reader .wr-txt-head {
+    background: transparent !important;
+    box-shadow: none !important;
 }
 `;
         const styleEl = d.createElement('style');
@@ -1185,7 +1203,9 @@ body.sf-reading #chat .welcomePanel .recentChat .menu_button {
                 d.body.classList.toggle('sf-font-inherit', curFont.id === 'inherit');
 
                 const selBg = S.backgrounds.find(b => b.id === settings.backgroundId);
-                if (selBg && settings.backgroundEnabled) s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
+                const hasBgImg = !!(selBg && settings.backgroundEnabled);
+                d.body.classList.toggle('sf-bg-on', hasBgImg);
+                if (hasBgImg) s.setProperty('--sf-bg-img', `url("${selBg.url}")`);
                 else s.removeProperty('--sf-bg-img');
 
                 if (S.reader?.isEnabled?.() || d.body.classList.contains('sf-reading') || d.getElementById('wr-txt-reader')?.classList.contains('open')) { S.syncStatusBarColor(true); S.reader?.layout?.(); S.txt?.layout?.(); }
