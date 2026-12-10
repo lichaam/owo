@@ -395,36 +395,12 @@ body.sf-reading.sf-side-open #top-settings-holder .drawer-icon::after { content:
 #wr-side-backdrop { display: none; position: fixed; inset: 0; z-index: 9650; background: rgba(0,0,0,0.26); }
 body.sf-reading.sf-side-open #wr-side-backdrop { display: block; }
 
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer),
-body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext:has(.drawer-content.openDrawer) {
-    background: transparent !important; border-right-color: transparent !important; box-shadow: none !important;
-    overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important;
-}
-body.sf-reading.sf-side-open #top-settings-holder.sf-tab-ext:has(.drawer-content.openDrawer) .sf-ext-grid > .drawer {
-    overflow: visible !important; border-radius: 0 !important;
-}
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) .sf-side-shell,
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) .sf-side-float-music,
-body.sf-reading.sf-side-open #top-settings-holder:has(.drawer-content.openDrawer) .drawer > .drawer-toggle {
-    visibility: hidden !important; pointer-events: none !important;
-}
 body.sf-reading #top-bar .drawer-content.openDrawer,
 body.sf-reading #top-settings-holder .drawer-content.openDrawer,
 body.sf-reading #rightNavHolder .drawer-content.openDrawer {
-    display: block !important; visibility: visible !important; opacity: 1 !important;
-    position: fixed !important; top: calc(var(--sf-vtop, 0px) + var(--sf-sat, 0px) + 12px) !important;
-    left: 3vw !important; right: 3vw !important; margin: 0 auto !important;
-    width: 94vw !important; max-width: 760px !important;
-    max-height: calc(var(--sf-vh, 100dvh) - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 24px) !important;
-    overflow-y: auto !important; -webkit-overflow-scrolling: touch !important;
-    z-index: 9850 !important; pointer-events: auto !important;
-    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-    animation: none !important; transition: none !important;
-    transform: none !important; box-sizing: border-box !important;
-}
-body.sf-reading #rm_print_characters_block, body.sf-reading #right-nav-panel {
-    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-    animation: none !important; transition: none !important; contain: layout style !important;
+    display: block !important; position: fixed !important; top: calc(var(--sf-vtop, 0px) + var(--sf-sat, 0px) + 14px) !important;
+    left: 3vw !important; right: 3vw !important; margin: 0 auto !important; width: 94vw !important; max-width: 760px !important;
+    max-height: calc(var(--sf-vh, 100dvh) - var(--sf-sat, 0px) - var(--sf-sab, 0px) - 28px) !important; overflow-y: auto !important; z-index: 9850 !important; pointer-events: auto !important;
 }
 body.sf-reading:not(.sf-bot-open) #form_sheld { display: none !important; }
 body.sf-reading #form_sheld > :not(#send_form), body.sf-reading #qr--bar { display: none !important; }
