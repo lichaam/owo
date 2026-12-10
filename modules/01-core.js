@@ -271,11 +271,10 @@ body.sf-reading.sf-scroll-mode #chat > #sf-header {
     box-shadow: 0 -24px 0 24px var(--sf-top-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
 }
 body.sf-reading.sf-scroll-mode #chat > #sf-footer {
-    position: sticky !important; bottom: 0 !important;
-    width: 100% !important; max-width: none !important;
-    background: var(--sf-bot-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
-    padding: 8px 2px calc(10px + var(--sf-sab, 0px)) !important; z-index: 10 !important;
-    box-shadow: 0 24px 0 24px var(--sf-bot-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
+    position: fixed !important; left: var(--sf-left-space, 22px) !important; right: var(--sf-right-space, 22px) !important;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; width: auto !important;
+    background: transparent !important; box-shadow: none !important; border: none !important;
+    margin: 0 !important; padding: 0 !important; z-index: 40 !important; pointer-events: none !important;
 }
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid] {
     display: block !important; position: relative !important;
@@ -355,7 +354,7 @@ body.sf-reading.sf-scroll-mode #chat > .mes[mesid] .mes_text > p {
 #wr-txt-reader.is-scroll .wr-txt-vp::-webkit-scrollbar { display: none; }
 #wr-txt-reader.is-scroll .wr-txt-text { height: auto !important; column-width: auto !important; column-gap: 0 !important; padding-bottom: 24px !important; }
 .wr-txt-foot { position: fixed !important; left: var(--sf-left-space, 22px) !important; right: var(--sf-right-space, 22px) !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; z-index: 40 !important; height: 20px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--sf-ink, #1a1b1e); opacity: 0.42; font-variant-numeric: tabular-nums; pointer-events: none; }
-body.sf-reading.sf-scroll-mode #chat > #sf-footer { position: fixed !important; left: var(--sf-left-space, 22px) !important; right: var(--sf-right-space, 22px) !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; width: auto !important; margin: 0 !important; padding: 0 !important; z-index: 40 !important; pointer-events: none !important; }
+body.sf-reading.sf-scroll-mode #chat > #sf-footer { position: fixed !important; left: var(--sf-left-space, 22px) !important; right: var(--sf-right-space, 22px) !important; bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border: none !important; z-index: 40 !important; pointer-events: none !important; }
 #wr-gen-notice {
     position: fixed; top: calc(14px + var(--sf-sat, 0px)); left: 50%; transform: translate(-50%, -120%); z-index: 2147483640;
     display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;

@@ -914,14 +914,59 @@
         let mediaSessionHandlersReady = false;
         let isSwitchingTrack = false;
         let switchGuardTimer = 0;
+        let bridgeCtx = null, bridgeNode = null;
+        function startSwitchBridge() {
+            try {
+                const AC = w.AudioContext || w.webkitAudioContext;
+                if (!AC) return;
+                if (!bridgeCtx) bridgeCtx = new AC();
+                if (bridgeCtx.state === 'suspended') bridgeCtx.resume().catch(() => {});
+                if (!bridgeNode) {
+                    const buf = bridgeCtx.createBuffer(1, bridgeCtx.sampleRate, bridgeCtx.sampleRate);
+                    const src = bridgeCtx.createBufferSource();
+                    src.buffer = buf;
+                    src.loop = true;
+                    const gain = bridgeCtx.createGain();
+                    gain.gain.value = 0.0001;
+                    src.connect(gain);
+                    gain.connect(bridgeCtx.destination);
+                    src.start();
+                    bridgeNode = src;
+                }
+            } catch {}
+        }
+        function stopSwitchBridge() {
+            try {
+                if (bridgeNode) { bridgeNode.stop(); bridgeNode.disconnect(); bridgeNode = null; }
+            } catch { bridgeNode = null; }
+        }
         function beginTrackSwitch() {
             isSwitchingTrack = true;
+            startSwitchBridge();
             clearTimeout(switchGuardTimer);
-            switchGuardTimer = w.setTimeout(() => { isSwitchingTrack = false; }, 5000);
+            switchGuardTimer = w.setTimeout(() => { isSwitchingTrack = false; stopSwitchBridge(); }, 6000);
         }
         function endTrackSwitch() {
             isSwitchingTrack = false;
             clearTimeout(switchGuardTimer);
+            stopSwitchBridge();
+        }
+        function prefetchAdjacentTracks() {
+            try {
+                const list = getActivePlaylist().tracks;
+                if (!list.length || list.length < 2) return;
+                const nextIdx = (playlistsState.idx + 1) % list.length;
+                const nxt = list[nextIdx];
+                if (nxt && !nxt.localKey && (!nxt.url || !/^https?:\/\//i.test(nxt.url))) {
+                    const nid = extractNeteaseId(nxt);
+                    if (nid) {
+                        nxt.neteaseId = nid;
+                        nxt.url = `https://musicapi.qijieya.cn/meting/?server=netease&type=url&id=${encodeURIComponent(nid)}`;
+                    } else {
+                        resolveFullSongFallback(nxt, 1).then(u => { if (u) { nxt.url = u; saveMusic(); } }).catch(() => {});
+                    }
+                }
+            } catch {}
         }
         function normalizeArtworkUrl(raw) {
             const u = String(raw || '').trim();
@@ -945,7 +990,8 @@
             } catch {}
         }
         function initMediaSessionHandlers() {
-            if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') return;
+            if (mediaSessionHandlersReady || !('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') return;
+            mediaSessionHandlersReady = true;
             const bind = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch {} };
             // 显式清空 ±10s 快进/快退，让 iOS 灵动岛与锁屏强制显示「上一首 / 下一首」切歌按钮
             bind('seekbackward', null);
@@ -2812,6 +2858,7 @@
         });
 
         audio.addEventListener('loadedmetadata', async () => {
+            syncMediaSessionPosition();
             const track = getActivePlaylist().tracks[playlistsState.idx];
             if (!track || track.localKey) return;
             if (Number.isFinite(audio.duration) && audio.duration > 0 && audio.duration <= 48 && trialSwapCount < 4) {
@@ -2836,7 +2883,7 @@
             if (isSwitchingTrack && audio.paused) audio.play().catch(() => {});
         });
         audio.addEventListener('play', () => { syncPlayIcons(); syncMediaSession(null, true); S.emit('music:update'); });
-        audio.addEventListener('playing', () => { endTrackSwitch(); syncMediaSession(null, true); });
+        audio.addEventListener('playing', () => { endTrackSwitch(); syncMediaSession(null, true); prefetchAdjacentTracks(); });
         audio.addEventListener('pause', () => {
             if (isSwitchingTrack) return;
             syncPlayIcons(); syncMediaSession(null, false); S.emit('music:update');
