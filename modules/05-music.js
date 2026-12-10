@@ -2084,8 +2084,7 @@
                 if (!likedArtists.length) faList.innerHTML = '<div style="padding:24px 0;color:#8e8e93;font-size:13px;text-align:center;">No followed artists yet</div>';
                 else likedArtists.forEach(art => {
                     const r = d.createElement('div'); r.className = 'sf-mu-p2-row';
-                    r.innerHTML = `<div class="sf-mu-p2-cov" style="color:#8e8e93;">${imgTag(art.cover)}</div><div class="sf-mu-p2-meta"><div class="sf-mu-p2-t">${art.name}</div><div class="sf-mu-p2-s">Following</div></div><button type="button" class="sf-mu-selbar-btn" style="font-size:11.5px;">Unfollow</button>`;
-                    r.querySelector('button').addEventListener('click', e => { e.stopPropagation(); toggleFollowArtist(art.name); render(panel, closeHud); });
+                    r.innerHTML = `<div class="sf-mu-p2-cov" style="color:#8e8e93;">${imgTag(art.cover)}</div><div class="sf-mu-p2-meta"><div class="sf-mu-p2-t">${art.name}</div><div class="sf-mu-p2-s">Following</div></div><span style="color:#c7c7cc;">${MI.chevRight}</span>`;
                     r.addEventListener('click', () => openArtistPage(art.name, art.cover, art.id || ''));
                     faList.appendChild(r);
                 });

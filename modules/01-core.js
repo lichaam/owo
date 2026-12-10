@@ -248,19 +248,23 @@ body.sf-reading:not(.sf-scroll-mode) :is(#chat, .sf-chat-clone) .mes_text detail
 body.sf-reading.sf-scroll-mode #chat {
     display: block !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important; scrollbar-width: none !important;
-    padding-top: calc(6px + var(--sf-sat, 0px)) !important;
-    padding-bottom: calc(24px + var(--sf-sab, 0px)) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
 }
 body.sf-reading.sf-scroll-mode #chat::-webkit-scrollbar { display: none !important; }
 body.sf-reading.sf-scroll-mode #chat > #sf-header {
     position: sticky !important; top: 0 !important;
-    background: var(--sf-curl-bg, var(--sf-paper, #ffffff)) !important;
-    padding: 6px 0 10px !important; margin-bottom: 4px !important; z-index: 6 !important;
+    width: 100% !important; max-width: none !important;
+    background: var(--sf-top-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
+    padding: calc(8px + var(--sf-sat, 0px)) 0 10px !important; margin-bottom: 4px !important; z-index: 10 !important;
+    box-shadow: 0 -24px 0 24px var(--sf-top-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
 }
 body.sf-reading.sf-scroll-mode #chat > #sf-footer {
     position: sticky !important; bottom: 0 !important;
-    background: var(--sf-curl-bg, var(--sf-paper, #ffffff)) !important;
-    padding: 8px 2px 4px !important; z-index: 6 !important;
+    width: 100% !important; max-width: none !important;
+    background: var(--sf-bot-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
+    padding: 8px 2px calc(10px + var(--sf-sab, 0px)) !important; z-index: 10 !important;
+    box-shadow: 0 24px 0 24px var(--sf-bot-bg, var(--sf-curl-bg, var(--sf-paper, #ffffff))) !important;
 }
 body.sf-reading.sf-scroll-mode #chat > .mes[mesid] {
     display: block !important; position: relative !important;
