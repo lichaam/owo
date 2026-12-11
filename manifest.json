@@ -1,11 +1,11 @@
 {
-  "display_name": "Rei",
-  "loading_order": 100,
-  "requires": [],
-  "optional": [],
-  "js": "index.js",
-  "css": "",
-  "author": "Rei",
-  "version": "1.3.3",
-  "homePage": ""
+    "display_name": "Rei",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "",
+    "author": "Rei",
+    "version": "1.3.4",
+    "homePage": ""
 }

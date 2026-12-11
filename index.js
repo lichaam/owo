@@ -2,7 +2,7 @@
  * Rei - SillyTavern / TauriTavern Third-Party Extension (Modular)
  * Version: 1.0.2
  */
-const REI_VERSION = "1.3.3";
+const REI_VERSION = "1.3.4";
 
 const MODULE_FILES = [
   "./modules/core.js",
