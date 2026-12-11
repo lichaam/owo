@@ -790,7 +790,7 @@
                 background: #ffffff !important;
                 border-radius: 0 !important;
                 padding: 13px 14px !important;
-                border: 1px solid rgba(0, 0, 0, 0.065) !important;
+                border: 1px solid rgba(0, 0, 0, 0.14) !important;
                 box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02) !important;
                 display: flex !important;
                 align-items: center !important;
@@ -860,6 +860,7 @@
                 border-radius: 0 !important;
                 overflow: hidden !important;
                 background: #ffffff !important;
+                border: 1px solid rgba(0, 0, 0, 0.12) !important;
                 display: grid !important;
                 place-items: center !important;
                 font-size: 24px !important;
@@ -882,7 +883,7 @@
                 background: #ffffff !important;
                 border-radius: 0 !important;
                 padding: 12px 14px 11px !important;
-                border: 1px solid rgba(0, 0, 0, 0.06) !important;
+                border: 1px solid rgba(0, 0, 0, 0.14) !important;
                 display: flex !important;
                 flex-direction: column !important;
                 gap: 8px !important;
@@ -961,7 +962,7 @@
             }
             #top-settings-holder .rei-ext-promo {
                 background: #ffffff !important;
-                border: 1px solid rgba(0, 0, 0, 0.07) !important;
+                border: 1px solid rgba(0, 0, 0, 0.14) !important;
                 border-radius: 14px !important;
                 padding: 11px !important;
                 box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02) !important;
@@ -977,6 +978,7 @@
                 border-radius: 10px !important;
                 overflow: hidden !important;
                 background: #ffffff !important;
+                border: 1px solid rgba(0, 0, 0, 0.12) !important;
                 cursor: pointer !important;
             }
             #top-settings-holder .rei-ep-cover img {
@@ -1055,7 +1057,7 @@
                 flex: 1 !important;
                 min-width: 0 !important;
                 height: 30px !important;
-                border: none !important;
+                border: 1px solid rgba(0, 0, 0, 0.15) !important;
                 border-radius: 999px !important;
                 background: #ffffff !important;
                 padding: 0 13px !important;
@@ -1131,7 +1133,7 @@
                 border-radius: 16px !important;
             }
             .rei-ip-grid .rei-ip-btn {
-                border: 1px solid rgba(0,0,0,0.07) !important;
+                border: 1px solid rgba(0,0,0,0.15) !important;
                 border-radius: 11px !important;
                 background: #ffffff !important;
                 padding: 11px 8px !important;
@@ -1139,7 +1141,6 @@
                 font-weight: 500 !important;
                 color: #18181b !important;
                 text-align: center !important;
-                border-bottom: 1px solid rgba(0,0,0,0.07) !important;
             }
             .rei-ip-grid .rei-ip-btn:active { opacity: 0.65 !important; }
             .rei-edit-done-pill {
@@ -1248,7 +1249,7 @@
                 height: auto !important;
                 border-radius: 14px !important;
                 background: #ffffff !important;
-                border: var(--rei-tile-border-w, 0px) solid var(--rei-tile-border-c, #e4e4e7) !important;
+                border: var(--rei-tile-border-w, 1px) solid var(--rei-tile-border-c, rgba(0, 0, 0, 0.14)) !important;
                 box-shadow: none !important;
                 overflow: hidden !important;
                 display: flex !important;
@@ -1282,11 +1283,13 @@
                 height: 100% !important;
                 padding: 5px !important;
                 box-sizing: border-box !important;
-                background: rgba(244, 244, 246, 0.92) !important;
+                background: #ffffff !important;
+                border: 1px solid rgba(0, 0, 0, 0.14) !important;
             }
             #top-settings-holder .rei-fld-mini-cell {
                 border-radius: 4px !important;
                 background: #ffffff !important;
+                border: 1px solid rgba(0, 0, 0, 0.1) !important;
                 overflow: hidden !important;
                 display: flex !important;
                 align-items: center !important;
@@ -1397,6 +1400,7 @@
                 height: 56px !important;
                 border-radius: 14px !important;
                 background: #ffffff !important;
+                border: 1px solid rgba(0, 0, 0, 0.14) !important;
                 overflow: hidden !important;
                 display: flex !important;
                 align-items: center !important;
@@ -1582,7 +1586,7 @@
             .rei-st-btn.ghost {
                 background: #ffffff !important;
                 color: #18181b !important;
-                border: 1px solid rgba(0, 0, 0, 0.08) !important;
+                border: 1px solid rgba(0, 0, 0, 0.15) !important;
             }
             .rei-st-btn.sm {
                 width: auto !important;
@@ -1593,7 +1597,7 @@
             .rei-st-inp {
                 width: 100% !important;
                 box-sizing: border-box !important;
-                border: 1px solid rgba(0,0,0,0.1) !important;
+                border: 1px solid rgba(0,0,0,0.16) !important;
                 background: #ffffff !important;
                 color: #18181b !important;
                 border-radius: 10px !important;
@@ -1607,7 +1611,7 @@
                 gap: 6px !important;
             }
             .rei-st-chip {
-                border: 1px solid rgba(0,0,0,0.1) !important;
+                border: 1px solid rgba(0,0,0,0.15) !important;
                 background: #ffffff !important;
                 color: #3f3f46 !important;
                 font-size: 11.5px !important;
@@ -1862,7 +1866,7 @@
             .rei-ip-cancel {
                 width: 100% !important;
                 padding: 13px 16px !important;
-                border: none !important;
+                border: 1px solid rgba(0,0,0,0.15) !important;
                 border-radius: 14px !important;
                 background: #ffffff !important;
                 font-size: 14.5px !important;

@@ -817,7 +817,7 @@
                         if (hit) {
                             const prevBg = hit.style.background;
                             hit.style.transition = 'background 0.25s ease';
-                            hit.style.background = 'rgba(250, 204, 21, 0.28)';
+                            hit.style.background = settings.uiTheme === 'dark' ? 'rgba(186, 230, 253, 0.20)' : '#F5FCFC';
                             w.setTimeout(() => { hit.style.background = prevBg || ''; }, 2200);
                         }
                     }, 180);
@@ -860,7 +860,7 @@
                     }
                     const prevBg = hit.style.background;
                     hit.style.transition = 'background 0.25s ease';
-                    hit.style.background = 'rgba(250, 204, 21, 0.26)';
+                    hit.style.background = settings.uiTheme === 'dark' ? 'rgba(186, 230, 253, 0.20)' : '#F5FCFC';
                     w.setTimeout(() => { hit.style.background = prevBg || ''; }, 2400);
                 }
             }, 160);
@@ -1415,104 +1415,79 @@
         const txtSearchStyle = d.createElement('style');
         txtSearchStyle.id = 'rei-txt-search-css';
         txtSearchStyle.textContent = `
-            #rei-txt-search-mask {
-                position: fixed; inset: 0; z-index: 10095;
-                background: rgba(0,0,0,0.28); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-                display: none; align-items: flex-end; justify-content: center;
-            }
-            #rei-txt-search-mask.open { display: flex; }
-            #rei-txt-search-sheet {
-                width: min(100%, 560px); height: 86dvh; max-height: 86dvh;
-                background: #ffffff; color: #111111;
-                border-radius: 22px 22px 0 0;
-                border-top: 1px solid rgba(0,0,0,0.08);
-                display: flex; flex-direction: column; overflow: hidden;
-                box-shadow: 0 -8px 32px rgba(0,0,0,0.12);
-                padding-bottom: env(safe-area-inset-bottom, 0px);
-                box-sizing: border-box;
-            }
-            .rei-ts-handle {
-                width: 36px; height: 4px; border-radius: 999px;
-                background: rgba(0,0,0,0.22); margin: 10px auto 12px; flex: 0 0 auto;
-            }
-            .rei-ts-bar-wrap {
-                padding: 0 16px 10px; flex: 0 0 auto;
-            }
-            .rei-ts-bar {
+            #rei-txt-search .rei-ts-bar {
                 display: flex; align-items: center; gap: 8px;
-                background: #ffffff; border: 1px solid rgba(0,0,0,0.14);
-                border-radius: 999px; padding: 8px 14px;
+                background: var(--rei-ui-bg);
+                border: 1px solid var(--rei-ui-line);
+                border-radius: 10px; padding: 8px 12px;
+                margin-top: 2px;
             }
-            .rei-ts-bar svg { width: 16px; height: 16px; stroke: rgba(0,0,0,0.48); fill: none; stroke-width: 1.8; flex: 0 0 auto; }
-            .rei-ts-input {
-                flex: 1; min-width: 0; border: none; outline: none; background: transparent;
-                font-size: 15px; color: #111111; padding: 0; line-height: 1.3;
-                -webkit-appearance: none;
+            #rei-txt-search .rei-ts-bar:focus-within {
+                border-color: var(--rei-ui-fg2);
             }
-            .rei-ts-input::placeholder { color: rgba(0,0,0,0.38); }
-            .rei-ts-clear {
-                border: none; background: transparent; color: rgba(0,0,0,0.45);
-                font-size: 17px; line-height: 1; padding: 2px 4px; cursor: pointer; display: none;
+            #rei-txt-search .rei-ts-bar svg {
+                width: 15px; height: 15px; stroke: var(--rei-ui-muted); fill: none; stroke-width: 1.8; flex: 0 0 auto;
             }
-            .rei-ts-clear.show { display: inline-flex; align-items: center; justify-content: center; }
-            .rei-ts-meta {
-                padding: 0 20px 8px; font-size: 12px; color: rgba(0,0,0,0.45); flex: 0 0 auto;
+            #rei-txt-search .rei-ts-input {
+                flex: 1; min-width: 0; border: none !important; outline: none !important;
+                background: transparent !important; box-shadow: none !important;
+                font-size: 13.5px; color: var(--rei-ui-fg); padding: 0; line-height: 1.35;
             }
-            .rei-ts-list {
-                flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-                padding: 0 20px 24px;
+            #rei-txt-search .rei-ts-input::placeholder { color: var(--rei-ui-muted); }
+            #rei-txt-search .rei-ts-clear {
+                border: none; background: transparent; color: var(--rei-ui-muted);
+                font-size: 16px; line-height: 1; padding: 0 2px; cursor: pointer; display: none;
             }
-            .rei-ts-item {
-                padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.08);
-                cursor: pointer; display: block; width: 100%; text-align: left;
-                background: transparent; border-left: none; border-right: none; border-top: none;
+            #rei-txt-search .rei-ts-clear.show { display: inline-flex; align-items: center; justify-content: center; }
+            #rei-txt-search .rei-dir-item span {
+                line-height: 1.65; word-break: break-word;
             }
-            .rei-ts-item:active { opacity: 0.6; }
-            .rei-ts-ch {
-                font-size: 16px; font-weight: 700; color: #111111;
-                margin-bottom: 6px; line-height: 1.35;
+            #rei-txt-search .rei-ts-hit {
+                background: #F5FCFC;
+                color: var(--rei-ui-fg);
+                border-radius: 4px;
+                padding: 0 3px;
+                box-shadow: inset 0 0 0 1px rgba(14, 116, 144, 0.16);
+                font-weight: 600;
             }
-            .rei-ts-snip {
-                font-size: 14.5px; line-height: 1.7; color: #2c2c2e;
-                word-break: break-word;
+            #rei-txt-search.rei-ts-dark .rei-ts-hit {
+                background: rgba(186, 230, 253, 0.22);
+                color: #e0f2fe;
+                box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.28);
             }
-            .rei-ts-hit {
-                color: #d93025; font-weight: 600; background: transparent;
+            #rei-txt-search .rei-ts-empty {
+                text-align: center; padding: 36px 12px; font-size: 13px; color: var(--rei-ui-muted);
             }
-            .rei-ts-empty {
-                text-align: center; padding: 48px 16px; font-size: 14px; color: rgba(0,0,0,0.42);
-            }
-            .rei-ts-more {
-                display: block; width: 100%; margin: 14px 0 4px; padding: 10px 14px;
-                border-radius: 12px; border: 1px solid rgba(0,0,0,0.12);
-                background: #ffffff; color: #111111; font-size: 13.5px; font-weight: 500;
-                cursor: pointer; text-align: center;
+            #rei-txt-search .rei-ts-more {
+                margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+                border: 1px solid var(--rei-ui-line); background: transparent;
+                color: var(--rei-ui-fg); font-size: 12.5px; cursor: pointer; text-align: center;
             }
         `;
         d.head.appendChild(txtSearchStyle);
 
-        const txtSearchMask = d.createElement('div');
-        txtSearchMask.id = 'rei-txt-search-mask';
-        txtSearchMask.innerHTML = `
-            <div id="rei-txt-search-sheet" role="dialog" aria-label="全文搜索">
-                <div class="rei-ts-handle"></div>
-                <div class="rei-ts-bar-wrap">
-                    <div class="rei-ts-bar">
-                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
-                        <input type="search" id="rei-ts-input" class="rei-ts-input" placeholder="搜索全书内容..." autocomplete="off">
-                        <button type="button" id="rei-ts-clear" class="rei-ts-clear" aria-label="清空">×</button>
-                    </div>
-                </div>
-                <div id="rei-ts-meta" class="rei-ts-meta"></div>
-                <div id="rei-ts-list" class="rei-ts-list"></div>
+        const txtSearchDlg = d.createElement('dialog');
+        txtSearchDlg.id = 'rei-txt-search';
+        txtSearchDlg.className = 'rei-sheet';
+        txtSearchDlg.innerHTML = `
+            <div class="rei-handle"></div>
+            <div class="rei-sheet-head">
+                <h2>搜索 <small id="rei-ts-meta" style="font-size:12px;font-weight:400;color:var(--rei-ui-muted);margin-left:6px;"></small></h2>
+                <button type="button" class="rei-circle-btn" data-ts-close>${ICONS.close}</button>
             </div>
+            <div class="rei-ts-bar">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+                <input type="text" id="rei-ts-input" class="rei-ts-input" placeholder="搜索全书内容..." autocomplete="off">
+                <button type="button" id="rei-ts-clear" class="rei-ts-clear" aria-label="清空">×</button>
+            </div>
+            <div id="rei-ts-list" class="rei-dir-list"></div>
         `;
-        d.body.appendChild(txtSearchMask);
+        d.body.appendChild(txtSearchDlg);
 
-        const tsInput = txtSearchMask.querySelector('#rei-ts-input');
-        const tsClear = txtSearchMask.querySelector('#rei-ts-clear');
-        const tsMeta = txtSearchMask.querySelector('#rei-ts-meta');
-        const tsList = txtSearchMask.querySelector('#rei-ts-list');
+        const tsInput = txtSearchDlg.querySelector('#rei-ts-input');
+        const tsClear = txtSearchDlg.querySelector('#rei-ts-clear');
+        const tsMeta = txtSearchDlg.querySelector('#rei-ts-meta');
+        const tsList = txtSearchDlg.querySelector('#rei-ts-list');
         let tsMatches = [];
         let tsShownCount = 0;
         let tsQuery = '';
@@ -1526,15 +1501,15 @@
             const qLow = q.toLowerCase();
             const pos = low.indexOf(qLow);
             let start = 0, end = para.length;
-            if (para.length > 220 && pos >= 0) {
-                start = Math.max(0, pos - 75);
-                end = Math.min(para.length, pos + q.length + 135);
+            if (para.length > 160 && pos >= 0) {
+                start = Math.max(0, pos - 55);
+                end = Math.min(para.length, pos + q.length + 95);
             }
             const slice = (start > 0 ? '…' : '') + para.slice(start, end) + (end < para.length ? '…' : '');
             const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
             let out = '', last = 0, m;
             while ((m = re.exec(slice)) !== null) {
-                out += escHtmlTs(slice.slice(last, m.index)) + '<span class="rei-ts-hit">' + escHtmlTs(m[0]) + '</span>';
+                out += escHtmlTs(slice.slice(last, m.index)) + '<mark class="rei-ts-hit">' + escHtmlTs(m[0]) + '</mark>';
                 last = m.index + m[0].length;
                 if (m.index === re.lastIndex) re.lastIndex++;
             }
@@ -1551,21 +1526,25 @@
                 return;
             }
             if (!tsMatches.length) {
-                tsMeta.textContent = '共 0 处匹配';
+                tsMeta.textContent = '共 0 处';
                 tsList.innerHTML = '<div class="rei-ts-empty">没有找到相关内容</div>';
                 return;
             }
-            tsMeta.textContent = `共找到 ${tsMatches.length} 处`;
+            tsMeta.textContent = `共 ${tsMatches.length} 处`;
             const frag = d.createDocumentFragment();
             const nextEnd = Math.min(tsMatches.length, tsShownCount + 120);
             for (let i = tsShownCount; i < nextEnd; i++) {
                 const it = tsMatches[i];
                 const btn = d.createElement('button');
                 btn.type = 'button';
-                btn.className = 'rei-ts-item';
+                btn.className = 'rei-dir-item';
                 btn.dataset.chIdx = String(it.chIdx);
                 btn.dataset.paraIdx = String(it.paraIdx);
-                btn.innerHTML = `<div class="rei-ts-ch">${escHtmlTs(it.chTitle)}</div><div class="rei-ts-snip">${buildHighlightedSnippet(it.text, tsQuery)}</div>`;
+                const st = d.createElement('strong');
+                st.textContent = it.chTitle;
+                const sp = d.createElement('span');
+                sp.innerHTML = buildHighlightedSnippet(it.text, tsQuery);
+                btn.append(st, sp);
                 frag.appendChild(btn);
             }
             tsShownCount = nextEnd;
@@ -1603,12 +1582,13 @@
             renderTsBatch(true);
         }
         function closeTxtSearch() {
-            txtSearchMask.classList.remove('open');
+            if (txtSearchDlg.open) txtSearchDlg.close();
             try { tsInput.blur(); } catch {}
         }
         function openTxtSearch() {
             if (!activeTxtBook) return;
-            txtSearchMask.classList.add('open');
+            txtSearchDlg.classList.toggle('rei-ts-dark', settings.uiTheme === 'dark');
+            if (!txtSearchDlg.open) txtSearchDlg.showModal();
             if (tsInput.value.trim()) runTxtSearch(tsInput.value);
             else renderTsBatch(true);
             w.setTimeout(() => { try { tsInput.focus(); } catch {} }, 60);
@@ -1638,15 +1618,20 @@
                     }
                     const prevBg = hit.style.background;
                     hit.style.transition = 'background 0.25s ease';
-                    hit.style.background = 'rgba(217, 48, 37, 0.14)';
+                    hit.style.background = settings.uiTheme === 'dark' ? 'rgba(186, 230, 253, 0.20)' : '#F5FCFC';
                     w.setTimeout(() => { hit.style.background = prevBg || ''; }, 2400);
                 }, 90);
             });
         }
-        txtSearchMask.addEventListener('click', e => {
-            if (e.target === txtSearchMask) { closeTxtSearch(); return; }
-            const item = e.target.closest('.rei-ts-item');
-            if (item) {
+        txtSearchDlg.addEventListener('click', e => {
+            if (e.target === txtSearchDlg) {
+                const r = txtSearchDlg.getBoundingClientRect();
+                if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) closeTxtSearch();
+                return;
+            }
+            if (e.target.closest('[data-ts-close]')) { closeTxtSearch(); return; }
+            const item = e.target.closest('.rei-dir-item');
+            if (item && item.dataset.chIdx !== undefined) {
                 jumpToSearchHit(Number(item.dataset.chIdx), Number(item.dataset.paraIdx));
             }
         });
@@ -1686,7 +1671,7 @@
         S.mount('txt', () => {
             unbindTxtQuote?.(); offQuotes?.();
             destroyed = true; clearTimeout(txtSaveTimer); ac.abort(); cancelTxtTurn();
-            txtStyleEl?.remove(); txtSearchStyle?.remove(); txtSearchMask?.remove(); txtReader.remove(); genNotice.remove(); txtFileInput.remove(); coverFileInput.remove(); txtDlg.remove();
+            txtStyleEl?.remove(); txtSearchStyle?.remove(); txtSearchDlg?.remove(); txtReader.remove(); genNotice.remove(); txtFileInput.remove(); coverFileInput.remove(); txtDlg.remove();
             delete S.txt;
         });
 
