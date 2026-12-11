@@ -1418,12 +1418,12 @@
             #rei-txt-search .rei-ts-bar {
                 display: flex; align-items: center; gap: 8px;
                 background: var(--rei-ui-bg);
-                border: 1px solid var(--rei-ui-line);
+                border: 1px solid var(--rei-ui-line) !important;
                 border-radius: 10px; padding: 8px 12px;
                 margin-top: 2px;
             }
             #rei-txt-search .rei-ts-bar:focus-within {
-                border-color: var(--rei-ui-fg2);
+                border-color: var(--rei-ui-fg2) !important;
             }
             #rei-txt-search .rei-ts-bar svg {
                 width: 15px; height: 15px; stroke: var(--rei-ui-muted); fill: none; stroke-width: 1.8; flex: 0 0 auto;
@@ -1460,7 +1460,7 @@
             }
             #rei-txt-search .rei-ts-more {
                 margin-top: 6px; padding: 10px 12px; border-radius: 10px;
-                border: 1px solid var(--rei-ui-line); background: transparent;
+                border: 1px solid var(--rei-ui-line) !important; background: transparent;
                 color: var(--rei-ui-fg); font-size: 12.5px; cursor: pointer; text-align: center;
             }
         `;
