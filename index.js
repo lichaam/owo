@@ -1,58 +1,58 @@
 /**
- * Folio Reader - SillyTavern / TauriTavern Third-Party Extension (Modular)
+ * Rei - SillyTavern / TauriTavern Third-Party Extension (Modular)
  * Version: 1.0.2
  */
-const FOLIO_VERSION = "1.0.2";
+const REI_VERSION = "1.3.2";
 
 const MODULE_FILES = [
-  "./modules/01-core.js",
-  "./modules/02-chat.js",
-  "./modules/03-font.js",
-  "./modules/04-hud.js",
-  "./modules/05-music.js",
-  "./modules/06-txt.js",
-  "./modules/07-shelf.js",
-  "./modules/08-sidebar.js",
+  "./modules/core.js",
+  "./modules/chat.js",
+  "./modules/fonts.js",
+  "./modules/hud.js",
+  "./modules/audio.js",
+  "./modules/library.js",
+  "./modules/shelf.js",
+  "./modules/workspace.js",
 ];
 
-const FOLIO_ENABLED_KEY = "folio_ext_enabled";
-const FOLIO_HIDE_TOPBAR_KEY = "folio_hide_topbar";
+const REI_ENABLED_KEY = "rei.flag.enabled";
+const REI_HIDE_TOPBAR_KEY = "rei.flag.hideTopbar";
 
-function isFolioEnabled() {
-  try { return localStorage.getItem(FOLIO_ENABLED_KEY) !== "0"; } catch { return true; }
+function isReiEnabled() {
+  try { return localStorage.getItem(REI_ENABLED_KEY) !== "0"; } catch { return true; }
 }
 function isHideTopbarEnabled() {
-  try { return localStorage.getItem(FOLIO_HIDE_TOPBAR_KEY) !== "0"; } catch { return true; }
+  try { return localStorage.getItem(REI_HIDE_TOPBAR_KEY) !== "0"; } catch { return true; }
 }
 function syncTopbarClass() {
-  document.body?.classList?.toggle("sf-show-native-topbar", !isHideTopbarEnabled());
+  document.body?.classList?.toggle("rei-show-native-topbar", !isHideTopbarEnabled());
 }
 syncTopbarClass();
 
-// 1. 按严格顺序加载 8 个模块（带时间戳防 iOS WebView 缓存旧文件）
+
 async function bootModules() {
-  if (!isFolioEnabled()) return;
+  if (!isReiEnabled()) return;
   syncTopbarClass();
   const bust = Date.now();
   for (const modPath of MODULE_FILES) {
     try {
       await import(`${modPath}?v=${bust}`);
     } catch (err) {
-      console.error(`[Folio Reader] 模块加载失败: ${modPath}`, err);
+      console.error(`[Rei] 模块加载失败: ${modPath}`, err);
     }
   }
 }
 bootModules();
 
-// 2. 在扩展面板注入「Folio Reader」与「一键更新插件」按钮
-(function initFolioExtensionPanel() {
+
+(function initReiExtensionPanel() {
   function detectFolderSlug() {
     try {
       const u = new URL(import.meta.url);
       const m = u.pathname.match(/\/scripts\/extensions\/(?:third-party\/)?([^/]+)\//);
       if (m && m[1]) return decodeURIComponent(m[1]);
     } catch (e) {}
-    return "folio-reader";
+    return "rei-reader";
   }
 
   async function resolveExtensionTarget(headers) {
@@ -103,7 +103,7 @@ bootModules();
       }
       const data = await res.json().catch(() => ({}));
       if (data && data.isUpToDate) {
-        if (statusEl) statusEl.textContent = "已是最新版本（v" + FOLIO_VERSION + "），无需更新。";
+        if (statusEl) statusEl.textContent = "已是最新版本（v" + REI_VERSION + "），无需更新。";
         btn.disabled = false;
         btn.textContent = origText;
       } else {
@@ -118,49 +118,49 @@ bootModules();
   }
 
   function mountPanel() {
-    if (document.getElementById("folio-ext-settings")) return true;
+    if (document.getElementById("rei-ext-settings")) return true;
     const host = document.getElementById("extensions_settings2") || document.getElementById("extensions_settings");
     if (!host) return false;
 
     const wrap = document.createElement("div");
-    wrap.id = "folio-ext-settings";
+    wrap.id = "rei-ext-settings";
     wrap.className = "extension_container";
     wrap.innerHTML = `
       <div class="inline-drawer">
         <div class="inline-drawer-toggle inline-drawer-header">
-          <b>Folio Reader</b>
+          <b>Rei</b>
           <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div class="inline-drawer-content" style="padding: 10px 4px; display:flex; flex-direction:column; gap:10px;">
           <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
-            <span style="font-size:13px;">开启 Folio Reader 插件</span>
-            <input id="folio-ext-enable-chk" type="checkbox" ${isFolioEnabled() ? "checked" : ""} style="width:18px;height:18px;accent-color:#111;margin:0;">
+            <span style="font-size:13px;">开启 Rei 插件</span>
+            <input id="rei-ext-enable-chk" type="checkbox" ${isReiEnabled() ? "checked" : ""} style="width:18px;height:18px;accent-color:#111;margin:0;">
           </label>
           <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;">
             <span style="font-size:13px;">隐藏酒馆原生顶部栏</span>
-            <input id="folio-ext-hidebar-chk" type="checkbox" ${isHideTopbarEnabled() ? "checked" : ""} style="width:18px;height:18px;accent-color:#111;margin:0;">
+            <input id="rei-ext-hidebar-chk" type="checkbox" ${isHideTopbarEnabled() ? "checked" : ""} style="width:18px;height:18px;accent-color:#111;margin:0;">
           </label>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;border-top:1px solid rgba(128,128,128,0.16);">
-            <span style="font-size:13px;opacity:.75;">当前版本：v${FOLIO_VERSION}</span>
-            <button id="folio-ext-update-btn" type="button" class="menu_button" style="width:auto;padding:6px 14px;margin:0;white-space:nowrap;">一键更新插件</button>
+            <span style="font-size:13px;opacity:.75;">当前版本：v${REI_VERSION}</span>
+            <button id="rei-ext-update-btn" type="button" class="menu_button" style="width:auto;padding:6px 14px;margin:0;white-space:nowrap;">一键更新插件</button>
           </div>
-          <div id="folio-ext-update-status" style="font-size:12px;opacity:.65;line-height:1.5;">覆盖上传单个模块到 GitHub 后，点此按钮即可自动拉取并刷新。</div>
+          <div id="rei-ext-update-status" style="font-size:12px;opacity:.65;line-height:1.5;">覆盖上传单个模块到 GitHub 后，点此按钮即可自动拉取并刷新。</div>
         </div>
       </div>
     `;
     host.appendChild(wrap);
 
-    const btn = document.getElementById("folio-ext-update-btn");
-    const statusEl = document.getElementById("folio-ext-update-status");
+    const btn = document.getElementById("rei-ext-update-btn");
+    const statusEl = document.getElementById("rei-ext-update-status");
     if (btn) btn.addEventListener("click", () => runOneClickUpdate(btn, statusEl));
 
-    const enableChk = document.getElementById("folio-ext-enable-chk");
+    const enableChk = document.getElementById("rei-ext-enable-chk");
     if (enableChk) enableChk.addEventListener("change", () => {
       const on = !!enableChk.checked;
-      try { localStorage.setItem(FOLIO_ENABLED_KEY, on ? "1" : "0"); } catch {}
+      try { localStorage.setItem(REI_ENABLED_KEY, on ? "1" : "0"); } catch {}
       if (!on) {
-        document.body.classList.remove("sf-reading", "sf-side-open", "sf-bg-on");
-        try { window.__SF?.reader?.disable?.(); } catch {}
+        document.body.classList.remove("rei-reading", "rei-side-open", "rei-bg-on");
+        try { window.ReiRuntime?.reader?.disable?.(); } catch {}
         if (statusEl) statusEl.textContent = "已关闭插件，刷新页面后完全恢复酒馆原生界面。";
         setTimeout(() => location.reload(), 450);
       } else {
@@ -169,10 +169,10 @@ bootModules();
       }
     });
 
-    const hideBarChk = document.getElementById("folio-ext-hidebar-chk");
+    const hideBarChk = document.getElementById("rei-ext-hidebar-chk");
     if (hideBarChk) hideBarChk.addEventListener("change", () => {
       const hide = !!hideBarChk.checked;
-      try { localStorage.setItem(FOLIO_HIDE_TOPBAR_KEY, hide ? "1" : "0"); } catch {}
+      try { localStorage.setItem(REI_HIDE_TOPBAR_KEY, hide ? "1" : "0"); } catch {}
       syncTopbarClass();
     });
 
