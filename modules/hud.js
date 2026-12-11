@@ -56,6 +56,7 @@
                 </div>
                 <div class="rk-top-title" id="rk-top-title">微信读书</div>
                 <div class="rk-top-right">
+                    <button type="button" class="rk-top-btn" data-wr="txt-search" title="搜索" style="display:none;">${ICONS.search || ''}</button>
                     <button type="button" class="rk-top-btn" data-wr="txt-hub" title="编辑">${ICONS.edit || ICONS.book}</button>
                     <button type="button" class="rk-top-btn" data-wr="music-tab" title="听歌">${ICONS.note}</button>
                     <button type="button" class="rk-top-btn" data-wr="more" title="更多">${ICONS.more}</button>
@@ -88,6 +89,8 @@
             const book = S.txt?.activeBook?.() || null;
             const moreBtn = hud.querySelector('[data-wr="more"]');
             if (moreBtn) moreBtn.style.display = book ? 'none' : '';
+            const searchBtn = hud.querySelector('[data-wr="txt-search"]');
+            if (searchBtn) searchBtn.style.display = book ? '' : 'none';
             const hubBtn = hud.querySelector('[data-wr="txt-hub"]');
             if (hubBtn) {
                 hubBtn.innerHTML = book ? ICONS.book : (ICONS.edit || ICONS.book);
@@ -155,7 +158,7 @@
                         <div class="rk-font-strip">
                             <button type="button" class="rk-chip" data-style-save="1" style="border-style:dashed;">+ 存为预设</button>
                             ${(BUILTIN_STYLES || []).map((st, i) => {
-                                const act = settings.paper === st.paper && Number(settings.lineHeight) === st.lineHeight && Number(settings.letterSpacing) === st.letterSpacing;
+                                const act = (!st.paper || settings.paper === st.paper) && Number(settings.fontSize) === Number(st.fontSize) && Number(settings.lineHeight) === Number(st.lineHeight) && Number(settings.letterSpacing) === Number(st.letterSpacing);
                                 return `<button type="button" class="rk-chip${act ? ' active' : ''}" data-builtin-style="${i}">${st.name}</button>`;
                             }).join('')}
                             ${savedStyles.map((st, i) => `<span class="rk-chip" data-style-idx="${i}"><span>${st.name}</span><span class="rk-chip-del" data-style-del="${i}">×</span></span>`).join('')}
@@ -355,6 +358,7 @@
             const wr = e.target.closest('[data-wr]')?.dataset.wr;
             if (wr === 'shelf') S.shelf?.open?.();
             else if (wr === 'sidebar') { closeHud(); S.bars?.setSide?.(true); }
+            else if (wr === 'txt-search') { closeHud(); S.txt?.openSearch?.(); }
             else if (wr === 'txt-hub') { if (S.txt?.activeBook?.()) S.txt.openHub(); else { closeHud(); S.reader?.editActive?.(); } }
             else if (wr === 'music-tab') { hudTab = hudTab === 'music' ? '' : 'music'; renderSubpanel(); }
             else if (wr === 'more') hud.querySelector('#rk-more-pop').classList.toggle('open');

@@ -41,14 +41,30 @@
             'sys-settings-button': 'https://u.pone.rs/alqkxnki.jpeg',
             'API-button': 'https://u.pone.rs/alqkxnki.jpeg',
             'AdvancedFormatting': 'https://u.pone.rs/tehxkmda.jpeg',
+            'advanced-formatting-button': 'https://u.pone.rs/tehxkmda.jpeg',
             'WI-SP-button': 'https://u.pone.rs/opiqqdmy.jpeg',
             'user-settings-button': 'https://u.pone.rs/ppwwnqkw.jpeg',
             'Backgrounds': 'https://u.pone.rs/dhcipvsl.jpeg',
+            'backgrounds-button': 'https://u.pone.rs/dhcipvsl.jpeg',
+            'bg_menu': 'https://u.pone.rs/dhcipvsl.jpeg',
             'extensions-settings-button': 'https://u.pone.rs/bsiylciv.jpeg',
             'persona-management-button': 'https://u.pone.rs/gwyqbqou.jpeg',
-            'left-nav-panel': 'https://u.pone.rs/tydnrbcx.jpeg',
-            'rightNavHolder': 'https://u.pone.rs/tydnrbcx.jpeg',
+            'left-nav-panel': 'https://u.pone.rs/hkuxmozw.jpeg',
+            'rightNavHolder': 'https://u.pone.rs/hkuxmozw.jpeg',
+            'right_nav_panel': 'https://u.pone.rs/hkuxmozw.jpeg',
+            'rm_button_characters': 'https://u.pone.rs/hkuxmozw.jpeg',
             'deco': 'https://u.pone.rs/xahqvmtc.jpeg'
+        };
+        const DEFAULT_TILE_FALLBACKS = [
+            'https://u.pone.rs/dhcipvsl.jpeg',
+            'https://u.pone.rs/hkuxmozw.jpeg'
+        ];
+        const getDefaultTileImg = (id, idx = 0) => {
+            if (id && DEFAULT_TILE_IMGS[id]) return DEFAULT_TILE_IMGS[id];
+            let h = Math.max(0, Number(idx) || 0);
+            const s = String(id || '');
+            for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+            return DEFAULT_TILE_FALLBACKS[h % DEFAULT_TILE_FALLBACKS.length];
         };
 
         const EXTRA_ICONS = {
@@ -2970,7 +2986,7 @@
                 btn.className = 'rei-fld-item';
                 const box = d.createElement('span');
                 box.className = 'rei-fld-item-box';
-                const imgUrl = customImgs[did] || '';
+                const imgUrl = (did in customImgs && customImgs[did]) ? customImgs[did] : getDefaultTileImg(did);
                 if (imgUrl) {
                     const im = d.createElement('img');
                     im.src = imgUrl;
@@ -3852,7 +3868,7 @@
                 if (icon && icon.parentElement !== box) box.appendChild(icon);
 
                 const tileImg = box.querySelector('.rei-ext-tile-img');
-                const customUrl = (id in customImgs && customImgs[id]) ? customImgs[id] : (DEFAULT_TILE_IMGS[id] || '');
+                const customUrl = (id in customImgs && customImgs[id]) ? customImgs[id] : getDefaultTileImg(id, idx);
                 if (tileImg) {
                     if (customUrl) {
                         if (tileImg.src !== customUrl) tileImg.src = customUrl;
@@ -3893,7 +3909,7 @@
                 el.dataset.deskKey = 'fld:' + fld.id;
                 el.dataset.deskSize = '1x1';
                 const miniCells = fld.items.slice(0, 4).map(did => {
-                    const u = customImgs[did] || '';
+                    const u = (did in customImgs && customImgs[did]) ? customImgs[did] : getDefaultTileImg(did);
                     if (u) return `<span class="rei-fld-mini-cell"><img src="${u}" alt=""></span>`;
                     return `<span class="rei-fld-mini-cell">${(EXT_LABEL_MAP[did] || '·').slice(0, 1)}</span>`;
                 }).join('');

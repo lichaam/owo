@@ -1411,9 +1411,262 @@
         }, sigOpt);
         w.addEventListener('resize', () => { if (activeTxtBook) { cancelTxtTurn(); layoutTxt(); } }, { passive: true, signal: ac.signal });
 
+
+        const txtSearchStyle = d.createElement('style');
+        txtSearchStyle.id = 'rei-txt-search-css';
+        txtSearchStyle.textContent = `
+            #rei-txt-search-mask {
+                position: fixed; inset: 0; z-index: 10095;
+                background: rgba(0,0,0,0.28); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+                display: none; align-items: flex-end; justify-content: center;
+            }
+            #rei-txt-search-mask.open { display: flex; }
+            #rei-txt-search-sheet {
+                width: min(100%, 560px); height: 86dvh; max-height: 86dvh;
+                background: #ffffff; color: #111111;
+                border-radius: 22px 22px 0 0;
+                border-top: 1px solid rgba(0,0,0,0.08);
+                display: flex; flex-direction: column; overflow: hidden;
+                box-shadow: 0 -8px 32px rgba(0,0,0,0.12);
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+                box-sizing: border-box;
+            }
+            .rei-ts-handle {
+                width: 36px; height: 4px; border-radius: 999px;
+                background: rgba(0,0,0,0.22); margin: 10px auto 12px; flex: 0 0 auto;
+            }
+            .rei-ts-bar-wrap {
+                padding: 0 16px 10px; flex: 0 0 auto;
+            }
+            .rei-ts-bar {
+                display: flex; align-items: center; gap: 8px;
+                background: #ffffff; border: 1px solid rgba(0,0,0,0.14);
+                border-radius: 999px; padding: 8px 14px;
+            }
+            .rei-ts-bar svg { width: 16px; height: 16px; stroke: rgba(0,0,0,0.48); fill: none; stroke-width: 1.8; flex: 0 0 auto; }
+            .rei-ts-input {
+                flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+                font-size: 15px; color: #111111; padding: 0; line-height: 1.3;
+                -webkit-appearance: none;
+            }
+            .rei-ts-input::placeholder { color: rgba(0,0,0,0.38); }
+            .rei-ts-clear {
+                border: none; background: transparent; color: rgba(0,0,0,0.45);
+                font-size: 17px; line-height: 1; padding: 2px 4px; cursor: pointer; display: none;
+            }
+            .rei-ts-clear.show { display: inline-flex; align-items: center; justify-content: center; }
+            .rei-ts-meta {
+                padding: 0 20px 8px; font-size: 12px; color: rgba(0,0,0,0.45); flex: 0 0 auto;
+            }
+            .rei-ts-list {
+                flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+                padding: 0 20px 24px;
+            }
+            .rei-ts-item {
+                padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.08);
+                cursor: pointer; display: block; width: 100%; text-align: left;
+                background: transparent; border-left: none; border-right: none; border-top: none;
+            }
+            .rei-ts-item:active { opacity: 0.6; }
+            .rei-ts-ch {
+                font-size: 16px; font-weight: 700; color: #111111;
+                margin-bottom: 6px; line-height: 1.35;
+            }
+            .rei-ts-snip {
+                font-size: 14.5px; line-height: 1.7; color: #2c2c2e;
+                word-break: break-word;
+            }
+            .rei-ts-hit {
+                color: #d93025; font-weight: 600; background: transparent;
+            }
+            .rei-ts-empty {
+                text-align: center; padding: 48px 16px; font-size: 14px; color: rgba(0,0,0,0.42);
+            }
+            .rei-ts-more {
+                display: block; width: 100%; margin: 14px 0 4px; padding: 10px 14px;
+                border-radius: 12px; border: 1px solid rgba(0,0,0,0.12);
+                background: #ffffff; color: #111111; font-size: 13.5px; font-weight: 500;
+                cursor: pointer; text-align: center;
+            }
+        `;
+        d.head.appendChild(txtSearchStyle);
+
+        const txtSearchMask = d.createElement('div');
+        txtSearchMask.id = 'rei-txt-search-mask';
+        txtSearchMask.innerHTML = `
+            <div id="rei-txt-search-sheet" role="dialog" aria-label="全文搜索">
+                <div class="rei-ts-handle"></div>
+                <div class="rei-ts-bar-wrap">
+                    <div class="rei-ts-bar">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+                        <input type="search" id="rei-ts-input" class="rei-ts-input" placeholder="搜索全书内容..." autocomplete="off">
+                        <button type="button" id="rei-ts-clear" class="rei-ts-clear" aria-label="清空">×</button>
+                    </div>
+                </div>
+                <div id="rei-ts-meta" class="rei-ts-meta"></div>
+                <div id="rei-ts-list" class="rei-ts-list"></div>
+            </div>
+        `;
+        d.body.appendChild(txtSearchMask);
+
+        const tsInput = txtSearchMask.querySelector('#rei-ts-input');
+        const tsClear = txtSearchMask.querySelector('#rei-ts-clear');
+        const tsMeta = txtSearchMask.querySelector('#rei-ts-meta');
+        const tsList = txtSearchMask.querySelector('#rei-ts-list');
+        let tsMatches = [];
+        let tsShownCount = 0;
+        let tsQuery = '';
+        let tsTimer = null;
+
+        function escHtmlTs(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function buildHighlightedSnippet(para, q) {
+            const low = para.toLowerCase();
+            const qLow = q.toLowerCase();
+            const pos = low.indexOf(qLow);
+            let start = 0, end = para.length;
+            if (para.length > 220 && pos >= 0) {
+                start = Math.max(0, pos - 75);
+                end = Math.min(para.length, pos + q.length + 135);
+            }
+            const slice = (start > 0 ? '…' : '') + para.slice(start, end) + (end < para.length ? '…' : '');
+            const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            let out = '', last = 0, m;
+            while ((m = re.exec(slice)) !== null) {
+                out += escHtmlTs(slice.slice(last, m.index)) + '<span class="rei-ts-hit">' + escHtmlTs(m[0]) + '</span>';
+                last = m.index + m[0].length;
+                if (m.index === re.lastIndex) re.lastIndex++;
+            }
+            out += escHtmlTs(slice.slice(last));
+            return out;
+        }
+        function renderTsBatch(reset = false) {
+            if (reset) { tsList.replaceChildren(); tsShownCount = 0; }
+            const oldMore = tsList.querySelector('.rei-ts-more');
+            if (oldMore) oldMore.remove();
+            if (!tsQuery) {
+                tsMeta.textContent = '';
+                tsList.innerHTML = '<div class="rei-ts-empty">输入关键词搜索全书章节</div>';
+                return;
+            }
+            if (!tsMatches.length) {
+                tsMeta.textContent = '共 0 处匹配';
+                tsList.innerHTML = '<div class="rei-ts-empty">没有找到相关内容</div>';
+                return;
+            }
+            tsMeta.textContent = `共找到 ${tsMatches.length} 处`;
+            const frag = d.createDocumentFragment();
+            const nextEnd = Math.min(tsMatches.length, tsShownCount + 120);
+            for (let i = tsShownCount; i < nextEnd; i++) {
+                const it = tsMatches[i];
+                const btn = d.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rei-ts-item';
+                btn.dataset.chIdx = String(it.chIdx);
+                btn.dataset.paraIdx = String(it.paraIdx);
+                btn.innerHTML = `<div class="rei-ts-ch">${escHtmlTs(it.chTitle)}</div><div class="rei-ts-snip">${buildHighlightedSnippet(it.text, tsQuery)}</div>`;
+                frag.appendChild(btn);
+            }
+            tsShownCount = nextEnd;
+            if (tsShownCount < tsMatches.length) {
+                const more = d.createElement('button');
+                more.type = 'button';
+                more.className = 'rei-ts-more';
+                more.textContent = `加载更多（剩余 ${tsMatches.length - tsShownCount} 处）`;
+                more.addEventListener('click', () => renderTsBatch(false));
+                frag.appendChild(more);
+            }
+            tsList.appendChild(frag);
+        }
+        function runTxtSearch(rawQ) {
+            tsQuery = String(rawQ || '').trim();
+            tsClear.classList.toggle('show', !!tsQuery);
+            tsMatches = [];
+            if (!tsQuery || !activeTxtBook) { renderTsBatch(true); return; }
+            const qLow = tsQuery.toLowerCase();
+            const chs = activeTxtBook.chapters || [];
+            for (let ci = 0; ci < chs.length; ci++) {
+                const ch = chs[ci];
+                const chTitle = ch.title || `第${ci + 1}章`;
+                const lines = String(ch.text || '').split(/\n+/);
+                let pi = 0;
+                for (let li = 0; li < lines.length; li++) {
+                    const s = lines[li].trim();
+                    if (!s) continue;
+                    if (s.toLowerCase().includes(qLow)) {
+                        tsMatches.push({ chIdx: ci, paraIdx: pi, chTitle, text: s });
+                    }
+                    pi++;
+                }
+            }
+            renderTsBatch(true);
+        }
+        function closeTxtSearch() {
+            txtSearchMask.classList.remove('open');
+            try { tsInput.blur(); } catch {}
+        }
+        function openTxtSearch() {
+            if (!activeTxtBook) return;
+            txtSearchMask.classList.add('open');
+            if (tsInput.value.trim()) runTxtSearch(tsInput.value);
+            else renderTsBatch(true);
+            w.setTimeout(() => { try { tsInput.focus(); } catch {} }, 60);
+        }
+        function jumpToSearchHit(chIdx, paraIdx) {
+            if (!activeTxtBook) return;
+            closeTxtSearch();
+            jumpChapter(chIdx);
+            w.requestAnimationFrame(() => {
+                w.setTimeout(() => {
+                    const blocks = [...txtTextEl.querySelectorAll('.rk-txt-ch-block')];
+                    const blk = blocks.find(b => Number(b.dataset.ch) === chIdx) || txtTextEl;
+                    const paras = [...blk.querySelectorAll('p')];
+                    const hit = paras[paraIdx] || paras.find(p => tsQuery && (p.textContent || '').toLowerCase().includes(tsQuery.toLowerCase()));
+                    if (!hit) return;
+                    if (settings.flipMode === 'scroll') {
+                        const top = Math.max(0, hit.offsetTop - Math.round(txtVp.clientHeight * 0.25));
+                        txtVp.scrollTo({ top, behavior: 'smooth' });
+                    } else {
+                        const cw = getTxtColW() || txtVp.clientWidth || 1;
+                        const step = cw + 40;
+                        txtPage = Math.max(0, Math.min(Math.max(0, txtPages - 1), Math.floor(hit.offsetLeft / step)));
+                        txtTextEl.style.transform = `translate3d(-${txtPage * step}px, 0, 0)`;
+                        activeTxtBook.curPage = txtPage;
+                        saveTxtProgress();
+                        if (txtProgEl) txtProgEl.textContent = `${txtPage + 1}/${Math.max(1, txtPages)}`;
+                    }
+                    const prevBg = hit.style.background;
+                    hit.style.transition = 'background 0.25s ease';
+                    hit.style.background = 'rgba(217, 48, 37, 0.14)';
+                    w.setTimeout(() => { hit.style.background = prevBg || ''; }, 2400);
+                }, 90);
+            });
+        }
+        txtSearchMask.addEventListener('click', e => {
+            if (e.target === txtSearchMask) { closeTxtSearch(); return; }
+            const item = e.target.closest('.rei-ts-item');
+            if (item) {
+                jumpToSearchHit(Number(item.dataset.chIdx), Number(item.dataset.paraIdx));
+            }
+        });
+        tsInput.addEventListener('input', () => {
+            clearTimeout(tsTimer);
+            tsTimer = w.setTimeout(() => runTxtSearch(tsInput.value), 160);
+        });
+        tsInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tsTimer); runTxtSearch(tsInput.value); }
+        });
+        tsClear.addEventListener('click', () => {
+            tsInput.value = '';
+            runTxtSearch('');
+            try { tsInput.focus(); } catch {}
+        });
+
         S.txt = {
             openHub: openTxtHub, closeHub: () => { if (txtDlg.open) txtDlg.close(); },
             openBook: openTxtBook, closeReader: closeTxtReader,
+            openSearch: openTxtSearch, closeSearch: closeTxtSearch,
             activeBook: () => activeTxtBook, books: () => txtBooks,
             layout: layoutTxt, turn: turnTxt, jumpChapter,
             showGenNotice: () => genNotice.classList.add('show'),
@@ -1433,7 +1686,7 @@
         S.mount('txt', () => {
             unbindTxtQuote?.(); offQuotes?.();
             destroyed = true; clearTimeout(txtSaveTimer); ac.abort(); cancelTxtTurn();
-            txtStyleEl?.remove(); txtReader.remove(); genNotice.remove(); txtFileInput.remove(); coverFileInput.remove(); txtDlg.remove();
+            txtStyleEl?.remove(); txtSearchStyle?.remove(); txtSearchMask?.remove(); txtReader.remove(); genNotice.remove(); txtFileInput.remove(); coverFileInput.remove(); txtDlg.remove();
             delete S.txt;
         });
 

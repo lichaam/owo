@@ -935,6 +935,7 @@ body.rei-reading.rei-bg-on #rk-txt-reader .rk-txt-head {
             sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M5.99 5.99l1.42 1.42M16.59 16.59l1.42 1.42M3.5 12h2M18.5 12h2M5.99 18.01l1.42-1.42M16.59 7.41l1.42-1.42"/></svg>',
             book: '<svg viewBox="0 0 24 24"><path d="M3.5 6.2c2.5-1.1 5.5-1.1 8.5 0 3-1.1 6-1.1 8.5 0v11.6c-2.5-1.1-5.5-1.1-8.5 0-3-1.1-6-1.1-8.5 0z"/><line x1="12" y1="6.2" x2="12" y2="17.8"/></svg>',
             edit: '<svg viewBox="0 0 24 24"><path d="M11 4.5H6a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h11.5a2 2 0 0 0 2-2V13"/><path d="M18.2 3.8a2 2 0 0 1 2.8 2.8l-8.4 8.4-3.6.9.9-3.6 8.3-8.5z"/></svg>',
+            search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>',
             bookmark: sv('<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5z"/>', 13, 0),
             bookmarkF: sv('<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21V4.5z"/>', 13, 1),
             close: '<svg class="rei-svg" viewBox="0 0 24 24"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg>',
@@ -1024,7 +1025,7 @@ body.rei-reading.rei-bg-on #rk-txt-reader .rk-txt-head {
                 { name: '纯黑', paper: '#000000', ink: '#8a8b90', dark: true }
             ],
             BUILTIN_STYLES: [
-                { name: '长佩', paper: '#ffffff', ink: '#1d1d1f', fontId: 'system', fontSize: 16, fontWeight: '400', textAlign: 'left', lineHeight: 2.00, letterSpacing: 0, paraGap: 0.85, leftSpace: 20, rightSpace: 16, topSpace: 22, bottomSpace: 6, paraIndent: true },
+                { name: '长佩', fontId: 'system', fontSize: 16, fontWeight: '400', textAlign: 'left', lineHeight: 2.00, letterSpacing: 0, paraGap: 0.85, leftSpace: 20, rightSpace: 16, topSpace: 22, bottomSpace: 6, paraIndent: true },
                 { name: '配套·冷白', paper: '#f8f8fa', ink: '#2c2c2e', fontId: 'system', fontSize: 17, fontWeight: '400', textAlign: 'left', lineHeight: 1.95, letterSpacing: 0, paraGap: 0.75, leftSpace: 24, rightSpace: 24, topSpace: 14, paraIndent: true },
                 { name: '配套·雾白', paper: '#f8f9fb', ink: '#333336', fontId: 'system', fontSize: 16.5, fontWeight: '400', textAlign: 'left', lineHeight: 1.98, letterSpacing: 0, paraGap: 0.90, leftSpace: 22, rightSpace: 22, topSpace: 18, paraIndent: true }
             ],
