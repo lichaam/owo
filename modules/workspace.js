@@ -36,6 +36,20 @@
             'left-nav-panel': '角色',
             'rightNavHolder': '角色'
         };
+        const DEFAULT_TILE_IMGS = {
+            'ai-config-button': 'https://u.pone.rs/tydnrbcx.jpeg',
+            'sys-settings-button': 'https://u.pone.rs/alqkxnki.jpeg',
+            'API-button': 'https://u.pone.rs/alqkxnki.jpeg',
+            'AdvancedFormatting': 'https://u.pone.rs/tehxkmda.jpeg',
+            'WI-SP-button': 'https://u.pone.rs/opiqqdmy.jpeg',
+            'user-settings-button': 'https://u.pone.rs/ppwwnqkw.jpeg',
+            'Backgrounds': 'https://u.pone.rs/dhcipvsl.jpeg',
+            'extensions-settings-button': 'https://u.pone.rs/bsiylciv.jpeg',
+            'persona-management-button': 'https://u.pone.rs/gwyqbqou.jpeg',
+            'left-nav-panel': 'https://u.pone.rs/tydnrbcx.jpeg',
+            'rightNavHolder': 'https://u.pone.rs/tydnrbcx.jpeg',
+            'deco': 'https://u.pone.rs/xahqvmtc.jpeg'
+        };
 
         const EXTRA_ICONS = {
             playSolid: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><polygon points="7.5 5 19.5 12 7.5 19 7.5 5"/></svg>',
@@ -441,7 +455,7 @@
                 border-radius: 50% !important;
                 border: none !important;
                 box-shadow: none !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 overflow: hidden !important;
                 margin-left: -7px !important;
                 display: grid !important;
@@ -506,7 +520,7 @@
                 flex: 0 0 50px !important;
                 padding: 0 !important;
                 border-radius: 50% !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 border: none !important;
                 box-shadow: none !important;
                 overflow: hidden !important;
@@ -741,7 +755,7 @@
                 border: 1px solid #e4e4e7 !important;
                 border-radius: 2px !important;
                 overflow: hidden !important;
-                background: #fafafa !important;
+                background: #ffffff !important;
                 cursor: pointer !important;
                 padding: 0 !important;
             }
@@ -829,7 +843,7 @@
                 height: 94px !important;
                 border-radius: 0 !important;
                 overflow: hidden !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 display: grid !important;
                 place-items: center !important;
                 font-size: 24px !important;
@@ -890,7 +904,7 @@
                 flex: 0 0 24px !important;
                 border-radius: 0 !important;
                 overflow: hidden !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 border: 1px solid rgba(0, 0, 0, 0.05) !important;
             }
             #top-settings-holder .rei-quote-cov img {
@@ -946,7 +960,7 @@
                 height: 116px !important;
                 border-radius: 10px !important;
                 overflow: hidden !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 cursor: pointer !important;
             }
             #top-settings-holder .rei-ep-cover img {
@@ -1010,7 +1024,7 @@
                 flex: 0 0 24px !important;
                 border-radius: 50% !important;
                 overflow: hidden !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
             }
             #top-settings-holder .rei-ep-c-ava img {
                 display: none !important;
@@ -1027,7 +1041,7 @@
                 height: 30px !important;
                 border: none !important;
                 border-radius: 999px !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 padding: 0 13px !important;
                 font-size: 11.5px !important;
                 color: #27272a !important;
@@ -1103,7 +1117,7 @@
             .rei-ip-grid .rei-ip-btn {
                 border: 1px solid rgba(0,0,0,0.07) !important;
                 border-radius: 11px !important;
-                background: #f6f6f8 !important;
+                background: #ffffff !important;
                 padding: 11px 8px !important;
                 font-size: 13px !important;
                 font-weight: 500 !important;
@@ -1217,7 +1231,7 @@
                 aspect-ratio: 1 / 1 !important;
                 height: auto !important;
                 border-radius: 14px !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 border: var(--rei-tile-border-w, 0px) solid var(--rei-tile-border-c, #e4e4e7) !important;
                 box-shadow: none !important;
                 overflow: hidden !important;
@@ -1366,7 +1380,7 @@
                 width: 56px !important;
                 height: 56px !important;
                 border-radius: 14px !important;
-                background: #f4f4f6 !important;
+                background: #ffffff !important;
                 overflow: hidden !important;
                 display: flex !important;
                 align-items: center !important;
@@ -3683,6 +3697,42 @@
                     ev.stopPropagation();
                     return;
                 }
+                if (ev.target.closest('[data-ep-img-pick]')) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    openImgPicker({ kind: 'ext' });
+                    return;
+                }
+                if (ev.target.closest('[data-ep-quote]')) {
+                    if (extEditMode) return;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const curQ = (w.localStorage.getItem(EXT_CUSTOM_QUOTE_KEY) || '').trim();
+                    const nextQ = w.prompt('编辑图签语录（留空恢复默认）：', curQ);
+                    if (nextQ !== null) {
+                        const v = nextQ.trim();
+                        if (v) w.localStorage.setItem(EXT_CUSTOM_QUOTE_KEY, v);
+                        else w.localStorage.removeItem(EXT_CUSTOM_QUOTE_KEY);
+                        const shEl = holder.querySelector('.rei-side-shell');
+                        if (shEl) renderExtPromoCard(shEl);
+                    }
+                    return;
+                }
+                if (ev.target.closest('[data-ep-note]')) {
+                    if (extEditMode) return;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const curN = (w.localStorage.getItem(EXT_NOTE_KEY) || '').trim();
+                    const nextN = w.prompt('编辑图签小字（留空恢复默认）：', curN);
+                    if (nextN !== null) {
+                        const v = nextN.trim();
+                        if (v) w.localStorage.setItem(EXT_NOTE_KEY, v);
+                        else w.localStorage.removeItem(EXT_NOTE_KEY);
+                        const shEl = holder.querySelector('.rei-side-shell');
+                        if (shEl) renderExtPromoCard(shEl);
+                    }
+                    return;
+                }
                 if (ev.target.closest('[data-deco-swap]')) {
                     ev.preventDefault();
                     ev.stopPropagation();
@@ -3802,7 +3852,7 @@
                 if (icon && icon.parentElement !== box) box.appendChild(icon);
 
                 const tileImg = box.querySelector('.rei-ext-tile-img');
-                const customUrl = customImgs[id] || '';
+                const customUrl = (id in customImgs && customImgs[id]) ? customImgs[id] : (DEFAULT_TILE_IMGS[id] || '');
                 if (tileImg) {
                     if (customUrl) {
                         if (tileImg.src !== customUrl) tileImg.src = customUrl;
@@ -3979,7 +4029,7 @@
             const decoBox = deco.querySelector('.rei-ext-tile-box');
             const decoImg = deco.querySelector('.rei-ext-tile-img');
             const decoHint = deco.querySelector('.rei-ext-deco-hint');
-            const decoUrl = customImgs.deco || '';
+            const decoUrl = ('deco' in customImgs && customImgs.deco) ? customImgs.deco : (DEFAULT_TILE_IMGS.deco || '');
             if (decoHint) decoHint.textContent = extEditMode ? '完成编辑' : '编辑图标';
             if (decoUrl) {
                 if (decoImg.src !== decoUrl) decoImg.src = decoUrl;
@@ -4184,38 +4234,29 @@
             if (msgCount > 0) statsParts.push(`${msgCount} 条`);
 
             fieldsEl.style.display = '';
-            const statRow = d.createElement('div');
-            statRow.className = 'rei-id-row';
-            statRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#71717a;font-size:11.5px;letter-spacing:0.01em;';
-            statsParts.forEach((part, idx) => {
-                if (idx > 0) {
-                    const dot = d.createElement('span');
-                    dot.textContent = '·';
-                    dot.style.cssText = 'color:#d4d4d8;font-weight:700;';
-                    statRow.appendChild(dot);
-                }
-                const sp = d.createElement('span');
-                sp.textContent = part;
-                statRow.appendChild(sp);
-            });
-            fieldsEl.appendChild(statRow);
-
             if (item.fields && item.fields.length) {
-                const subRow = d.createElement('div');
-                subRow.className = 'rei-id-row';
-                subRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#a1a1aa;font-size:11px;margin-top:2px;';
-                item.fields.slice(0, 2).forEach((part, idx) => {
+                item.fields.forEach(line => {
+                    const row = d.createElement('div');
+                    row.className = 'rei-id-row';
+                    row.textContent = line;
+                    fieldsEl.appendChild(row);
+                });
+            } else {
+                const statRow = d.createElement('div');
+                statRow.className = 'rei-id-row';
+                statRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;color:#71717a;font-size:11.5px;letter-spacing:0.01em;';
+                statsParts.forEach((part, idx) => {
                     if (idx > 0) {
                         const dot = d.createElement('span');
                         dot.textContent = '·';
-                        dot.style.cssText = 'color:#e4e4e7;font-weight:700;';
-                        subRow.appendChild(dot);
+                        dot.style.cssText = 'color:#d4d4d8;font-weight:700;';
+                        statRow.appendChild(dot);
                     }
                     const sp = d.createElement('span');
                     sp.textContent = part;
-                    subRow.appendChild(sp);
+                    statRow.appendChild(sp);
                 });
-                fieldsEl.appendChild(subRow);
+                fieldsEl.appendChild(statRow);
             }
 
             avaInit.textContent = (item.name || '?').slice(0, 1);
@@ -4341,7 +4382,6 @@
                 sh = d.createElement('div'); sh.className = 'rei-side-shell';
                 sh.innerHTML = `
                     <div class="rei-top-hero">
-                        <div class="rei-top-word">Rei</div>
                         <div class="rei-top-word">Reading Space</div>
                     </div>
                     <div class="rei-ins-profile">

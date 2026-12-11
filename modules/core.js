@@ -1024,6 +1024,7 @@ body.rei-reading.rei-bg-on #rk-txt-reader .rk-txt-head {
                 { name: '纯黑', paper: '#000000', ink: '#8a8b90', dark: true }
             ],
             BUILTIN_STYLES: [
+                { name: '长佩', paper: '#ffffff', ink: '#1d1d1f', fontId: 'system', fontSize: 16, fontWeight: '400', textAlign: 'left', lineHeight: 2.00, letterSpacing: 0, paraGap: 0.85, leftSpace: 20, rightSpace: 16, topSpace: 22, bottomSpace: 6, paraIndent: true },
                 { name: '配套·冷白', paper: '#f8f8fa', ink: '#2c2c2e', fontId: 'system', fontSize: 17, fontWeight: '400', textAlign: 'left', lineHeight: 1.95, letterSpacing: 0, paraGap: 0.75, leftSpace: 24, rightSpace: 24, topSpace: 14, paraIndent: true },
                 { name: '配套·雾白', paper: '#f8f9fb', ink: '#333336', fontId: 'system', fontSize: 16.5, fontWeight: '400', textAlign: 'left', lineHeight: 1.98, letterSpacing: 0, paraGap: 0.90, leftSpace: 22, rightSpace: 22, topSpace: 18, paraIndent: true }
             ],

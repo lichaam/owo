@@ -421,6 +421,8 @@
         let quoteSrcTab = 'txt';
         let quoteGroupByBook = false;
         let quoteGroupKey = '';
+        let quoteExportMode = false;
+        let quoteSelectedIds = new Set();
         let shelfTags = [];
         let activeShelfTag = 'all';
         try { quoteGroupByBook = w.localStorage.getItem('rei.quotes.grouped') === '1'; } catch {}
@@ -1083,6 +1085,62 @@
                     list = filtered;
                 }
 
+                const exportQuotesList = items => {
+                    if (!items.length) return showToast('请先选择要导出的摘抄');
+                    const lines = items.map(it => {
+                        const info = resolveQuoteBook(it);
+                        const head = [info.title, it.meta || info.author].filter(Boolean).join(' · ');
+                        return `“${(it.text || '').trim()}”` + (it.note ? `\n想法：${it.note}` : '') + (head ? `\n—— ${head}` : '');
+                    });
+                    const content = lines.join('\n\n---\n\n');
+                    navigator.clipboard?.writeText?.(content).catch(() => {});
+                    try {
+                        const blob = new w.Blob([content], { type: 'text/plain;charset=utf-8' });
+                        const url = w.URL.createObjectURL(blob);
+                        const a = d.createElement('a');
+                        a.href = url;
+                        a.download = `Rei-摘抄-${new Date().toISOString().slice(0, 10)}.txt`;
+                        d.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        w.setTimeout(() => w.URL.revokeObjectURL(url), 1500);
+                    } catch {}
+                    showToast(`已导出 ${items.length} 条摘抄（并已复制）`);
+                    quoteExportMode = false;
+                    quoteSelectedIds.clear();
+                    renderTxtHub();
+                };
+
+                if (quoteExportMode) {
+                    const expBar = d.createElement('div');
+                    expBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(0,0,0,0.1);background:#fff;font-size:12px;';
+                    const allSelected = list.length > 0 && list.every(x => quoteSelectedIds.has(x.id));
+                    expBar.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <button type="button" data-q-selall style="padding:4px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.12);background:#fff;color:#111;font-size:12px;cursor:pointer;">${allSelected ? '取消全选' : '全选'}</button>
+                            <span style="color:#71717a;">已选 ${quoteSelectedIds.size} 条</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <button type="button" data-q-expgo style="padding:4px 12px;border-radius:999px;border:0;background:#111;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">一键导出</button>
+                            <button type="button" data-q-expcancel style="padding:4px 8px;border-radius:999px;border:1px solid rgba(0,0,0,0.1);background:#fff;color:#71717a;font-size:12px;cursor:pointer;">取消</button>
+                        </div>
+                    `;
+                    expBar.querySelector('[data-q-selall]').addEventListener('click', () => {
+                        if (allSelected) list.forEach(x => quoteSelectedIds.delete(x.id));
+                        else list.forEach(x => quoteSelectedIds.add(x.id));
+                        renderTxtHub();
+                    });
+                    expBar.querySelector('[data-q-expgo]').addEventListener('click', () => {
+                        exportQuotesList(list.filter(x => quoteSelectedIds.has(x.id)));
+                    });
+                    expBar.querySelector('[data-q-expcancel]').addEventListener('click', () => {
+                        quoteExportMode = false;
+                        quoteSelectedIds.clear();
+                        renderTxtHub();
+                    });
+                    box.appendChild(expBar);
+                }
+
                 const hideBookTitleOnCard = !!(quoteGroupByBook && quoteGroupKey);
                 const grid = d.createElement('div'); grid.className = 'rei-fav-grid';
                 const colL = d.createElement('div'); colL.className = 'rei-fav-col';
@@ -1090,9 +1148,14 @@
                 list.forEach((item, idx) => {
                     const { bk, title, author, covUrl } = resolveQuoteBook(item);
                     const metaSub = item.meta || author || (quoteSrcTab === 'ai' ? 'SillyTavern' : '阅读');
+                    const checked = quoteSelectedIds.has(item.id);
                     const card = d.createElement('div'); card.className = 'rei-fav-card'; card.style.position = 'relative';
+                    if (quoteExportMode && checked) card.style.borderColor = '#111';
                     card.innerHTML = `
-                        <button type="button" data-q-del="${item.id}" style="position:absolute;top:8px;right:8px;border:0;background:transparent;color:#a1a1aa;font-size:14px;cursor:pointer;padding:2px 4px;">×</button>
+                        ${quoteExportMode
+                            ? `<span style="position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;border:1.5px solid ${checked ? '#111' : '#d4d4d8'};background:${checked ? '#111' : '#fff'};color:#fff;font-size:11px;display:grid;place-items:center;">${checked ? '✓' : ''}</span>`
+                            : `<button type="button" data-q-del="${item.id}" style="position:absolute;top:8px;right:8px;border:0;background:transparent;color:#a1a1aa;font-size:14px;cursor:pointer;padding:2px 4px;">×</button>`
+                        }
                         <div class="rei-fav-quote-ico">“</div>
                         <div class="rei-fav-text">${item.text}</div>${item.note ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,0.08);font-size:11.5px;color:#6b7280;line-height:1.5;">${item.note}</div>` : ""}
                         <div class="rei-fav-foot">
@@ -1104,6 +1167,13 @@
                         </div>
                     `;
                     card.addEventListener('click', e => {
+                        if (quoteExportMode) {
+                            e.stopPropagation();
+                            if (quoteSelectedIds.has(item.id)) quoteSelectedIds.delete(item.id);
+                            else quoteSelectedIds.add(item.id);
+                            renderTxtHub();
+                            return;
+                        }
                         if (e.target.closest('[data-q-del]')) { e.stopPropagation(); S.quotes?.remove?.(item.id, quoteSrcTab); renderTxtHub(); return; }
                         if (e.target.closest('.rei-fav-foot')) { e.stopPropagation(); jumpToQuoteSource(item, quoteSrcTab); return; }
                         openQuoteDetail(item, [title, metaSub].filter(Boolean).join(' · '));
@@ -1191,6 +1261,18 @@
                             quoteGroupByBook = !quoteGroupByBook;
                             quoteGroupKey = '';
                             saveQuoteGroupCfg();
+                            renderTxtHub();
+                        }
+                    },
+                    {
+                        label: quoteExportMode ? '退出导出勾选' : '选择并一键导出摘抄',
+                        onClick: () => {
+                            quoteExportMode = !quoteExportMode;
+                            if (!quoteExportMode) quoteSelectedIds.clear();
+                            if (quoteGroupByBook && !quoteGroupKey) {
+                                quoteGroupByBook = false;
+                                saveQuoteGroupCfg();
+                            }
                             renderTxtHub();
                         }
                     },
