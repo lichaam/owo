@@ -53,12 +53,26 @@ dialog.rei-sheet button, dialog.rei-sheet input, #rk-hud button, #rk-hud input {
 #bg1, #bg_custom, #bg2 { opacity: 0 !important; }
 body.rei-reading.rei-tt-native-bg #bg1 { opacity: 1 !important; visibility: visible !important; z-index: -1 !important; background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; pointer-events: none !important; }
 .drawer-content, #user-settings-block, #WorldInfo, #rm_api_block, #AdvancedFormatting, #left-nav-panel, #right-nav-panel, #rm_extensions_block, #Backgrounds {
-    background: var(--rei-ui-surface) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important;
-    box-shadow: 0 10px 32px rgba(0,0,0,0.12) !important; text-shadow: none !important; border-radius: 14px !important;
+    background: var(--rei-ui-bg) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.10) !important; text-shadow: none !important; border-radius: 14px !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
-.inline-drawer, .extension_container, .range-block, .standoutHeader, .auto_continue_settings_block, .character_select {
-    background: var(--rei-ui-card) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important;
+.drawer-content *, #completion_prompt_manager * { filter: none !important; text-shadow: none !important; }
+.extension_container, .character_select, .avatar-container {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+}
+.avatar-container.selected, .persona_selected {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+}
+.avatar-container.selected .avatar, .persona_selected .avatar {
+    box-shadow: 0 0 0 2px var(--rei-ui-fg) !important;
+}
+.inline-drawer, .range-block, .auto_continue_settings_block {
+    background: var(--rei-ui-bg) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important;
     border-radius: 12px !important; box-shadow: none !important; text-shadow: none !important;
+}
+.inline-drawer-header, .inline-drawer-toggle, .standoutHeader {
+    background: transparent !important; border: none !important; box-shadow: none !important;
 }
 .inline-drawer-header, .inline-drawer-toggle, .drawer-content h1, .drawer-content h2, .drawer-content h3, .drawer-content h4, .range-block-title, .drawer-content label, .drawer-content span {
     color: var(--rei-ui-fg) !important; border-color: var(--rei-ui-line) !important; text-shadow: none !important;
@@ -68,7 +82,7 @@ body.rei-reading.rei-tt-native-bg #bg1 { opacity: 1 !important; visibility: visi
     background: var(--rei-ui-bg) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important; border-radius: 8px !important; box-shadow: none !important; text-shadow: none !important;
 }
 .drawer-content .menu_button, .popup .menu_button, #shadow_popup .menu_button, #dialogue_popup .menu_button {
-    background: var(--rei-ui-surface) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important; border-radius: 8px !important; box-shadow: none !important; text-shadow: none !important;
+    background: var(--rei-ui-bg) !important; color: var(--rei-ui-fg) !important; border: 1px solid var(--rei-ui-line) !important; border-radius: 8px !important; box-shadow: none !important; text-shadow: none !important;
 }
 .drawer-content input[type="checkbox"], .drawer-content input[type="range"] { accent-color: var(--rei-ui-accent) !important; }
 #shadow_popup, #dialogue_popup, .popup, dialog.popup, #extensionsMenu, #options .options-content {

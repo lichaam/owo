@@ -1443,17 +1443,17 @@
                 line-height: 1.65; word-break: break-word;
             }
             #rei-txt-search .rei-ts-hit {
-                background: #F5FCFC;
+                background: transparent;
                 color: var(--rei-ui-fg);
-                border-radius: 4px;
-                padding: 0 3px;
-                box-shadow: inset 0 0 0 1px rgba(14, 116, 144, 0.16);
-                font-weight: 600;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+                font-weight: 700;
             }
             #rei-txt-search.rei-ts-dark .rei-ts-hit {
-                background: rgba(186, 230, 253, 0.22);
-                color: #e0f2fe;
-                box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.28);
+                background: transparent;
+                color: var(--rei-ui-fg);
+                box-shadow: none;
             }
             #rei-txt-search .rei-ts-empty {
                 text-align: center; padding: 36px 12px; font-size: 13px; color: var(--rei-ui-muted);
